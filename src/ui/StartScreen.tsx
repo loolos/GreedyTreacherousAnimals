@@ -11,13 +11,16 @@ interface Props {
   readonly onContinue: () => void;
   /** Shown once the prologue has been finished (or a chapter-1 save exists). */
   readonly onChapter1?: (() => void) | undefined;
+  /** A chapter-1 save is mid-way: the button continues it, and a second one starts over. */
+  readonly ch1InProgress?: boolean;
+  readonly onChapter1Fresh?: (() => void) | undefined;
 }
 
 /**
  * Only 「小兔子乖乖」 and the buttons — the real title is revealed at the end of the prologue.
  * Storybook cover full-bleed behind; title sits in the empty sky (desktop) or above the cottage (portrait).
  */
-export function StartScreen({ canContinue, notice, onNew, onContinue, onChapter1 }: Props) {
+export function StartScreen({ canContinue, notice, onNew, onContinue, onChapter1, ch1InProgress, onChapter1Fresh }: Props) {
   const cover = resolveAsset('cover.fairytale');
   useMusicCue('01');
   return (
@@ -39,7 +42,12 @@ export function StartScreen({ canContinue, notice, onNew, onContinue, onChapter1
           </button>
           {onChapter1 && (
             <button className="btn btn-ghost" data-testid="btn-chapter1" onClick={onChapter1}>
-              {t('ui.start.chapter1')}
+              {t(ch1InProgress ? 'ui.start.chapter1_continue' : 'ui.start.chapter1')}
+            </button>
+          )}
+          {onChapter1Fresh && (
+            <button className="btn btn-ghost" data-testid="btn-chapter1-fresh" onClick={onChapter1Fresh}>
+              {t('ui.start.chapter1_new')}
             </button>
           )}
         </div>

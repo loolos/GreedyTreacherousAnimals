@@ -146,7 +146,7 @@ export class Ch1Controller {
     });
     this.persist();
     const r = checkAutoTrigger(this.view.game);
-    this.setGame(r.state);
+    this.setGame(r.state, r.effects.length === 0);
     for (const e of r.effects) if (e.type === 'story') this.queueStory(e.id);
   }
 
@@ -159,7 +159,11 @@ export class Ch1Controller {
   }
 
   // —— state ——
-  private setGame(game: Ch1State) {
+  /**
+   * `save: false` when the new state starts a story: its trigger flag (e.g. the opening intro) must
+   * not reach the save until the story has played, or leaving mid-scene would skip it for good.
+   */
+  private setGame(game: Ch1State, save = true) {
     const prev = this.view.game;
     const patch: { -readonly [K in keyof Ch1View]?: Ch1View[K] } = { game, camera: game.pos };
     if (prev.scene !== game.scene) {
@@ -170,7 +174,7 @@ export class Ch1Controller {
     if (!trialActive(game)) this.checkpoint = null;
     else if (!this.checkpoint) this.checkpoint = game;
     this.set(patch);
-    if (!this.view.busy) this.persist();
+    if (save && !this.view.busy) this.persist();
   }
 
   private persist() {
@@ -180,7 +184,7 @@ export class Ch1Controller {
 
   private dispatch(cmd: Ch1Command) {
     const r = applyCh1(this.view.game, cmd);
-    if (r.state !== this.view.game) this.setGame(r.state);
+    if (r.state !== this.view.game) this.setGame(r.state, !r.effects.some((e) => e.type === 'story'));
     for (const e of r.effects) {
       if (e.type === 'story') this.queueStory(e.id);
       if (e.type === 'caught') this.fail('caught');
@@ -416,8 +420,8 @@ export class Ch1Controller {
     this.set({ busy: false, story: null, dialogue: null, cg: null });
     // A trigger may be pending where the sequence left the player (e.g. still next to the wolf).
     const r = checkAutoTrigger(this.view.game);
-    this.setGame(r.state);
-    this.persist();
+    this.setGame(r.state, false);
+    if (r.effects.length === 0) this.persist();
     if (medicineCold(this.view.game)) return this.fail('cold');
     for (const e of r.effects) if (e.type === 'story') this.queueStory(e.id);
   }

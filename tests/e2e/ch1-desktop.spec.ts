@@ -381,3 +381,19 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   await expect(page.getByTestId('cg')).toBeHidden();
   await expect(page.getByTestId('hint')).toHaveText('回小巷找獾警察领钱。');
 });
+
+test('the chapter 1 opening plays again if you leave in the middle of it', async ({ page }) => {
+  await page.goto('./?chapter=1');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const intro = '镇子北街上，一间兼作侦探事务所的出租屋。上午十点，侦探还没起床。';
+  await expect(dialogue(page).getByTestId('dialogue-text')).toHaveText(intro);
+  await page.reload();
+  await expect(dialogue(page).getByTestId('dialogue-text')).toHaveText(intro);
+
+  // From the title screen, a half-played chapter 1 can be continued or started over.
+  await page.goto('./');
+  await expect(page.getByTestId('btn-chapter1')).toHaveText('继续第一章');
+  await page.getByTestId('btn-chapter1-fresh').click();
+  await expect(dialogue(page).getByTestId('dialogue-text')).toHaveText(intro);
+});

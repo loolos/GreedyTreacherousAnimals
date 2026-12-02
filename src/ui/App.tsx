@@ -41,6 +41,8 @@ export function App() {
   // the start screen then offers only 「开始」.
   const canContinue = boot.status === 'ok' && boot.state.act !== 'done';
   const ch1Unlocked = prologueDone(storage) || (boot.status === 'ok' && boot.state.act === 'done') || loadCh1(storage) !== null;
+  const ch1Saved = loadCh1(storage);
+  const ch1InProgress = !!ch1Saved && !ch1Saved.ended;
 
   const startNew = () => {
     clearSave(storage);
@@ -66,6 +68,8 @@ export function App() {
         onNew={startNew}
         onContinue={() => canContinue && boot.status === 'ok' && setScreen({ kind: 'game', state: boot.state, run })}
         onChapter1={ch1Unlocked ? () => enterChapter1() : undefined}
+        ch1InProgress={ch1InProgress}
+        onChapter1Fresh={ch1Unlocked && ch1InProgress ? () => enterChapter1(true) : undefined}
       />
     );
   }
