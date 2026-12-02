@@ -352,6 +352,11 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   await expect(page.getByTestId('use-cake')).toBeDisabled();
   await shot(page, 'ch1-08-bridge');
   await fight(page, { ...state, items: ['cake', 'slingshot'] }, 'bridge');
+  // 打赢后放插画：鸭子把两个揍趴，对话叠在插画上。
+  await expect(page.getByTestId('cg')).toHaveAttribute('data-asset', 'ch1.bridge_beatdown', { timeout: 8000 });
+  await expect(page.getByTestId('dialogue')).toBeVisible();
+  await shot(page, 'ch1-09-bridge-cg');
   await skip(page);
+  await expect(page.getByTestId('cg')).toBeHidden();
   await expect(page.getByTestId('hint')).toHaveText('回小巷找獾警察领钱。');
 });

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { PLACEHOLDER_GLYPH } from '../assets/resolver';
+import { PLACEHOLDER_GLYPH, resolveAsset } from '../assets/resolver';
+import { AssetImage } from '../ui/AssetImage';
 import type { Dir } from '../domain/types';
 import type { KeyValueStorage } from '../persistence/save';
 import { Portrait } from '../ui/Portrait';
@@ -208,7 +209,20 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
           </div>
         )}
         <div className={`fade-black${view.fade ? ' on' : ''}`} />
-        {view.dialogue && (
+        {view.cg && (
+          <div className="cg" data-testid="cg" data-asset={view.cg} onClick={() => ctrl.advance()}>
+            {resolveAsset(view.cg) && <div className="cg-backdrop" style={{ backgroundImage: `url("${resolveAsset(view.cg)}")` }} />}
+            <div className="cg-frame">
+              <AssetImage urls={resolveAsset(view.cg) ? [resolveAsset(view.cg)!] : []} alt="" fallback={<div className="cg-missing" />} className="cg-image" />
+            </div>
+            {view.dialogue && (
+              <div className="cg-dialogue">
+                <Dialogue d={view.dialogue} onAdvance={() => ctrl.advance()} />
+              </div>
+            )}
+          </div>
+        )}
+        {view.dialogue && !view.cg && (
           <div className="dialogue-dock c1-dock">
             {view.choice && (
               <div className="c1-choices" data-testid="choices">
