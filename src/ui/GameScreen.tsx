@@ -20,6 +20,9 @@ const KEY_DIRS: Record<string, Dir> = {
 const ACTION_KEYS = new Set(['e', 'E', ' ', 'Enter']);
 
 /** Bottom space kept free for the dialogue box so it rarely covers the map. */
+/** Smallest tile (px) before the map scrolls; still a comfortable touch target. */
+const MIN_TILE = 34;
+
 const reserveFor = (h: number) => (h < 560 ? 150 : 190);
 
 export function GameScreen({ initial, storage, onRestart }: { initial: GameState; storage: KeyValueStorage; onRestart: () => void }) {
@@ -66,9 +69,11 @@ export function GameScreen({ initial, storage, onRestart }: { initial: GameState
   const game = view.game;
   const map = WORLD.maps[game.scene];
   const reserve = reserveFor(stage.height);
+  // Fit the whole scene (10×8) when possible, so the exit and the scarecrow are never off-screen
+  // on a portrait phone; below MIN_TILE the camera scrolls instead.
   const tile = Math.max(
-    40,
-    Math.min(80, Math.floor(Math.min(stage.width / 6.8, (stage.height - reserve) / map.height))),
+    MIN_TILE,
+    Math.min(80, Math.floor(Math.min(stage.width / map.width, (stage.height - reserve) / map.height))),
   );
   const lantern = map.objects.find((o) => o.kind === 'lantern')?.pos ?? null;
   const hint = view.busy ? null : currentHint(WORLD, game);
