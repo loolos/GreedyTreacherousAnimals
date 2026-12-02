@@ -9,9 +9,9 @@
 | rabbit_mother.portraits | characters/rabbit_mother/portraits/ | 13 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
 | wolf.portraits | characters/wolf/portraits/ | 3 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
 | rabbit_mother.sprites.idle | `characters/rabbit_mother/sprites/<direction>_idle.png` | 4 | Draft（由 sprite_concept 自动抠图，待作者验收） | P0 | 四方向站立（north/south/west/east） |
-| wolf.sprites.idle | `characters/wolf/sprites/<direction>_idle.png` | 4 | Placeholder（正式图仍缺） | P0 | 四方向站立（north/south/west/east） |
+| wolf.sprites.idle | `characters/wolf/sprites/<direction>_idle.png` | 4 | Draft（由行走图自动抠图，待作者验收） | P0 | 四方向站立（north/south/west/east） |
 | rabbit_mother.sprites.walk | `characters/rabbit_mother/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Draft（由 sprite_concept 自动抠图，待作者验收） | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
-| wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
+| wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Draft（由行走图自动抠图，待作者验收） | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft（已导入，待作者验收） | P0 | 家门口对峙 |
 | cover.fairytale | story/covers/cover_fairytale.webp | 1 | Draft（2026-12-02 导入，待作者验收） | P0 | 开始画面封面（童话水彩，16:9）；标题与按钮由游戏叠字，图内无字 |
 | cover.gta_grid | story/covers/cover_gta_grid.webp | 1 | Draft（2026-12-02 导入，待作者验收） | P0 | 序章结尾揭示真名的角色群像海报（3:4）；GTA 标题由游戏叠字，图内无字 |
@@ -28,8 +28,8 @@
 | reference.sprites.rabbit_walk_concept | reference/sprites/rabbit_walk_concept.webp | 1 | 仅参考（非正式素材） | — | 行走风格参考 |
 | duck_detective.portraits | characters/duck_detective/portraits/ | 8 | Missing | P0 | 第一章主角对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | duck_detective.sprites | characters/duck_detective/sprites/ | 12 | Missing | P0 | 四方向 idle + step；idle 优先（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| duck_roommate.portraits | characters/duck_roommate/portraits/ | 3 | Missing | P1 | 开场对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| duck_roommate.sprites | characters/duck_roommate/sprites/ | 12 | Missing | P1 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_roommate.portraits | characters/duck_roommate/portraits/ | 8 | Draft（已统一为 512×512，放大导出，待作者验收）：neutral、happy、confused、surprised、suspicious、crying、nervous、laughing | P1 | 开场对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_roommate.sprites | characters/duck_roommate/sprites/ | 12 | Draft（由行走图自动抠图，待作者验收；第一章未实现，游戏尚未使用） | P1 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_eldest.portraits | characters/pig_eldest/portraits/ | 5 | Missing | P0 | 委托人对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_eldest.sprites | characters/pig_eldest/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_second.portraits | characters/pig_second/portraits/ | 4 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
@@ -45,8 +45,6 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 
 | 资源ID | 游戏中的占位 |
 |---|---|
-| wolf.sprites.idle | 圆形棋子：裁切头像（wary）＋朝向小三角；格间平滑移动；头像缺失时显示 🐺 |
-| wolf.sprites.walk | 未使用（仍为 Missing）；按 §10A 用站立图平滑移动代替 |
 | prologue.tiles.field / prologue.tiles.home | CSS 色块＋Emoji：草地、小路、树（🌳/🌲）、花（🌼/🌸）、灌木（🌿）、菜垄（🌱）、CSS 稻草人、灯笼 🏮、CSS 绘制的兔子屋；田地叠加傍晚色调，家门前叠加夜晚色调与灯笼光 |
 | prologue.obj.carrot_plot | 可收获：泥土垄＋🥕；已收获：泥土垄上的小坑 |
 | prologue.obj.door | CSS 绘制的木门，关 / 开两种状态 |
@@ -113,7 +111,7 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 - 所有文件均为 RGB，无透明通道；对头像与 CG 不构成问题，但说明目前仓库中没有任何可用的透明地图小人。
 - 两张小人/行走概念图均为不透明背景，行走示意的服装与兔妈妈设定不同，仅供风格参考。
 - 参考图文件名为生成工具的截断描述（如 `a_detailed_illustration_sheet_a_3x4_grid_of_12_cl.webp`），可待作者决定是否重命名。
-- 狼的四方向透明站立图（4 张）及行走帧仍为 Missing。兔妈妈 12 帧为自动抠图（Draft，见导入记录），个别帧脚下残留少量阴影。
+- 兔妈妈、狼、鸭子室友的 12 帧行走图均为自动抠图（Draft，见导入记录）；兔妈妈个别帧脚下残留少量阴影。
 
 ## 下一批建议
 先制作兔妈妈与狼的四方向站立图（`<direction>_idle.png`），共8张；如能保持一致性，再一次补齐8张迈步图（`<direction>_step_left.png`、`<direction>_step_right.png`）。序章地图采用格子拼图块（作者 2026-12-01 确认，`prologue.tiles.*`），会变化的物件（胡萝卜垄、门）单独做透明图；正式图块到位前实现用占位色块。狼的站立图至少需要背面（朝门）和侧面（离开），完整四方向更好。小兔子无需素材。序章之外的地图资源待首版地图设计后登记。缺失表情及CG随剧本新增。
@@ -148,3 +146,10 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 - 作者提供的两张封面原图（PNG）存于 `art_source/covers/`，不随 `public/` 发布；游戏用 WebP（quality 84，原尺寸）：`cover_fairytale.webp` 1672×941（约 270 KB），`cover_gta_grid.webp` 1086×1448（约 520 KB）。
 - 开始画面：全屏铺满（cover）。横屏时标题与按钮放在右上方空白天空；竖屏时裁切偏左（object-position 22%），保留小屋与兔妈妈，标题在上、按钮在下。
 - 序章结尾：黑底渐显海报，再出现「GTA → Greedy Treacherous Animals」。竖屏为上图下字；横屏为左图右字，背后铺一层模糊放大的同图作衬底，避免左右黑边。
+
+### 2026-12-02 — 狼行走图、鸭子室友头像与行走图
+- 原图：作者上传的 `art_source/sheets/wolf.png`（狼行走图，黑底，4 方向 × 3 帧）与 `art_source/sheets/duck_roommate.png`（左：8 格表情包；右：黑底行走图 4 方向 × 3 帧）。
+- 行走图：`tools/art/extract_sprites.py --layout wolf|duck_roommate` 切格、rembg 去背景，并去掉腿间等纯黑大块；导出 128×128 透明 PNG 到 `characters/<id>/sprites/`。狼已接入序章地图（替换原头像棋子）。
+- 鸭子室友头像：8 格切出放在 `art_source/portraits/duck_roommate/`，按 `portrait_config.json` 取上部头像裁成正方形，统一为 512×512 WebP。原格子约 235px 宽，为放大导出。表情命名：neutral（默认）、happy、confused（需求要求的 3 张），另有 surprised、suspicious、crying、nervous、laughing。
+- 状态：Draft，待作者验收。
+
