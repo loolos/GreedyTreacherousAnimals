@@ -17,6 +17,10 @@ const PIG_SECOND_EXPRESSIONS = ['neutral', 'sly', 'nervous', 'shocked', 'suspici
 const PIG_THIRD_EXPRESSIONS = ['neutral', 'smug', 'angry', 'panicked', 'shocked'] as const;
 const BADGER_POLICE_EXPRESSIONS = ['neutral', 'suspicious', 'alert'] as const;
 const WEASEL_EXPRESSIONS = ['neutral', 'angry', 'fearful'] as const;
+const MOUSE_TOWNSFOLK_M_EXPRESSIONS = ['neutral', 'happy', 'surprised', 'nervous', 'suspicious', 'scared'] as const;
+const MOUSE_TOWNSFOLK_F_EXPRESSIONS = ['neutral', 'laughing', 'surprised', 'nervous', 'angry', 'scared'] as const;
+const BOAR_WORKER_EXPRESSIONS = ['neutral', 'laughing', 'surprised', 'nervous', 'angry', 'thinking'] as const;
+const PIGEON_EXPRESSIONS = ['neutral', 'laughing', 'surprised', 'nervous', 'angry', 'thinking'] as const;
 const DUCK_ROOMMATE_EXPRESSIONS = [
   'neutral', 'happy', 'confused', 'surprised', 'suspicious', 'crying', 'nervous', 'laughing',
 ] as const;
@@ -24,7 +28,10 @@ const SPRITE_DIRECTIONS = ['north', 'south', 'west', 'east'] as const;
 export const SPRITE_FRAMES = ['idle', 'step_left', 'step_right'] as const;
 export type SpriteFrame = (typeof SPRITE_FRAMES)[number];
 /** Characters with 4-direction map sprites (docs/CHARACTER_ASSET_SPEC.md). Others fall back to a portrait token. */
-const SPRITE_CHARACTERS = ['rabbit_mother', 'wolf', 'duck_detective', 'duck_roommate', 'pig_eldest', 'pig_second', 'pig_third', 'badger_police', 'weasel'] as const;
+const SPRITE_CHARACTERS = [
+  'rabbit_mother', 'wolf', 'duck_detective', 'duck_roommate', 'pig_eldest', 'pig_second', 'pig_third', 'badger_police', 'weasel',
+  'mouse_townsfolk_m', 'mouse_townsfolk_f', 'boar_worker', 'pigeon',
+] as const;
 
 /** Files that exist under public/ (status Draft in docs/ASSET_INDEX.md). Paths are relative to BASE_URL. */
 export const ASSET_FILES: Readonly<Record<string, string>> = {
@@ -45,6 +52,18 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
       `badger_police.portraits.${e}`,
       `assets/characters/badger_police/portraits/${e}.webp`,
     ]),
+  ),
+  ...Object.fromEntries(
+    MOUSE_TOWNSFOLK_M_EXPRESSIONS.map((e) => [`mouse_townsfolk_m.portraits.${e}`, `assets/characters/mouse_townsfolk_m/portraits/${e}.webp`]),
+  ),
+  ...Object.fromEntries(
+    MOUSE_TOWNSFOLK_F_EXPRESSIONS.map((e) => [`mouse_townsfolk_f.portraits.${e}`, `assets/characters/mouse_townsfolk_f/portraits/${e}.webp`]),
+  ),
+  ...Object.fromEntries(
+    BOAR_WORKER_EXPRESSIONS.map((e) => [`boar_worker.portraits.${e}`, `assets/characters/boar_worker/portraits/${e}.webp`]),
+  ),
+  ...Object.fromEntries(
+    PIGEON_EXPRESSIONS.map((e) => [`pigeon.portraits.${e}`, `assets/characters/pigeon/portraits/${e}.webp`]),
   ),
   ...Object.fromEntries(
     WEASEL_EXPRESSIONS.map((e) => [`weasel.portraits.${e}`, `assets/characters/weasel/portraits/${e}.webp`]),

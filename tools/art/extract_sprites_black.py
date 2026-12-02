@@ -10,6 +10,12 @@ Usage:
 --rows names each sheet row top to bottom ('_' skips a row). --mirror <dir>=<row index> builds a
 direction by mirroring another row (0-based) when the sheet lacks it.
 Columns: 0 = idle, 1 = step_left, 2 = step_right. Output follows docs/CHARACTER_ASSET_SPEC.md.
+
+Small figures and extra animations (e.g. the pigeon, CH1_ART_REQUESTS §2.9.3):
+  --height-frac 0.4      figure fills only this fraction of the canvas height (feet stay on the anchor)
+  --frames fly_1,fly_2   frame names per column (column count follows the list)
+  --scale S              force the source->canvas scale (the script prints the scale it used)
+  --lift N               raise the figure N px above the anchor (take-off frames)
 """
 import argparse
 import os
@@ -62,14 +68,19 @@ def main() -> None:
     ap.add_argument('--rows', default='south,east,west,north', help="direction per row; '_' skips a row")
     ap.add_argument('--mirror', action='append', default=[], help='<dir>=<row index>: mirror that row')
     ap.add_argument('--preview')
+    ap.add_argument('--frames', default=','.join(FRAMES), help='frame name per column')
+    ap.add_argument('--height-frac', type=float, default=1.0, help='max figure height as a fraction of the canvas')
+    ap.add_argument('--scale', type=float, help='force the source->canvas scale')
+    ap.add_argument('--lift', type=int, default=0, help='raise the figure this many px above the anchor')
     args = ap.parse_args()
+    frames = args.frames.split(',')
     os.makedirs(args.out_dir, exist_ok=True)
 
     sheet = np.array(Image.open(args.sheet).convert('RGB'))
     fg = sheet.max(axis=2) > 30
     cols = [r for r in runs(fg.any(axis=0)) if r[1] - r[0] > 20]
     rows = [r for r in runs(fg.any(axis=1)) if r[1] - r[0] > 20]
-    assert len(cols) == 3 and len(rows) == 4, (cols, rows)
+    assert len(cols) == len(frames) and len(rows) == 4, (cols, rows)
     pad = 12
     cells: dict[tuple[int, int], Image.Image] = {}
     for ri, (y0, y1) in enumerate(rows):
@@ -88,22 +99,23 @@ def main() -> None:
 
     h = max(im.height for im in cells.values())
     w = max(im.width for im in cells.values())
-    scale = min((SIZE - 6) / h, (SIZE - 4) / w)
+    scale = args.scale or min((SIZE - 6) * args.height_frac / h, (SIZE - 4) / w)
+    print(f'scale {scale:.4f}')
     order = ['north', 'south', 'west', 'east']
-    preview = Image.new('RGBA', (SIZE * 3, SIZE * 4), (90, 110, 80, 255))
+    preview = Image.new('RGBA', (SIZE * len(frames), SIZE * 4), (90, 110, 80, 255))
     for pi, d in enumerate(order):
         ri, mirror = plan[d]
-        for ci, name in enumerate(FRAMES):
+        for ci, name in enumerate(frames):
             im = cells[(ri, ci)]
             if mirror:
                 im = ImageOps.mirror(im)
             big = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
             out = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
-            out.paste(big, (round((SIZE - big.width) / 2), SIZE - 2 - big.height), big)
+            out.paste(big, (round((SIZE - big.width) / 2), SIZE - 2 - args.lift - big.height), big)
             out.save(os.path.join(args.out_dir, f'{d}_{name}.png'), optimize=True)
             preview.paste(out, (ci * SIZE, pi * SIZE), out)
     if args.preview:
-        preview.resize((SIZE * 6, SIZE * 8), Image.NEAREST).save(args.preview)
+        preview.resize((SIZE * 2 * len(frames), SIZE * 8), Image.NEAREST).save(args.preview)
 
 
 if __name__ == '__main__':
