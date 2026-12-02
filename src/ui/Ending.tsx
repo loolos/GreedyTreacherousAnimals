@@ -1,17 +1,28 @@
 import { t } from '../content/text';
 
-/** Black screen → title → subtitle → 未完待续 → 重新开始, fading in one by one (CSS delays). */
+/**
+ * Black screen → "GTA" → each letter unfolds into Greedy Treacherous Animals → 中文名 → subtitle
+ * → 未完待续 → 重新开始, one by one (CSS delays).
+ */
 export function Ending({ onRestart }: { onRestart: () => void }) {
+  const full = t('ui.ending.title');
+  const words = full.split(' ');
   return (
     <div className="ending" data-testid="ending">
-      <h1 className="ending-title fade-step s1" data-testid="ending-title">
-        {t('ui.ending.title')}
+      <h1 className="ending-title fade-step s1" data-testid="ending-title" aria-label={full}>
+        {words.map((w) => (
+          <span key={w} className="gta-word" aria-hidden="true">
+            <span className="gta-cap">{w[0]}</span>
+            <span className="gta-rest">{w.slice(1)}</span>
+          </span>
+        ))}
       </h1>
-      <p className="ending-subtitle fade-step s2">{t('ui.ending.subtitle')}</p>
-      <p className="ending-tbc fade-step s3" data-testid="ending-tbc">
+      <p className="ending-title-zh fade-step s2">{t('ui.ending.title_zh')}</p>
+      <p className="ending-subtitle fade-step s3">{t('ui.ending.subtitle')}</p>
+      <p className="ending-tbc fade-step s4" data-testid="ending-tbc">
         {t('ui.ending.tbc')}
       </p>
-      <button className="btn btn-ghost fade-step s4" data-testid="ending-restart" onClick={onRestart}>
+      <button className="btn btn-ghost fade-step s5" data-testid="ending-restart" onClick={onRestart}>
         {t('ui.ending.restart')}
       </button>
     </div>

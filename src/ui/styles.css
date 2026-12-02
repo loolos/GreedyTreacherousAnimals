@@ -445,14 +445,26 @@ button { font-family: inherit; color: inherit; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center;
 }
 .ending-title { margin: 0; font-size: clamp(1.5rem, 6.4vw, 2.3rem); font-weight: 800; letter-spacing: 0.06em; line-height: 1.4; }
+.ending-title { display: flex; justify-content: center; flex-wrap: wrap; }
+.gta-word { display: inline-flex; white-space: nowrap; }
+.gta-word + .gta-word { margin-left: 0; animation: gta-gap 1.2s ease 2.2s forwards; }
+.gta-rest {
+  display: inline-block; overflow: hidden; vertical-align: bottom;
+  max-width: 0; opacity: 0;
+  animation: gta-unfold 1.2s ease 2.2s forwards;
+}
+@keyframes gta-unfold { to { max-width: 8em; opacity: 1; } }
+@keyframes gta-gap { to { margin-left: 0.32em; } }
+.ending-title-zh { margin: -6px 0 0; font-size: 1.05rem; letter-spacing: 0.3em; text-indent: 0.3em; color: #e0cfae; }
 .ending-subtitle { margin: 0; font-size: 1.05rem; letter-spacing: 0.12em; color: #c9b593; font-style: italic; }
 .ending-tbc { margin: 28px 0 10px; font-size: 1.2rem; letter-spacing: 0.6em; text-indent: 0.6em; color: #d9c7a5; }
 .ending .btn-ghost { color: #f3e6cf; border-color: #8c7558; }
 .fade-step { opacity: 0; animation: fade-in 1.4s ease forwards; }
 .fade-step.s1 { animation-delay: 0.8s; }
-.fade-step.s2 { animation-delay: 2.4s; }
-.fade-step.s3 { animation-delay: 4.0s; }
-.fade-step.s4 { animation-delay: 5.4s; }
+.fade-step.s2 { animation-delay: 3.4s; }
+.fade-step.s3 { animation-delay: 4.4s; }
+.fade-step.s4 { animation-delay: 5.6s; }
+.fade-step.s5 { animation-delay: 6.8s; }
 
 /* ——— Animations ——— */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

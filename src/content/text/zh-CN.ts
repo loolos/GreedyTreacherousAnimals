@@ -26,7 +26,8 @@ export const zhCN = {
   'ui.sound_from_inside': '屋里传来声音',
 
   // —— 结尾 ——
-  'ui.ending.title': 'GTA — 贪婪而狡诈的动物',
+  'ui.ending.title': 'Greedy Treacherous Animals',
+  'ui.ending.title_zh': '贪婪而狡诈的动物',
   'ui.ending.subtitle': 'Small animals. Big crimes.',
   'ui.ending.tbc': '未完待续',
   'ui.ending.restart': '重新开始',

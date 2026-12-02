@@ -132,7 +132,8 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   // Ending
   const ending = page.getByTestId('ending');
   await expect(ending).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('ending-title')).toHaveText('GTA — 贪婪而狡诈的动物');
+  await expect(page.getByTestId('ending-title')).toHaveAttribute('aria-label', 'Greedy Treacherous Animals');
+  await expect(ending).toContainText('贪婪而狡诈的动物');
   await expect(ending).toContainText('Small animals. Big crimes.');
   await expect(page.getByTestId('ending-tbc')).toHaveText('未完待续');
   await expect(page.getByTestId('ending-restart')).toBeVisible();
