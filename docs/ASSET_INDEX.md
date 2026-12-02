@@ -39,8 +39,8 @@
 | wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous；furious 仍缺） | 3 | Draft（2026-12-02 导入，512×512，放大约 1.08 倍，待作者验收）；furious 仍 Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | badger_police.portraits | characters/badger_police/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P1 | 獾警察对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | badger_police.sprites | characters/badger_police/sprites/ | 12 | Draft（2026-12-02 导入，已接入小巷巡逻；提灯未画出，待作者验收） | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| weasel.portraits | characters/weasel/portraits/ | 3 | Missing | P1 | 黄鼠狼（流浪汉）对话：差事「谁的地盘」「药要凉了」（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
-| weasel.sprites | characters/weasel/sprites/ | 12 | Missing | P1 | 黄鼠狼四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
+| weasel.portraits | characters/weasel/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P1 | 黄鼠狼（流浪汉）对话：差事「谁的地盘」「药要凉了」（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
+| weasel.sprites | characters/weasel/sprites/ | 12 | Draft（2026-12-02 导入，腰间罐头未画出，待作者验收） | P1 | 黄鼠狼四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
 | mouse_townsfolk_m / _f.portraits | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ portraits/ | 2+2 | Missing | P2 | 群演田鼠居民对话；衣服用换色键平涂（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.9） |
 | mouse_townsfolk_m / _f.sprites | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ sprites/ | 12+12 | Missing | P2 | 群演田鼠居民四方向 idle + step（§2.9） |
 | boar_worker.portraits | characters/boar_worker/portraits/ | 2 | Missing | P2 | 群演野猪工人对话（§2.9） |
@@ -221,3 +221,7 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 行走图：原图存 `art_source/sprites/badger_police/sprite_sheet.png`（3 列 × 4 行纯黑底）。注意此图第 3 行朝右、第 4 行朝左，导出时用 `--rows south,north,east,west`。用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
 - 已登记解析层，第一章小巷巡逻的两名獾警察直接显示为行走小人（替换原「獾」字棋子）。需求中的腰间提灯这版没有画出，如需要可补图。
 
+### 2026-12-02 — 黄鼠狼头像与行走图
+- 头像：作者上传 `art_source/sheets/weasel_portraits.png`（三格），按 §2.8 切为 neutral（贼兮兮的讨好笑）、angry（龇牙炸毛）、fearful（抱头、眼泪汪汪），存 `art_source/portraits/weasel/`，用 `normalize_portraits.py` 导出 512×512 WebP。左耳缺口已画出。
+- 行走图：原图存 `art_source/sprites/weasel/sprite_sheet.png`（3 列 × 4 行纯黑底）。与獾警察一样，第 3 行朝右、第 4 行朝左，导出时用 `--rows south,north,east,west`，左右两向是分别画的，不是镜像。用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
+- 已在解析层登记，第一章实现黄鼠狼差事时直接可用。需求中右胯的铁皮罐头这版没有画出，如需要可补图。
