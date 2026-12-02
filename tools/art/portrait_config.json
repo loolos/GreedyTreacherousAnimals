@@ -50,6 +50,20 @@
       ],
       "scale": 1.0
     },
+    "pig_second": {
+      "_comment": "源图是从 art_source/sheets/pig_second_expressions.png 切出的画框内部；下排两格较宽，按脸的位置取正方形",
+      "trim": false,
+      "inset": 0.0,
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "scale": 1.0,
+      "files": {
+        "shocked.png": { "focus": [0.46, 0.5] },
+        "suspicious.png": { "focus": [0.45, 0.5] }
+      }
+    },
     "duck_roommate": {
       "_comment": "源图是从 art_source/sheets/duck_roommate.png 切出的竖长格子，正方形取上部头像",
       "trim": false,
