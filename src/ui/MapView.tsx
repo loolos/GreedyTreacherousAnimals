@@ -80,9 +80,9 @@ export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget
 
         {map.id === 'home' && <House open={view.doorOpen} T={T} voices={!!view.dialogue?.inside} scenery={!!atlas} />}
 
-        <Token actor={view.player} character="rabbit_mother" expr="neutral" T={T} ms={view.stepMs} label="兔妈妈" />
+        <Token actor={view.player} character="rabbit_mother" expr="neutral" T={T} ms={view.stepMs} label={t('speaker.rabbit_mother')} />
         {map.id === 'home' && (
-          <Token actor={view.wolf} character="wolf" expr="wary" T={T} ms={view.busy ? 95 : view.stepMs} label="狼" />
+          <Token actor={view.wolf} character="wolf" expr="wary" T={T} ms={view.busy ? 95 : view.stepMs} label={t('speaker.wolf')} />
         )}
 
         <div className={`tint tint-${map.id}`} style={tintStyle(map.id, T, lantern)} />
@@ -145,7 +145,7 @@ function ObjectArt({ obj, game }: { obj: MapObject; game: GameState }) {
       return game.harvested.includes(obj.id) ? (
         <span className="plot-empty" data-harvested="true" />
       ) : (
-        <span className="carrot-plot" title="胡萝卜">
+        <span className="carrot-plot" title={t('item.carrot.name')}>
           <span className="carrot-glyph">🥕</span>
         </span>
       );
@@ -153,7 +153,7 @@ function ObjectArt({ obj, game }: { obj: MapObject; game: GameState }) {
       return <span className="crop-glyph">🌱</span>;
     case 'scarecrow':
       return (
-        <span className="scarecrow" aria-label="稻草人">
+        <span className="scarecrow" aria-label={t('ui.scarecrow')}>
           <span className="sc-pole" />
           <span className="sc-arms" />
           <span className="sc-body" />

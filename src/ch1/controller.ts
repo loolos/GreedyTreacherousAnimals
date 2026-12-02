@@ -25,12 +25,15 @@ import { CH1_SEQUENCES, type Ch1EventId, type Sequence, type Speaker, type Step 
 import { saveCh1 } from './save';
 import { music } from '../audio/music';
 import { t1, type Ch1TextId } from './text';
+import { onLangChange } from '../i18n/lang';
 import { CH1_MAPS } from './world';
 
 export interface Ch1Dialogue {
   readonly who: Speaker;
   readonly expr: string | undefined;
   readonly text: string;
+  /** Text id of the line, so it can be re-translated when the language changes. */
+  readonly id: Ch1TextId;
   readonly shown: number;
 }
 
@@ -86,6 +89,8 @@ export class Ch1Controller {
   /** The fight as it started; 「重来」 during a fight goes back here. */
   private brawlStart: BrawlState | null = null;
   private brawlResolver: (() => void) | null = null;
+  private choiceIds: readonly Ch1TextId[] = [];
+  private offLang: (() => void) | null = null;
 
   constructor(
     initial: Ch1State,
@@ -128,6 +133,16 @@ export class Ch1Controller {
   }
 
   start(): void {
+    this.offLang?.();
+    this.offLang = onLangChange(() => {
+      // Re-translate whatever text is on screen right now.
+      const d = this.view.dialogue;
+      const text = d ? t1(d.id) : '';
+      this.set({
+        dialogue: d ? { ...d, text, shown: text.length } : null,
+        choice: this.view.choice ? this.choiceIds.map((c) => t1(c)) : null,
+      });
+    });
     this.persist();
     const r = checkAutoTrigger(this.view.game);
     this.setGame(r.state);
@@ -136,6 +151,7 @@ export class Ch1Controller {
 
   dispose(): void {
     this.disposed = true;
+    this.offLang?.();
     this.stopTicker();
     if (this.typer) clearInterval(this.typer);
     if (this.toastTimer) clearTimeout(this.toastTimer);
@@ -417,7 +433,7 @@ export class Ch1Controller {
 
   private say(who: Speaker, expr: string | undefined, id: Ch1TextId): Promise<void> {
     const text = t1(id);
-    this.set({ dialogue: { who, expr, text, shown: this.reduced ? text.length : 0 } });
+    this.set({ dialogue: { who, expr, text, id, shown: this.reduced ? text.length : 0 } });
     if (this.typer) clearInterval(this.typer);
     if (!this.reduced) {
       this.typer = setInterval(() => {
@@ -442,7 +458,8 @@ export class Ch1Controller {
       case 'choice': {
         const d = this.view.dialogue;
         if (d) this.set({ dialogue: { ...d, shown: d.text.length } });
-        this.set({ choice: step.options.map((o) => t1(o.text)) });
+        this.choiceIds = step.options.map((o) => o.text);
+        this.set({ choice: this.choiceIds.map((c) => t1(c)) });
         const i = await new Promise<number>((res) => {
           this.choiceResolver = res;
         });

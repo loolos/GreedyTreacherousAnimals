@@ -1,12 +1,15 @@
+import { getLang } from '../../i18n/lang';
+import { en } from './en';
 import { zhCN, type TextId } from './zh-CN';
 
 export type { TextId };
 
-/** Only zh-CN exists for now; the lookup goes through here so other locales can be added. */
-const table: Record<TextId, string> = zhCN;
+const tables = { en, zh: zhCN } as const;
 
+/** Looks a line up in the current language (see src/i18n/lang.ts). */
 export function t(id: TextId): string {
-  return table[id];
+  return tables[getLang()][id];
 }
 
-export const allTexts = (): readonly string[] => Object.values(table);
+/** Every line in every language (for content checks). */
+export const allTexts = (): readonly string[] => [...Object.values(zhCN), ...Object.values(en)];

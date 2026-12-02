@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PROLOGUE_SEQUENCES } from '../../src/content/script/prologue';
 import { allTexts, t } from '../../src/content/text';
+import { en } from '../../src/content/text/en';
+import { zhCN } from '../../src/content/text/zh-CN';
 import { ASSET_FILES, resolveAsset, resolvePortrait } from '../../src/assets/resolver';
 import { isWalkable } from '../../src/domain/grid';
 import { findPath, findPathToAdjacent } from '../../src/domain/pathfinding';
@@ -26,7 +28,8 @@ describe('content integrity', () => {
   });
 
   it('the key line is verbatim', () => {
-    expect(t('act3.cg.1')).toBe('听好了。这批胡萝卜我还要加工很久，才能给你们这些垃圾用上。');
+    expect(zhCN['act3.cg.1']).toBe('听好了。这批胡萝卜我还要加工很久，才能给你们这些垃圾用上。');
+    expect(en['act3.cg.1']).toBe('Listen carefully. This batch of carrots needs a long time to process before trash like you can use it.');
   });
 
   it('every listed asset file exists in public/', () => {

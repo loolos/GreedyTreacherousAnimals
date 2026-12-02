@@ -612,3 +612,24 @@ button { font-family: inherit; color: inherit; }
   background: rgba(255, 196, 110, 0.55); box-shadow: 0 0 14px 4px rgba(255, 180, 90, 0.55); mix-blend-mode: screen;
 }
 .house-scenery .window::after { left: 535%; top: 0; width: 100%; height: 100%; background: inherit; box-shadow: inherit; border-radius: 2px; }
+
+/* ——— English: the wide letter-spacing above is made for Chinese characters ——— */
+:root:lang(en) .btn,
+:root:lang(en) .modal-title,
+:root:lang(en) .c1-choice,
+:root:lang(en) .c1-fail h2,
+:root:lang(en) .c1-end p { letter-spacing: 0.03em; text-indent: 0; }
+:root:lang(en) .start-title,
+:root:lang(en) .start-cover .start-title {
+  white-space: normal;
+  letter-spacing: 0.01em;
+  text-indent: 0;
+  line-height: 1.1;
+  text-align: center;
+  font-size: clamp(2rem, 4.6vw, 3.8rem);
+}
+@media (max-aspect-ratio: 1/1) {
+  :root:lang(en) .start-cover .start-title { font-size: clamp(1.9rem, 9vw, 2.8rem); }
+}
+:root:lang(en) .c1-end h1 { letter-spacing: 0.04em; }
+:root:lang(en) .speaker-sfx .dialogue-text { letter-spacing: 0.08em; }

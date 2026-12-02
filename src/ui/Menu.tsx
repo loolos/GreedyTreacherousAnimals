@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from '../content/text';
+import { LangToggle } from './LangToggle';
 
 export function Menu({ onClose, onRestart }: { onClose: () => void; onRestart: () => void }) {
   const [confirming, setConfirming] = useState(false);
@@ -15,6 +16,7 @@ export function Menu({ onClose, onRestart }: { onClose: () => void; onRestart: (
             <button className="btn btn-ghost" onClick={() => setConfirming(true)} data-testid="menu-restart">
               {t('ui.menu.restart')}
             </button>
+            <LangToggle />
           </>
         ) : (
           <>

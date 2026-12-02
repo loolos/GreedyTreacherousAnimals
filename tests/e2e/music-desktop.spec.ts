@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { shot } from './helpers';
 
 test('music waits for a click, loads per scene, and the toggle is remembered', async ({ page }) => {

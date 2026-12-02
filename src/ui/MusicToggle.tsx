@@ -1,5 +1,7 @@
 import { music } from '../audio/music';
 import { useMusicEnabled } from '../audio/useMusic';
+import { t } from '../content/text';
+import { useLang } from '../i18n/lang';
 import './music.css';
 
 /**
@@ -7,6 +9,7 @@ import './music.css';
  */
 export function MusicToggle({ floating = false }: { floating?: boolean }) {
   const on = useMusicEnabled();
+  useLang();
   return (
     <button
       type="button"
@@ -15,8 +18,8 @@ export function MusicToggle({ floating = false }: { floating?: boolean }) {
       data-music-toggle=""
       data-on={on}
       aria-pressed={on}
-      aria-label={on ? '关闭音乐' : '打开音乐'}
-      title={on ? '关闭音乐' : '打开音乐'}
+      aria-label={on ? t('ui.music.off') : t('ui.music.on')}
+      title={on ? t('ui.music.off') : t('ui.music.on')}
       onClick={(e) => {
         e.stopPropagation();
         music.toggle();

@@ -37,3 +37,14 @@
 @media (max-height: 500px) {
   .hud .music-btn { height: 38px; }
 }
+/* 语言切换（标题画面左上角浮动，和音乐按钮同款） */
+.lang-btn-floating {
+  position: fixed;
+  z-index: 70;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  background: rgba(255, 250, 240, 0.85);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0 12px;
+}

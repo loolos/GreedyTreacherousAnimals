@@ -1,3 +1,6 @@
+import { getLang } from '../i18n/lang';
+import { ch1En } from './text.en';
+
 /**
  * 第一章试玩段文本表（简体中文），逐句对应 docs/CH1_OPENING_SCRIPT.md。
  * 游戏文本不得出现「毒品」一词；对话只说「货」，只有物品说明写「致幻胡萝卜」。
@@ -409,6 +412,7 @@ export const ch1ZhCN = {
 
 export type Ch1TextId = keyof typeof ch1ZhCN;
 
+/** Looks a chapter-1 line up in the current language (see src/i18n/lang.ts). */
 export function t1(id: Ch1TextId): string {
-  return ch1ZhCN[id];
+  return getLang() === 'zh' ? ch1ZhCN[id] : ch1En[id];
 }
