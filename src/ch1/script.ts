@@ -38,6 +38,7 @@ export type FlagKey =
   | 'ch1.d2.wolf_scene'
   | 'ch1.d2.wolf_talked'
   | 'ch1.d2.rumor'
+  | 'ch1.d2.lady_house'
   | 'ch1.d2.met_lady'
   | 'ch1.d2.third_confronted'
   | 'ch1.clue.wolf_claim'
@@ -94,7 +95,7 @@ export type Ch1EventId =
   | 'd2_bed' | 'd2_sleep' | 'd2_roommate' | 'd2_wolf_scene' | 'd2_wolf_talk' | 'd2_wolf_again'
   | 'd2_eldest' | 'd2_second' | 'd2_third_early' | 'd2_third' | 'd2_third_again'
   | 'd2_olddoor_locked' | 'd2_lady' | 'd2_olddoor_after'
-  | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar' | 'd2_mouse_m' | 'd2_mouse_m_fetch'
+  | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar' | 'd2_boar_lady' | 'd2_mouse_m' | 'd2_mouse_m_fetch'
   | 'side_dinner_offer' | 'side_dinner_waiting' | 'side_dinner_done' | 'side_dinner_again';
 
 const duck = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_detective', expr, text });
@@ -642,9 +643,13 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     woman('d2.lady.3'),
     duck('neutral', 'd2.lady.4'),
     woman('d2.lady.5'),
-    // 她有老爷子给的钥匙，趁债主上门前来收走值钱的东西（本章不点破）。
+    // 小楼是老爷子为了和她私会租的（出手阔绰），不是猪家产业，所以不在遗嘱里。老爷子死后没人续租，
+    // 她趁房东收房前来收走他送的东西（含猪妈妈的首饰盒）。她同时在等老三结账（本章不点破，之后加一段让鸭子偷听到）。
     duck('suspicious', 'd2.lady.5a'),
     woman('d2.lady.5b'),
+    duck('thinking', 'd2.lady.5c'),
+    woman('d2.lady.5d'),
+    woman('d2.lady.5e'),
     duck('suspicious', 'd2.lady.6'),
     woman('d2.lady.7'),
     duck('thinking', 'd2.lady.8'),
@@ -663,7 +668,14 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     ...RUMOR,
   ],
   d2_pigeon_again: [{ k: 'say', who: 'pigeon', expr: 'thinking', text: 'd2.pigeon.again' }],
-  d2_boar: [{ k: 'say', who: 'boar_worker', expr: 'neutral', text: 'd2.boar.1' }, { k: 'say', who: 'boar_worker', expr: 'thinking', text: 'd2.boar.2' }],
+  d2_boar: [{ k: 'say', who: 'boar_worker', expr: 'neutral', text: 'd2.boar.1' }, { k: 'say', who: 'boar_worker', expr: 'thinking', text: 'd2.boar.2' }, { k: 'say', who: 'boar_worker', expr: 'neutral', text: 'd2.boar.3' }],
+  d2_boar_lady: [
+    duck('neutral', 'd2.boar.lady.1'),
+    { k: 'say', who: 'boar_worker', expr: 'surprised', text: 'd2.boar.lady.2' },
+    { k: 'say', who: 'boar_worker', expr: 'thinking', text: 'd2.boar.lady.3' },
+    { k: 'set', flag: 'ch1.d2.lady_house', value: 'yes' },
+    { k: 'toast', text: 'd2.lady_house.toast' },
+  ],
   d2_mouse_m: [mouseM('suspicious', 'd2.mouse_m.1'), duck('neutral', 'd2.mouse_m.2'), mouseM('nervous', 'd2.mouse_m.3')],
   d2_mouse_m_fetch: [
     mouseM('surprised', 'd2.mouse_m.fetch.1'),
