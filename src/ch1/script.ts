@@ -602,6 +602,9 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     woman('d2.lady.3'),
     duck('neutral', 'd2.lady.4'),
     woman('d2.lady.5'),
+    // 她有老爷子给的钥匙，趁债主上门前来收走值钱的东西（本章不点破）。
+    duck('suspicious', 'd2.lady.5a'),
+    woman('d2.lady.5b'),
     duck('suspicious', 'd2.lady.6'),
     woman('d2.lady.7'),
     duck('thinking', 'd2.lady.8'),

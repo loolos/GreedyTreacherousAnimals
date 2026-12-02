@@ -376,6 +376,8 @@ export const ch1En: Record<Ch1TextId, string> = {
   'd2.lady.3': '…Who’s out there?',
   'd2.lady.4': 'A detective. Hector Hogg hired me to look into the will.',
   'd2.lady.5': 'The will. Those brothers certainly do care about that piece of paper.',
+  'd2.lady.5a': 'What are you doing in there all alone?',
+  'd2.lady.5b': 'Packing a few things. The little trinkets he gave me… I can’t just leave them here for someone else to come and take, can I?',
   'd2.lady.6': 'What was your relationship with old Mr. Hogg?',
   'd2.lady.7': 'He was very fond of me. That’s enough, isn’t it?',
   'd2.lady.8': 'How much do you know about the will?',
