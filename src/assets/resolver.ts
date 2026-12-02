@@ -100,6 +100,10 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
   'ch1.bridge_beatdown': 'assets/story/ch1/bridge_beatdown.webp',
   /** 第一章：砖头屋书房里的旧全家福（3:4），老大站在一边，长得不像父亲。 */
   'ch1.pig_family_photo': 'assets/story/ch1/pig_family_photo.webp',
+  /** 第一章回忆：拿「药」换遗嘱（16:9）。留给对质老三或章末揭晓时用，不能提前给玩家看。 */
+  'ch1.flashback_will': 'assets/story/ch1/flashback_will.webp',
+  /** 第一章回忆：大半夜在出租屋门前，老爷子把猪妈妈的首饰盒送给猫小姐（16:9）。第 2 天夜里猫小姐提起首饰时出现。 */
+  'ch1.flashback_jewelry': 'assets/story/ch1/flashback_jewelry.webp',
   /** Start screen art (16:9 storybook watercolor). */
   'cover.fairytale': 'assets/story/covers/cover_fairytale.webp',
   /** Prologue ending reveal (3:4 noir poster grid of the cast). */

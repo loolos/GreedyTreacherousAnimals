@@ -32,6 +32,8 @@
 | `story/covers/cover_gta_grid.webp` | 序章片尾揭幕 |
 | `story/prologue/rabbit_wolf_confrontation.webp` | 序章：兔妈妈拿胡萝卜抵住狼 |
 | `story/ch1/bridge_beatdown.webp` | 第一章「谁的地盘」：桥洞里鸭子把狼和黄鼠狼揍趴 |
+| `story/ch1/flashback_will.webp` | 第一章回忆：拿「药」换遗嘱（老三捧着一大堆油纸包，猫小姐在背景阴影里）；留给对质老三或章末揭晓 |
+| `story/ch1/flashback_jewelry.webp` | 第一章回忆：大半夜在北街小楼门前，老爷子把猪妈妈的首饰盒送给猫小姐；第 2 天夜里她提起首饰时出现 |
 | `story/ch1/pig_family_photo.webp` | 第一章砖头屋书房的旧全家福：老大站在左边、不像父亲（背面亲笔字用游戏文字显示） |
 
 ## 3. 其他
@@ -264,7 +266,7 @@
 **地图小人**：12 张（见通用规格）。帽子斜戴、羽毛在右、左耳缺口、手帕在左手，左右不对称，east 和 west 不能互相镜像。
 
 ### 4.11 猪老爷子 `pig_father`（已故，只在遗物和回忆里出现）
-2026-12-02 交付：3 张头像（neutral、smitten、uneasy，原图在 `art_source/portraits/pig_father/`）和旧全家福（`story/ch1/pig_family_photo.webp`，原图在 `art_source/story/ch1/`）。全家福背面有老爷子的亲笔字，说明老大不是他亲生的；这段用游戏文字显示，不另出图（见 [GAME_DESIGN.md](GAME_DESIGN.md) CH1_INV_01）。还没画的两张回忆插画见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.11。
+2026-12-02 交付：3 张头像（neutral、smitten、uneasy，原图在 `art_source/portraits/pig_father/`）和旧全家福（`story/ch1/pig_family_photo.webp`，原图在 `art_source/story/ch1/`）。全家福背面有老爷子的亲笔字，说明老大不是他亲生的；这段用游戏文字显示，不另出图（见 [GAME_DESIGN.md](GAME_DESIGN.md) CH1_INV_01）。两张回忆插画 flashback_will、flashback_jewelry 也已交付（见第 2 节）。
 
 **外貌锚点**：
 - 最重要的一点：**老二、老三长得像他，老大不像。** 他和两个小儿子一样是粉色皮肤、垂耳、短而圆的鼻子；老大是灰褐色带深斑、竖立的尖耳、鼻子偏长（见 [CH1_ART_DONE.md](CH1_ART_DONE.md) §4.3–4.5）。三兄弟的五官要能从他脸上找到来源：老二的小眼睛、老三的温和眉眼都像他。
