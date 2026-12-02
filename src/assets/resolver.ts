@@ -12,6 +12,7 @@ const WOLF_EXPRESSIONS = ['menacing', 'fearful', 'wary', 'gleeful', 'stunned', '
 const DUCK_EXPRESSIONS = [
   'neutral', 'smug', 'thinking', 'suspicious', 'surprised', 'annoyed', 'worried', 'happy',
 ] as const;
+const PIG_ELDEST_EXPRESSIONS = ['neutral', 'angry', 'sad', 'suspicious', 'shocked'] as const;
 const DUCK_ROOMMATE_EXPRESSIONS = [
   'neutral', 'happy', 'confused', 'surprised', 'suspicious', 'crying', 'nervous', 'laughing',
 ] as const;
@@ -19,7 +20,7 @@ const SPRITE_DIRECTIONS = ['north', 'south', 'west', 'east'] as const;
 export const SPRITE_FRAMES = ['idle', 'step_left', 'step_right'] as const;
 export type SpriteFrame = (typeof SPRITE_FRAMES)[number];
 /** Characters with 4-direction map sprites (docs/CHARACTER_ASSET_SPEC.md). Others fall back to a portrait token. */
-const SPRITE_CHARACTERS = ['rabbit_mother', 'wolf', 'duck_detective', 'duck_roommate'] as const;
+const SPRITE_CHARACTERS = ['rabbit_mother', 'wolf', 'duck_detective', 'duck_roommate', 'pig_eldest'] as const;
 
 /** Files that exist under public/ (status Draft in docs/ASSET_INDEX.md). Paths are relative to BASE_URL. */
 export const ASSET_FILES: Readonly<Record<string, string>> = {
@@ -34,6 +35,9 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
       `duck_detective.portraits.${e}`,
       `assets/characters/duck_detective/portraits/${e}.webp`,
     ]),
+  ),
+  ...Object.fromEntries(
+    PIG_ELDEST_EXPRESSIONS.map((e) => [`pig_eldest.portraits.${e}`, `assets/characters/pig_eldest/portraits/${e}.webp`]),
   ),
   ...Object.fromEntries(
     DUCK_ROOMMATE_EXPRESSIONS.map((e) => [

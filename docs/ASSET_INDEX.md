@@ -30,8 +30,8 @@
 | duck_detective.sprites | characters/duck_detective/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step；idle 优先（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | duck_roommate.portraits | characters/duck_roommate/portraits/ | 8 | Draft（已统一为 512×512，放大导出，待作者验收）：neutral、happy、confused、surprised、suspicious、crying、nervous、laughing | P1 | 开场对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | duck_roommate.sprites | characters/duck_roommate/sprites/ | 12 | Draft（由行走图自动抠图，待作者验收；已登记解析层，第一章尚未使用） | P1 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| pig_eldest.portraits | characters/pig_eldest/portraits/ | 5 | Missing | P0 | 委托人对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| pig_eldest.sprites | characters/pig_eldest/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_eldest.portraits | characters/pig_eldest/portraits/ | 5 | Draft（2026-12-02 导入，512×512，放大约 1.1 倍，待作者验收） | P0 | 委托人对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_eldest.sprites | characters/pig_eldest/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_second.portraits | characters/pig_second/portraits/ | 4 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_second.sprites | characters/pig_second/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.portraits | characters/pig_third/portraits/ | 5 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
@@ -174,4 +174,9 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 鸭子室友头像：8 格切出放在 `art_source/portraits/duck_roommate/`，按 `portrait_config.json` 取上部头像裁成正方形，统一为 512×512 WebP。原格子约 235px 宽，为放大导出。表情命名：neutral（默认）、happy、confused（需求要求的 3 张），另有 surprised、suspicious、crying、nervous、laughing。
 - 状态：Draft，待作者验收。
 - 狼第一章补充表情：作者上传 `art_source/sheets/wolf_expressions_ch1.png`（三格），切出放 `art_source/portraits/wolf/`：左 gleeful（坏笑得意）、中 stunned（愣住）、右 nervous（冒汗心虚，需求外新增）。按 `portrait_config.json` 中 wolf 的单张覆盖参数导出 512×512 WebP，并登记解析层。需求中的 furious（暴怒）这批没有，仍缺。
+
+### 2026-12-02 — 猪老大头像与行走图
+- 头像：作者上传 `art_source/sheets/pig_eldest_expressions.png`（上 3 下 2 共 5 格），按需求顺序切为 neutral（无精打采）、angry（愤愤不平）、sad（委屈垂头）、suspicious（狐疑）、shocked（震惊），存 `art_source/portraits/pig_eldest/`，用 `normalize_portraits.py` 导出 512×512 WebP（每格约 440–480 px，放大约 1.1 倍）。
+- 行走图：原图存 `art_source/sprites/pig_eldest/sprite_sheet.png`（3 列 × 4 行纯黑底，行：south、north、west、east），用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
+- 已在解析层登记，第一章实现时直接可用；状态 Draft，待作者验收。
 
