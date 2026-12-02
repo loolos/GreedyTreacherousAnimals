@@ -1,5 +1,6 @@
 import type { Command } from '../../domain/state';
 import type { TextId } from '../text';
+import type { StingId } from '../../audio/cues';
 
 /** Who speaks a line. Only rabbit_mother and wolf have portraits. */
 export type SpeakerId = 'narration' | 'sfx' | 'rabbit_mother' | 'wolf' | 'maomao' | 'tuantuan' | 'doudou' | 'kids';
@@ -23,6 +24,8 @@ export type Step =
   /** The rabbit walks to the door and disappears inside. */
   | { readonly k: 'playerEntersHouse' }
   | { readonly k: 'toast'; readonly text: TextId }
-  | { readonly k: 'fadeToBlack' };
+  | { readonly k: 'fadeToBlack' }
+  /** A short one-shot music cue (the scene music steps aside while it plays). */
+  | { readonly k: 'sting'; readonly id: StingId };
 
 export type Sequence = readonly Step[];

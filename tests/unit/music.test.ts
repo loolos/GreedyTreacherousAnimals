@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ch1Cue, prologueCue, TRACKS, type TrackId } from '../../src/audio/cues';
-import { FADE_MS, MUSIC_KEY, MusicPlayer, type AudioBackend } from '../../src/audio/music';
+import { ch1Cue, prologueCue, STINGS, TRACKS } from '../../src/audio/cues';
+import { PROLOGUE_SEQUENCES } from '../../src/content/script/prologue';
+import { DUCK_MS, FADE_MS, MUSIC_KEY, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
 import { CH1_SEQUENCES } from '../../src/ch1/script';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,17 +23,18 @@ interface FakeChannel {
   playing: boolean;
   level: number;
   rewinds: number;
+  end: () => void;
 }
 
 function fakeBackend() {
-  const channels = new Map<TrackId, FakeChannel>();
+  const channels = new Map<AudioId, FakeChannel>();
   let unlocks = 0;
   const backend: AudioBackend = {
     unlock: () => {
       unlocks++;
     },
-    create: (id) => {
-      const c: FakeChannel = { playing: false, level: 0, rewinds: 0 };
+    create: (id, _def, onEnded) => {
+      const c: FakeChannel = { playing: false, level: 0, rewinds: 0, end: () => ((c.playing = false), onEnded()) };
       channels.set(id, c);
       return {
         play: () => (c.playing = true),
@@ -71,7 +73,7 @@ describe('music cues', () => {
   });
 
   it('every track file exists under public/', () => {
-    for (const def of Object.values(TRACKS)) {
+    for (const def of [...Object.values(TRACKS), ...Object.values(STINGS)]) {
       expect(existsSync(join(__dirname, '../../public', def.file)), def.file).toBe(true);
     }
     expect(TRACKS['02'].loop).toBe(false);
@@ -162,5 +164,67 @@ describe('MusicPlayer', () => {
     expect(f.channels.get('07')!.playing).toBe(false);
     m.setHidden(false);
     expect(f.channels.get('07')!.playing).toBe(true);
+  });
+
+  it('a sting ducks the scene music, then the scene music comes back where it was', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.unlock();
+    m.setCue('04');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    m.playSting('11');
+    const bgm = f.channels.get('04')!;
+    const sting = f.channels.get('11')!;
+    expect(sting.playing).toBe(true);
+    expect(sting.level).toBe(1);
+    vi.advanceTimersByTime(DUCK_MS + 100);
+    expect(bgm.playing).toBe(false);
+    expect(m.current).toBe(null);
+    sting.end();
+    expect(m.currentSting).toBe(null);
+    expect(bgm.playing).toBe(true);
+    vi.advanceTimersByTime(FADE_MS + 100);
+    expect(bgm.level).toBe(1);
+    expect(bgm.rewinds).toBe(0); // loops resume, not restart
+  });
+
+  it('stings respect the toggle, can be cut short, and give way to the ending title', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.playSting('09'); // before any interaction: nothing
+    expect(f.channels.size).toBe(0);
+    m.unlock();
+    m.setCue('05');
+    m.playSting('09');
+    m.stopSting();
+    expect(f.channels.get('09')!.playing).toBe(false);
+    expect(m.current).toBe('05');
+    m.playSting('10');
+    m.setCue('02');
+    expect(f.channels.get('10')!.playing).toBe(false);
+    expect(m.current).toBe('02');
+    m.setEnabled(false);
+    m.playSting('12');
+    expect(f.channels.has('12')).toBe(false);
+  });
+});
+
+describe('story stings', () => {
+  const stingsIn = (seq: readonly { k: string }[]): string[] => {
+    const out: string[] = [];
+    const walk = (s: readonly any[]) => {
+      for (const step of s) {
+        if (step.k === 'sting') out.push(step.id);
+        if (step.k === 'choice') step.options.forEach((o: any) => walk(o.then));
+        if (step.k === 'ifFlag') [step.then, step.else ?? []].forEach(walk);
+      }
+    };
+    walk(seq);
+    return out;
+  };
+  it('the twist, the clue and the payday each have their cue', () => {
+    expect(stingsIn(PROLOGUE_SEQUENCES.act3)).toEqual(['12']);
+    expect(stingsIn(CH1_SEQUENCES.thatched_brief)).toEqual(['11']);
+    expect(stingsIn(CH1_SEQUENCES.street_pay)).toEqual(['10']);
   });
 });
