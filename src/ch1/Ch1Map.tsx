@@ -175,7 +175,7 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
               </div>
             ),
           )}
-        {npcsIn(game).filter((n) => !brawl?.foes.some((f) => f.id === n.id)).map((n) => (
+        {npcsIn(game).filter((n) => !brawl?.foes.some((f) => f.id === n.id || f.kind === n.character)).map((n) => (
           <Token key={n.id} id={n.id} character={n.character} pos={n.pos} facing={n.facing} T={T} ms={0} />
         ))}
         {patrols.map((p) => (

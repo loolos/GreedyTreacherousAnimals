@@ -165,6 +165,8 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   if (npc.id === 'wolf_town') {
     return day(s) === 2 && s.flags['ch1.d2.wolf_scene'] === 'yes' && !npcVisible(NPCS.find((n) => n.id === 'wolf')!, s) && clearJob(s) !== 'accepted';
   }
+  // 桥洞里的两个一直等在那儿，直到被打跑。
+  if (npc.id === 'weasel_bridge' || npc.id === 'wolf_bridge') return clearJob(s) === 'accepted';
   // 镇上的路人第 2 天才出来；田鼠大叔被叫回家吃饭之后就不在了。
   if (npc.id === 'mouse_m') return day(s) >= 2 && dinner(s) !== 'fetched' && dinner(s) !== 'done';
   if (npc.id === 'mouse_f' || npc.id === 'boar' || npc.id === 'pigeon') return day(s) >= 2;
@@ -320,6 +322,8 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
         case 'done': return 'side_dinner_again';
         default: return 'side_dinner_offer';
       }
+    case 'weasel_bridge':
+    case 'wolf_bridge': return 'bridge_fight';
     case 'weasel': return 'east_weasel_again';
     case 'wolf':
       if (carryingGoods(s)) return 'alley_deliver';

@@ -52,7 +52,9 @@ export interface NpcPlacement {
   readonly id:
     | 'roommate' | 'rabbit' | 'pig_eldest' | 'pig_second' | 'pig_third' | 'wolf' | 'weasel'
     // 第 2 天：狼在朱家院里闹事、被轰到镇子西头；镇上的路人。
-    | 'wolf_yard' | 'wolf_town' | 'mouse_m' | 'mouse_f' | 'boar' | 'pigeon';
+    | 'wolf_yard' | 'wolf_town' | 'mouse_m' | 'mouse_f' | 'boar' | 'pigeon'
+    // 「谁的地盘」：桥洞里早就等着的两个。
+    | 'weasel_bridge' | 'wolf_bridge';
   readonly character: CharacterId;
   readonly scene: Ch1SceneId;
   readonly pos: Pos;
@@ -244,6 +246,8 @@ export const NPCS: readonly NpcPlacement[] = [
   { id: 'wolf', character: 'wolf', scene: 'alley', pos: { x: 10, y: 8 }, facing: 'up' },
   { id: 'wolf_yard', character: 'wolf', scene: 'thatched', pos: { x: 5, y: 4 }, facing: 'left' },
   { id: 'wolf_town', character: 'wolf', scene: 'street', pos: { x: 3, y: 7 }, facing: 'right' },
+  { id: 'weasel_bridge', character: 'weasel', scene: 'bridge', pos: { x: 2, y: 3 }, facing: 'up' },
+  { id: 'wolf_bridge', character: 'wolf', scene: 'bridge', pos: { x: 6, y: 4 }, facing: 'up' },
   { id: 'mouse_f', character: 'mouse_townsfolk_f', scene: 'street', pos: { x: 6, y: 7 }, facing: 'down' },
   { id: 'mouse_m', character: 'mouse_townsfolk_m', scene: 'street', pos: { x: 24, y: 7 }, facing: 'left' },
   { id: 'boar', character: 'boar_worker', scene: 'street', pos: { x: 14, y: 6 }, facing: 'down' },
