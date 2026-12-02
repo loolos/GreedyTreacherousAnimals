@@ -575,3 +575,37 @@ button { font-family: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* ——— Scenery (Ninja Adventure tiles, CC0) ———
+   The map canvas is pixel art; a warm, slightly desaturated grade and a paper grain
+   pull it towards the watercolour characters. Tile divs stay for input and fall back
+   to the CSS placeholder look if the atlas fails to load. */
+.scenery {
+  position: absolute; left: 0; top: 0; pointer-events: none;
+  filter: sepia(0.2) saturate(0.82) contrast(0.94) brightness(1.03);
+}
+.paper-grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.32; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.28 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(120, 80, 40, 0.22));
+}
+.has-scenery .tile { background: transparent; box-shadow: none; }
+.has-scenery .deco { display: none; }
+.has-scenery .crop-glyph { display: none; }
+.has-scenery .lantern-glyph { display: none; }
+.has-scenery .obj-lantern::before {
+  content: ''; position: absolute; left: 30%; top: -10%; width: 70%; height: 70%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.9), rgba(255, 170, 80, 0.35) 40%, transparent 70%);
+  animation: flicker 3s ease-in-out infinite; pointer-events: none;
+}
+.has-scenery .carrot-plot .carrot-glyph { font-size: calc(var(--t) * 0.5); }
+.has-scenery .plot-empty { background: rgba(60, 30, 12, 0.45); }
+.house-scenery .roof, .house-scenery .chimney, .house-scenery .wall { display: none; }
+.house-scenery .door { background: #1c120c; border: none; border-radius: 0; }
+.house-scenery .door-panel::after { display: none; }
+/* Lit windows of the painted cottage (columns 0 and 3 of the 4-tile house, bottom row). */
+.house-scenery .window {
+  display: block; left: 5%; top: 78.5%; width: 15%; height: 9%; border: none; border-radius: 2px;
+  background: rgba(255, 196, 110, 0.55); box-shadow: 0 0 14px 4px rgba(255, 180, 90, 0.55); mix-blend-mode: screen;
+}
+.house-scenery .window::after { left: 535%; top: 0; width: 100%; height: 100%; background: inherit; box-shadow: inherit; border-radius: 2px; }
