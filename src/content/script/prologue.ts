@@ -52,9 +52,9 @@ export const PROLOGUE_SEQUENCES: Readonly<Record<StoryEventId, Sequence>> = {
   act3: [
     { k: 'faceOff' },
     wolf('menacing', 'act3.1'),
-    mom('furious', 'act3.2'),
+    mom('happy', 'act3.2'),
     wolf('menacing', 'act3.3'),
-    mom('scolding', 'act3.4'),
+    mom('smug', 'act3.4'),
     wolf('menacing', 'act3.5'),
     // 兔妈妈抽出胡萝卜抵住狼：从这里开始狼才害怕。
     { k: 'say', who: 'narration', text: 'act3.carrot' },

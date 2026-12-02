@@ -100,9 +100,9 @@ export const en: Record<TextId, string> = {
 
   // —— Act 3 ——
   'act3.1': 'W-well, well, Judy. You’re finally back.',
-  'act3.2': 'Oh, it’s you again, poor thing. How many times has Auntie told you? Come round here again and I’ll pull your teeth out one by one and string them into a necklace for the children.',
+  'act3.2': 'Oh my, it’s Mr. Lupo, isn’t it? Out so late! Is there anything Auntie can help you with?',
   'act3.3': 'Sp-spare me. The last batch ran out ages ago. My paws won’t stop shaking, I can’t sleep. I’m not l-leaving without it today.',
-  'act3.4': 'So you came to Auntie’s door to sing nursery rhymes to my little ones? How thoughtful. Next time Auntie will sing you one too. Over your grave.',
+  'act3.4': 'Oh, so you’re after the goods. No need to sing nursery rhymes to my little ones on the doorstep, dear — you’ll frighten them. Tee-hee.',
   'act3.5': 'What’s wrong with a nursery rhyme? If you’d g-given me the goods sooner, I wouldn’t have had to come.',
   'act3.carrot': 'Judy pulls a carrot from her basket and presses it against Lupo.',
   'act3.cg.knife.1': 'M-ma’am… this carrot you’re poking me with… th-there isn’t a knife hidden in it, is there?',
