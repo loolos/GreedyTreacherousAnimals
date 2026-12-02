@@ -5,8 +5,8 @@ import type { Ch1TextId } from './text';
  * if a line is missing here. Dialogue only ever says "the goods", never "drugs".
  *
  * Names: 鸭子 = Drake (the duck detective), 兔妈妈 = Judy, 狼 = Lupo, 黄鼠狼 = Wesley,
- * 獾警察 = Officer Brock, 室友 = Ollie, 田鼠 = Walter & Martha Vole, 野猪 = Bruno, 鸽子 = Pidge, the 朱 family = the Hoggs:
- * 朱老大 = Hector, 朱老二 = Barnaby, 朱老三 = Percy, 猪老爷子 = old Mr. Hogg.
+ * 獾警察 = Officer Brock, 室友 = Ollie, 田鼠 = Walter & Martha Vole, 野猪 = Bruno, 鸽子 = Pidge, the 猪 family = the Hoggs:
+ * 猪老大 = Hector, 猪老二 = Barnaby, 猪老三 = Percy, 猪老爷子 = old Mr. Hogg.
  */
 export const ch1En: Record<Ch1TextId, string> = {
   // —— UI ——

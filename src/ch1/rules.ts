@@ -86,7 +86,7 @@ export const day2Done = (s: Ch1State): boolean => s.flags['ch1.d2.met_lady'] ===
 export const dinner = (s: Ch1State): string | undefined => s.flags['side.dinner'];
 /** Day 1 can end (go to bed) once both younger brothers have been visited. */
 export const day1Done = (s: Ch1State): boolean => s.flags['ch1.met_second'] === 'yes' && s.flags['ch1.met_third'] === 'yes';
-/** The medicine went cold before it reached 朱老大. */
+/** The medicine went cold before it reached 猪老大. */
 export const medicineCold = (s: Ch1State): boolean => carryingMedicine(s) && (s.heat ?? 0) <= 0;
 /** A pass-or-retry challenge is running (stealth or the timed errand); 「重来」 returns to its start. */
 export const trialActive = (s: Ch1State): boolean => stealthActive(s) || carryingMedicine(s);
@@ -96,7 +96,7 @@ export const ERRAND_SLACK = 3;
 
 const npcPos = (id: NpcPlacement['id']): Pos => NPCS.find((n) => n.id === id)!.pos;
 
-/** Shortest walk from here (in the 朱家宅地) to standing next to 朱老大, plus the slack. */
+/** Shortest walk from here (in the 猪家宅地) to standing next to 猪老大, plus the slack. */
 export function errandBudget(s: Ch1State): number {
   const toPig = findCh1Path({ ...s, scene: 'thatched' }, npcPos('pig_eldest'), true)?.length ?? 0;
   return toPig + ERRAND_SLACK;
@@ -163,7 +163,7 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   // After 「谁的地盘」 the weasel has left this part of town.
   // 送汤路上必定拦路，做没做「谁的地盘」都一样（作者 2026-12-02）。
   if (npc.id === 'weasel') return carryingMedicine(s) && !s.flags['ch1.weasel_beaten'];
-  // 第 2 天：狼在朱家院里闹完，被轰到镇子西头（他在别处有事时不在）。
+  // 第 2 天：狼在猪家院里闹完，被轰到镇子西头（他在别处有事时不在）。
   if (npc.id === 'wolf_yard') return day(s) === 2 && !s.flags['ch1.d2.wolf_scene'];
   if (npc.id === 'wolf_town') {
     return day(s) === 2 && s.flags['ch1.d2.wolf_scene'] === 'yes' && !npcVisible(NPCS.find((n) => n.id === 'wolf')!, s) && clearJob(s) !== 'accepted';
@@ -304,7 +304,7 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
     case 'roommate': return day(s) === 2 ? 'd2_roommate' : 'home_roommate';
     case 'rabbit': return rabbitEvent(s);
     case 'pig_eldest':
-      // 委托要跟朱老大说话才开始，进院子不会自动开聊。
+      // 委托要跟猪老大说话才开始，进院子不会自动开聊。
       if (!caseAccepted(s)) return 'thatched_brief';
       if (carryingMedicine(s)) return 'thatched_medicine';
       return day(s) === 2 ? 'd2_eldest' : 'thatched_pig';
@@ -388,7 +388,7 @@ function policeEvent(s: Ch1State): Ch1EventId {
 function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   if (s.scene === 'duck_home' && !s.flags['ch1.intro_seen']) return { id: 'home_intro', set: 'ch1.intro_seen' };
   if (s.scene === 'street' && !s.flags['ch1.debt_seen']) return { id: 'street_debt', set: 'ch1.debt_seen' };
-  // 第 2 天一进朱家院子，就撞上狼在闹事（旗标在演出里、狼被轰走时才设）。
+  // 第 2 天一进猪家院子，就撞上狼在闹事（旗标在演出里、狼被轰走时才设）。
   if (s.scene === 'thatched' && day(s) === 2 && !s.flags['ch1.d2.wolf_scene']) return { id: 'd2_wolf_scene' };
   if (s.scene === 'alley' && carryingGoods(s)) {
     if (!s.flags['ch1.alley_seen']) return { id: 'alley_enter', set: 'ch1.alley_seen' };

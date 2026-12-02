@@ -4,7 +4,7 @@
  */
 import type { Dir, Pos } from '../domain/types';
 
-/** `street` is the whole town (the hub); `thatched` is the 朱家宅地 with all three brothers' houses. */
+/** `street` is the whole town (the hub); `thatched` is the 猪家宅地 with all three brothers' houses. */
 export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'bridge';
 
 export type Ch1Tile =
@@ -51,7 +51,7 @@ export type CharacterId =
 export interface NpcPlacement {
   readonly id:
     | 'roommate' | 'rabbit' | 'pig_eldest' | 'pig_second' | 'pig_third' | 'wolf' | 'weasel'
-    // 第 2 天：狼在朱家院里闹事、被轰到镇子西头；镇上的路人。
+    // 第 2 天：狼在猪家院里闹事、被轰到镇子西头；镇上的路人。
     | 'wolf_yard' | 'wolf_town' | 'mouse_m' | 'mouse_f' | 'boar' | 'pigeon'
     // 「谁的地盘」：桥洞里早就等着的两个。
     | 'weasel_bridge' | 'wolf_bridge';
@@ -141,7 +141,7 @@ const DUCK_HOME = [
 
 /*
  * 镇子（大地图）。H 鸭子家（D 家门），S 兔妈妈的店（C 柜台，中间是兔妈妈），G 猪爸爸的旧宅（P 门），
- * Y 别人家，l 路灯。西 E 去桥洞，南 E 去小巷，东边树篱围着的是朱家宅地（E 院门），进去才是三兄弟的小地图。
+ * Y 别人家，l 路灯。西 E 去桥洞，南 E 去小巷，东边树篱围着的是猪家宅地（E 院门），进去才是三兄弟的小地图。
  *   x 0123456789ABCDEFGHIJKLMNOPQR
  */
 const STREET = [
@@ -166,7 +166,7 @@ const STREET = [
 ];
 
 /*
- * 朱家宅地。西头 Q 朱老大的茅草屋（X 墙缝），中间 O 朱老二的木头屋，东头 Z 朱老三的砖头屋；南 E 回镇上。
+ * 猪家宅地。西头 Q 猪老大的茅草屋（X 墙缝），中间 O 猪老二的木头屋，东头 Z 猪老三的砖头屋；南 E 回镇上。
  * 「汤要凉了」时黄鼠狼蹲在 (12,5)，大路上离他一格就会被缠住；从北边绕开多走 2 步。
  *   x 0123456789ABCDEFGHIJ
  */

@@ -1,4 +1,4 @@
-/** 第一章地图（鸭子家、镇子、朱家宅地、小巷、桥洞）的布景。 */
+/** 第一章地图（鸭子家、镇子、猪家宅地、小巷、桥洞）的布景。 */
 import type { Ch1Map } from '../ch1/world';
 import type { SpriteName } from './atlas.gen';
 import { BUSHES, detail, dirtTile, grass, hash, matcher, pick, sortProps, tree, type DrawOp, type Scenery } from './paint';
@@ -108,12 +108,12 @@ export function ch1Scenery(map: Ch1Map): Scenery {
   return { width: map.width, height: map.height, ground, props: sortProps(props) };
 }
 
-/** Every building block on the map, whichever map it is (the town shows the 朱家 houses too). */
+/** Every building block on the map, whichever map it is (the town shows the 猪家 houses too). */
 function buildings(map: Ch1Map, props: DrawOp[]) {
   // 鸭子家：4×3 小屋；若只有两行（屋顶出了地图上沿）就只画下半截。
   for (const h of blocks(map, 'house')) props.push({ s: h.h >= 3 ? 'cottage' : 'cottage_b', x: h.x, y: h.y + h.h - 3 });
   for (const r of blocks(map, 'shop')) redHouse(map, 'shop', r, props);
-  // 朱老二的木头屋：木屋图块；朱老三的砖头屋：红瓦红墙，结实。
+  // 猪老二的木头屋：木屋图块；猪老三的砖头屋：红瓦红墙，结实。
   for (const w of blocks(map, 'woodhouse')) props.push({ s: 'cottage', x: w.x, y: w.y + w.h - 3 });
   for (const r of blocks(map, 'brickhouse')) redHouse(map, 'brickhouse', r, props);
   for (const r of blocks(map, 'townhouse')) beigeHouse(r, props, false);

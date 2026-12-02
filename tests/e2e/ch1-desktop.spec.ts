@@ -93,7 +93,7 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   // 1. Home: intro, roommate relays the message.
   await expect(dialogue(page).getByTestId('dialogue-text')).toHaveText('镇子北街上，一间兼作侦探事务所的出租屋。上午十点，侦探还没起床。');
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('出门，去茅草屋找朱老大。');
+  await expect(page.getByTestId('hint')).toHaveText('出门，去茅草屋找猪老大。');
   await shot(page, 'ch1-01-home');
 
   // 2. Street: the rabbit asks for her money, then offers the job.
@@ -166,11 +166,11 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   // 6. Thatched house: the case.
   await walkTo(page, 20, 8);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
-  await expect(dialogue(page)).toBeHidden(); // 朱老大's job starts only when he is talked to
+  await expect(dialogue(page)).toBeHidden(); // 猪老大's job starts only when he is talked to
   await walkTo(page, 4, 5);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('朱家宅地里，木头屋找朱老二，砖头屋找朱老三。');
+  await expect(page.getByTestId('hint')).toHaveText('猪家宅地里，木头屋找猪老二，砖头屋找猪老三。');
 
   // 7. Same yard: 老二, then 老三 (decline the errand for now).
   await walkTo(page, 10, 3);
@@ -197,7 +197,7 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await skip(page);
   // Day 2 starts at home.
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 8000 });
-  await expect(page.getByTestId('hint')).toHaveText('朱家宅地那边有人在吵架，去看看。');
+  await expect(page.getByTestId('hint')).toHaveText('猪家宅地那边有人在吵架，去看看。');
   await expect(page.getByTestId('ch1-end')).toBeHidden();
 });
 
@@ -220,7 +220,7 @@ test('day 2: the wolf\'s scene, asking around, the lady at the old house, 老三
   }, state);
   await page.reload();
 
-  // The 朱家 yard: the wolf is being thrown out.
+  // The 猪家 yard: the wolf is being thrown out.
   await walkTo(page, 20, 8);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'narration', { timeout: 8000 });
@@ -241,7 +241,7 @@ test('day 2: the wolf\'s scene, asking around, the lady at the old house, 老三
   await advanceTo(page, 'woman');
   await shot(page, 'ch1-10-d2-lady');
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('回朱家宅地，找朱老三问个明白。');
+  await expect(page.getByTestId('hint')).toHaveText('回猪家宅地，找猪老三问个明白。');
 
   // 老三 finally loses his calm.
   await walkTo(page, 20, 8);
@@ -325,7 +325,7 @@ test('汤要凉了: dawdling lets the soup go cold; retry and fight the weasel o
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'duck_detective', { timeout: 8000 });
   await skip(page);
   await expect(page.getByTestId('fail')).toBeHidden();
-  await expect(page.getByTestId('hint')).toHaveText('回砖头屋找朱老三领报酬。');
+  await expect(page.getByTestId('hint')).toHaveText('回砖头屋找猪老三领报酬。');
 });
 
 test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid', async ({ page }) => {

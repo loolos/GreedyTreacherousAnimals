@@ -151,7 +151,7 @@ const WEASEL_CHOICE: Sequence = [
 /** Going to bed at the end of day 2: the playable part of chapter 1 ends here for now. */
 const ENDING: Sequence = [nar('d2.end'), { k: 'fade', on: true }, { k: 'end' }];
 
-/** Going to bed at the end of day 1: the next morning starts at home, with noise from the 朱家. */
+/** Going to bed at the end of day 1: the next morning starts at home, with noise from the 猪家. */
 const DAY2_MORNING: Sequence = [
   nar('d2.night'),
   { k: 'fade', on: true },

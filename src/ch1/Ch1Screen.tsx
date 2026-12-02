@@ -112,7 +112,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   const map = CH1_MAPS[game.scene];
   const reserve = stage.height < 560 ? 150 : 190;
   const brawl = view.brawl;
-  // 镇子和朱家宅地是大地图：默认铺满屏幕（镜头跟着鸭子走），可以用加减号缩放；打架时整片场地都要看得见。
+  // 镇子和猪家宅地是大地图：默认铺满屏幕（镜头跟着鸭子走），可以用加减号缩放；打架时整片场地都要看得见。
   const zoomable = (game.scene === 'street' || game.scene === 'thatched') && !brawl;
   const fit = Math.min(stage.width / map.width, (stage.height - reserve) / map.height);
   const fill = Math.max(stage.width / map.width, (stage.height - reserve) / map.height);
