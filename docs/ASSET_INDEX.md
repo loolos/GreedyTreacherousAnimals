@@ -41,6 +41,8 @@
 | badger_police.sprites | characters/badger_police/sprites/ | 12 | Draft（2026-12-02 导入，已接入小巷巡逻；提灯未画出，待作者验收） | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | weasel.portraits | characters/weasel/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P1 | 黄鼠狼（流浪汉）对话：差事「谁的地盘」「汤要凉了」（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
 | weasel.sprites | characters/weasel/sprites/ | 12 | Draft（2026-12-02 导入，腰间罐头未画出，待作者验收） | P1 | 黄鼠狼四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
+| cat_lady.portraits | characters/cat_lady/portraits/ | 5 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 神秘小姐（猫）：第一章只显示黑影，暂不调用（需求见 [CH1_ART_DONE.md](CH1_ART_DONE.md) §4.10） |
+| cat_lady.sprites | characters/cat_lady/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P2 | 四方向 idle + step；第一章暂不调用 |
 | mouse_townsfolk_m / _f.portraits | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ portraits/ | 6+6 | Draft（2026-12-02 导入，512×512，每人 6 个表情，待作者验收） | P2 | 群演田鼠居民对话；衣服用换色键平涂（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.9） |
 | mouse_townsfolk_m / _f.sprites | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ sprites/ | 12+12 | Draft（2026-12-02 导入，待作者验收） | P2 | 群演田鼠居民四方向 idle + step（§2.9） |
 | boar_worker.portraits | characters/boar_worker/portraits/ | 6 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 群演野猪工人对话（§2.9） |
@@ -239,3 +241,8 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 鸽子：踱步图用 `--height-frac 0.4`，只占画布下部约 40% 高度。飞走图存 `art_source/sprites/pigeon/fly_sheet.png`（2 列 × 4 行：正、背、右、左），导出为 `<方向>_fly_1.png`、`<方向>_fly_2.png` 共 8 张，用 `--frames fly_1,fly_2 --scale 0.22 --lift 32`（与踱步同比例，身体抬高 1/4 格）。为此给脚本加了 `--frames`、`--height-frac`、`--scale`、`--lift` 四个参数。
 - 已在解析层登记头像和四方向行走图，还没接进地图；飞走帧只有文件，等做鸽子飞走时再接。
 - 与需求的出入：野猪工人肩上的麻袋没有画出（只有毛巾）；女田鼠和野猪工人的衣服带水彩纹理，不是纯平涂换色键，以后做换色遮罩时可能要按色相范围抠。
+
+### 2026-12-02 — 神秘小姐（猫）头像与行走图
+- 头像：作者上传 `art_source/sheets/cat_lady_portraits.png`（上 3 格下 2 格），按格切为 neutral、sad（攥手帕含泪）、smug、wary（侧身眯眼）、cold，切成正方形存 `art_source/portraits/cat_lady/`，用 `normalize_portraits.py` 导出 512×512 WebP（配置 trim=false）。手套下的戒指已画出。
+- 行走图：原图存 `art_source/sprites/cat_lady/sprite_sheet.png`（3 列 × 4 行纯黑底），第 3 行朝左、第 4 行朝右，导出时用 `--rows south,north,west,east`，用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
+- 作者要求第一章里她继续用黑影表示，真身留到后面的情节，所以这次只入库、没有在解析层登记。
