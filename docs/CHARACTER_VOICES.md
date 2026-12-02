@@ -14,6 +14,6 @@
 | 鸭子侦探 Drake | 嘴贫、爱贫嘴吐槽，穷但要面子，推理时冷静。 | Wisecracking, broke but proud, cool when deducing. | — |
 | 室友 Ollie（丑小鸭） | 憨、热心、有点答非所问，叫鸭子「鸭哥」。 | Sweet, earnest, a little off-beat. | 「鸭哥！」 |
 | 田鼠大婶 Martha / 大叔 Walter | 街坊大妈爱八卦、爱数落老伴；大叔怕老婆、说话含糊。 | Gossipy neighbor / henpecked husband. | — |
-| 鸽子 Pidge | 句尾「咕」「咕咕」，话短、重复关键词。 | Short bursts, “coo”. | 「旧宅！旧宅！」 |
+| 鸽子 Pidge | 句尾「咕」「咕咕」，话短、重复关键词。 | Short bursts, “coo”. | 「小楼！小楼！」 |
 
 神秘小姐（猫）：话少、不解释自己、句子平静克制，留白多（见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) 2.10）。

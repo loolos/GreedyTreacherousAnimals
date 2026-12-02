@@ -338,13 +338,23 @@ describe('day 2', () => {
     expect(talk.s.flags['ch1.d2.wolf_talked']).toBe('yes');
   });
 
-  it('the old house stays shut until someone mentions the lady; the pigeon does', () => {
+  it('the North Street house stays shut until the boar says the lady goes there; the pigeon only knows the brick house', () => {
     let s = walk(out(day2({ 'ch1.d2.wolf_scene': 'yes' })), { x: 18, y: 4 });
     expect(act(s, { type: 'interact', target: 'olddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd2_olddoor_locked' });
     s = walk(s, { x: 17, y: 6 }, true);
     s = act(s, { type: 'interact', target: 'pigeon' }).s;
     expect(s.flags['ch1.d2.rumor']).toBe('yes');
+    expect(currentHint(s)).toBe('hint.d2.boar');
+    // The rumor only says the brick house; the door stays shut until the boar names the North Street house.
+    s = walk(s, { x: 18, y: 4 });
+    expect(act(s, { type: 'interact', target: 'olddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd2_olddoor_locked' });
+    s = walk(s, { x: 14, y: 6 }, true);
+    const boar = act(s, { type: 'interact', target: 'boar' });
+    expect(boar.fx).toContainEqual({ type: 'story', id: 'd2_boar_lady' });
+    s = boar.s;
+    expect(s.flags['ch1.d2.lady_house']).toBe('yes');
     expect(currentHint(s)).toBe('hint.d2.oldhouse');
+    expect(act(s, { type: 'interact', target: 'boar' }).fx).toContainEqual({ type: 'story', id: 'd2_boar' });
     s = walk(s, { x: 18, y: 4 });
     s = act(s, { type: 'interact', target: 'olddoor_1' }).s;
     expect(s.flags['ch1.d2.met_lady']).toBe('yes');

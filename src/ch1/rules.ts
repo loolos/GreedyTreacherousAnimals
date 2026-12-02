@@ -286,7 +286,7 @@ function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
     case 'cracks': return 'thatched_cracks';
     case 'olddoor':
       if (s.flags['ch1.d2.met_lady']) return 'd2_olddoor_after';
-      return day(s) === 2 && s.flags['ch1.d2.rumor'] ? 'd2_lady' : 'd2_olddoor_locked';
+      return day(s) === 2 && s.flags['ch1.d2.lady_house'] ? 'd2_lady' : 'd2_olddoor_locked';
   }
 }
 
@@ -316,7 +316,7 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
     case 'wolf_yard': return 'd2_wolf_scene';
     case 'wolf_town': return s.flags['ch1.d2.wolf_talked'] ? 'd2_wolf_again' : 'd2_wolf_talk';
     case 'pigeon': return s.flags['ch1.d2.rumor'] ? 'd2_pigeon_again' : 'd2_pigeon';
-    case 'boar': return 'd2_boar';
+    case 'boar': return s.flags['ch1.d2.rumor'] && !s.flags['ch1.d2.lady_house'] ? 'd2_boar_lady' : 'd2_boar';
     case 'mouse_m': return dinner(s) === 'accepted' ? 'd2_mouse_m_fetch' : 'd2_mouse_m';
     case 'mouse_f':
       switch (dinner(s)) {
@@ -542,7 +542,7 @@ export function adjacentTargets(s: Ch1State): string[] {
 export type Ch1HintId =
   | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return'
   | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return'
-  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.sleep';
+  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.sleep';
 
 export function currentHint(s: Ch1State): Ch1HintId | null {
   if (s.ended) return null;
@@ -555,7 +555,10 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
   if (!caseAccepted(s)) return s.scene === 'duck_home' ? 'hint.leave_home' : 'hint.go_thatched';
   if (day(s) === 2) {
     if (!s.flags['ch1.d2.wolf_scene']) return 'hint.d2.start';
-    if (!s.flags['ch1.d2.met_lady']) return s.flags['ch1.d2.rumor'] ? 'hint.d2.oldhouse' : 'hint.d2.ask';
+    if (!s.flags['ch1.d2.met_lady']) {
+      if (s.flags['ch1.d2.lady_house']) return 'hint.d2.oldhouse';
+      return s.flags['ch1.d2.rumor'] ? 'hint.d2.boar' : 'hint.d2.ask';
+    }
     if (!s.flags['ch1.d2.third_confronted']) return 'hint.d2.third';
     return 'hint.d2.sleep';
   }
@@ -606,6 +609,7 @@ const NOTES: readonly (readonly [FlagKey, Ch1TextId])[] = [
   ['ch1.d2.wolf_talked', 'note.wolf_talk'],
   ['ch1.d2.rumor', 'note.rumor'],
   ['ch1.clue.lady_detail', 'note.lady_detail'],
+  ['ch1.d2.lady_house', 'note.lady_house'],
   ['ch1.d2.met_lady', 'note.lady'],
   ['ch1.d2.third_confronted', 'note.third_confronted'],
 ];

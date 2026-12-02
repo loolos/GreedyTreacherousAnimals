@@ -212,7 +212,7 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await expect(page.getByTestId('ch1-end')).toBeHidden();
 });
 
-test('day 2: the wolf\'s scene, asking around, the lady at the old house, 老三, bed', async ({ page }) => {
+test('day 2: the wolf\'s scene, asking around, the lady in the North Street house, 老三, bed', async ({ page }) => {
   await page.goto('./?chapter=1');
   const state: Ch1State = {
     ...newCh1Game(),
@@ -240,13 +240,18 @@ test('day 2: the wolf\'s scene, asking around, the lady at the old house, 老三
   await skip(page);
   await expect(page.getByTestId('hint')).toHaveText('在镇上问问路人：猪老爷子晚年常跟谁来往？');
 
-  // The pigeon by the old house knows about the lady.
+  // The pigeon knows the lady came to the brick house.
   await walkTo(page, 9, 8);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
   await walkTo(page, 17, 6);
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'pigeon', { timeout: 8000 });
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('去北街看看猪老爷子的旧宅。');
+  await expect(page.getByTestId('hint')).toHaveText('老三说没人来往，可那位小姐去过砖头屋。镇上还有谁见过她？问问修屋顶的野猪。');
+  // The boar saw her heading to the North Street house the nights after the old man died.
+  await walkTo(page, 14, 6);
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('去北街看看那栋小楼。');
   await walkTo(page, 18, 3);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await advanceTo(page, 'woman');
@@ -265,8 +270,8 @@ test('day 2: the wolf\'s scene, asking around, the lady at the old house, 老三
   // The case notes in the menu collect every clue so far.
   await page.getByTestId('menu-button').click();
   await page.getByTestId('menu-notes').click();
-  await expect(page.getByTestId('notes').locator('li')).toHaveCount(7);
-  await expect(page.getByTestId('notes')).toContainText('旧宅里的小姐始终没开门');
+  await expect(page.getByTestId('notes').locator('li')).toHaveCount(8);
+  await expect(page.getByTestId('notes')).toContainText('北街小楼里的小姐始终没开门');
   await shot(page, 'ch1-11-notes');
   await page.getByTestId('notes-back').click();
   await page.getByTestId('menu-resume').click();

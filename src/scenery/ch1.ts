@@ -117,7 +117,7 @@ function buildings(map: Ch1Map, props: DrawOp[]) {
   for (const w of blocks(map, 'woodhouse')) props.push({ s: 'cottage', x: w.x, y: w.y + w.h - 3 });
   for (const r of blocks(map, 'brickhouse')) redHouse(map, 'brickhouse', r, props);
   for (const r of blocks(map, 'townhouse')) beigeHouse(r, props, false);
-  // 猪爸爸的旧宅：大一些的米色房子，门关着。
+  // 北街小楼（猪老爷子为那位小姐租的）：大一些的米色房子，门关着。
   for (const r of blocks(map, 'oldhouse')) beigeHouse(r, props, true);
   for (const q of blocks(map, 'thatch')) {
     const hutX = q.x + Math.floor((q.w - 3) / 2);
