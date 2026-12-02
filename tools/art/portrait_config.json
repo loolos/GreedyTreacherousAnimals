@@ -51,7 +51,7 @@
       "scale": 1.0
     },
     "pig_second": {
-      "_comment": "源图是从 art_source/sheets/pig_second_expressions.png 切出的画框内部；下排两格较宽，按脸的位置取正方形",
+      "_comment": "源图是从 art_source/sheets/pig_second_expressions_v2.png（水彩版）切出的画框内部；下排两格较宽，按脸的位置取正方形",
       "trim": false,
       "inset": 0.0,
       "focus": [
@@ -60,8 +60,8 @@
       ],
       "scale": 1.0,
       "files": {
-        "shocked.png": { "focus": [0.46, 0.5] },
-        "suspicious.png": { "focus": [0.45, 0.5] }
+        "shocked.png": { "focus": [0.42, 0.5] },
+        "suspicious.png": { "focus": [0.44, 0.5] }
       }
     },
     "pig_third": {
@@ -77,6 +77,16 @@
         "neutral.png": { "focus": [0.53, 0.5] },
         "smug.png": { "focus": [0.58, 0.5] }
       }
+    },
+    "badger_police": {
+      "_comment": "源图是从 art_source/sheets/badger_police_portraits.png 切出的画框内部",
+      "trim": false,
+      "inset": 0.0,
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "scale": 1.0
     },
     "duck_roommate": {
       "_comment": "源图是从 art_source/sheets/duck_roommate.png 切出的竖长格子，正方形取上部头像",

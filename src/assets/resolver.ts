@@ -15,6 +15,7 @@ const DUCK_EXPRESSIONS = [
 const PIG_ELDEST_EXPRESSIONS = ['neutral', 'angry', 'sad', 'suspicious', 'shocked'] as const;
 const PIG_SECOND_EXPRESSIONS = ['neutral', 'sly', 'nervous', 'shocked', 'suspicious'] as const;
 const PIG_THIRD_EXPRESSIONS = ['neutral', 'smug', 'angry', 'panicked', 'shocked'] as const;
+const BADGER_POLICE_EXPRESSIONS = ['neutral', 'suspicious', 'alert'] as const;
 const DUCK_ROOMMATE_EXPRESSIONS = [
   'neutral', 'happy', 'confused', 'surprised', 'suspicious', 'crying', 'nervous', 'laughing',
 ] as const;
@@ -22,7 +23,7 @@ const SPRITE_DIRECTIONS = ['north', 'south', 'west', 'east'] as const;
 export const SPRITE_FRAMES = ['idle', 'step_left', 'step_right'] as const;
 export type SpriteFrame = (typeof SPRITE_FRAMES)[number];
 /** Characters with 4-direction map sprites (docs/CHARACTER_ASSET_SPEC.md). Others fall back to a portrait token. */
-const SPRITE_CHARACTERS = ['rabbit_mother', 'wolf', 'duck_detective', 'duck_roommate', 'pig_eldest', 'pig_second', 'pig_third'] as const;
+const SPRITE_CHARACTERS = ['rabbit_mother', 'wolf', 'duck_detective', 'duck_roommate', 'pig_eldest', 'pig_second', 'pig_third', 'badger_police'] as const;
 
 /** Files that exist under public/ (status Draft in docs/ASSET_INDEX.md). Paths are relative to BASE_URL. */
 export const ASSET_FILES: Readonly<Record<string, string>> = {
@@ -36,6 +37,12 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
     DUCK_EXPRESSIONS.map((e) => [
       `duck_detective.portraits.${e}`,
       `assets/characters/duck_detective/portraits/${e}.webp`,
+    ]),
+  ),
+  ...Object.fromEntries(
+    BADGER_POLICE_EXPRESSIONS.map((e) => [
+      `badger_police.portraits.${e}`,
+      `assets/characters/badger_police/portraits/${e}.webp`,
     ]),
   ),
   ...Object.fromEntries(

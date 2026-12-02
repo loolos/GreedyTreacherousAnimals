@@ -41,6 +41,8 @@
 .c1-tint-alley { background: radial-gradient(ellipse at 50% 40%, rgba(40, 46, 90, 0.18), rgba(10, 12, 40, 0.5)); }
 .c1-token-badger_police .token-face { background: #5c5c5c; box-shadow: 0 0 0 2px #2a2a2a, 0 0 18px rgba(255, 214, 92, 0.55); }
 .c1-token-badger_police .token-dir { border-bottom-color: #ffd65c; }
+/* Badger sprites are dark navy on a night alley: a warm rim keeps them (and their facing) readable. */
+.c1-token-badger_police .token-sprite-img { filter: drop-shadow(0 0 2px rgba(255, 233, 168, 0.9)) drop-shadow(0 0 6px rgba(255, 214, 92, 0.45)); }
 .c1-token-wolf .token-sprite-img { left: -25%; width: 150%; height: 150%; }
 
 .c1-acorns {
