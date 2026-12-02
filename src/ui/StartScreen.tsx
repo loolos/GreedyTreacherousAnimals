@@ -1,5 +1,7 @@
 import { resolveAsset } from '../assets/resolver';
 import { t } from '../content/text';
+import { useMusicCue } from '../audio/useMusic';
+import { MusicToggle } from './MusicToggle';
 
 interface Props {
   readonly canContinue: boolean;
@@ -16,9 +18,11 @@ interface Props {
  */
 export function StartScreen({ canContinue, notice, onNew, onContinue, onChapter1 }: Props) {
   const cover = resolveAsset('cover.fairytale');
+  useMusicCue('01');
   return (
     <main className={`start${cover ? ' start-cover' : ''}`} data-testid="start-screen">
       {cover && <img className="start-art" src={cover} alt="" aria-hidden="true" draggable={false} />}
+      <MusicToggle floating />
       <div className="start-card">
         <h1 className="start-title">{t('ui.start.title')}</h1>
         <div className="start-rule" aria-hidden="true" />

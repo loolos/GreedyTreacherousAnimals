@@ -9,6 +9,9 @@ import { Ch1MapView } from './Ch1Map';
 import { currentHint, stealthActive, type Ch1State } from './rules';
 import { t1, type Ch1TextId } from './text';
 import { CH1_MAPS } from './world';
+import { ch1Cue } from '../audio/cues';
+import { useMusicCue } from '../audio/useMusic';
+import { MusicToggle } from '../ui/MusicToggle';
 import './ch1.css';
 
 const KEY_DIRS: Record<string, Dir> = {
@@ -74,6 +77,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   }, [ctrl, menuOpen]);
 
   const game = view.game;
+  useMusicCue(ch1Cue({ scene: game.scene, ended: game.ended, story: view.story }));
   const map = CH1_MAPS[game.scene];
   const reserve = stage.height < 560 ? 150 : 190;
   const tile = Math.max(
@@ -97,6 +101,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
           <span className="basket-icon">👝</span>
           <span className="basket-count">{game.items.length}</span>
         </button>
+        <MusicToggle />
         <button className="menu-btn" data-testid="menu-button" aria-label="菜单" onClick={() => setMenuOpen(true)}>
           <span aria-hidden="true">☰</span>
         </button>
@@ -168,6 +173,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
       </div>
       {game.ended && !view.busy && (
         <div className="c1-end" data-testid="ch1-end">
+          <MusicToggle floating />
           <h1 className="fade-step s1">{t1('ui.end.title')}</h1>
           <p className="fade-step s2" data-testid="ch1-tbc">
             {t1('ui.end.tbc')}
