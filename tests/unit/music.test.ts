@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ch1Cue, prologueCue, STINGS, TRACKS } from '../../src/audio/cues';
+import { AMBIENTS, ch1Ambient, ch1Cue, POOLS, prologueCue, SONGS, STINGS } from '../../src/audio/cues';
 import { PROLOGUE_SEQUENCES } from '../../src/content/script/prologue';
-import { DUCK_MS, FADE_MS, MUSIC_KEY, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
+import { DUCK_MS, FADE_MS, GAP_MS, MUSIC_KEY, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
 import { CH1_SEQUENCES } from '../../src/ch1/script';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,7 +33,7 @@ function fakeBackend() {
     unlock: () => {
       unlocks++;
     },
-    create: (id, _def, onEnded) => {
+    create: (id, _def, _loop, onEnded) => {
       const c: FakeChannel = { playing: false, level: 0, rewinds: 0, end: () => ((c.playing = false), onEnded()) };
       channels.set(id, c);
       return {
@@ -68,15 +68,16 @@ describe('music cues', () => {
     expect(ch1Cue({ scene: 'street', ended: true, story: 'street_pay' })).toBe('02');
     // every chapter-1 event maps to some track
     for (const id of Object.keys(CH1_SEQUENCES) as (keyof typeof CH1_SEQUENCES)[]) {
-      expect(TRACKS[ch1Cue({ scene: 'street', ended: false, story: id })]).toBeDefined();
+      expect(POOLS[ch1Cue({ scene: 'street', ended: false, story: id })]).toBeDefined();
     }
   });
 
   it('every track file exists under public/', () => {
-    for (const def of [...Object.values(TRACKS), ...Object.values(STINGS)]) {
+    for (const def of [...Object.values(SONGS), ...Object.values(STINGS), ...Object.values(AMBIENTS)]) {
       expect(existsSync(join(__dirname, '../../public', def.file)), def.file).toBe(true);
     }
-    expect(TRACKS['02'].loop).toBe(false);
+    expect(SONGS['02'].loop).toBe(false);
+    for (const pool of Object.values(POOLS)) for (const id of pool) expect(SONGS[id]).toBeDefined();
   });
 });
 
@@ -185,7 +186,7 @@ describe('MusicPlayer', () => {
     expect(bgm.playing).toBe(true);
     vi.advanceTimersByTime(FADE_MS + 100);
     expect(bgm.level).toBe(1);
-    expect(bgm.rewinds).toBe(0); // loops resume, not restart
+    expect(bgm.rewinds).toBe(1); // rewound once when first picked; resumes after the sting, not restart
   });
 
   it('stings respect the toggle, can be cut short, and give way to the ending title', () => {
@@ -206,6 +207,104 @@ describe('MusicPlayer', () => {
     m.setEnabled(false);
     m.playSting('12');
     expect(f.channels.has('12')).toBe(false);
+  });
+});
+
+describe('MusicPlayer rotation', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  /** 把当前曲子放完（含 plays 次重复）。 */
+  const finish = (f: ReturnType<typeof fakeBackend>, m: MusicPlayer) => {
+    const id = m.current!;
+    for (let i = 0; i < ((SONGS[id] as { plays?: number }).plays ?? 1); i++) f.channels.get(id)!.end();
+  };
+
+  it('chapter 1 ambience: quiet indoors, wind outside, water under the bridge', () => {
+    expect(ch1Ambient('duck_home')).toBe(null);
+    expect(ch1Ambient('street')).toBe('wind');
+    expect(ch1Ambient('bridge')).toBe('river');
+  });
+
+  it('starts with the theme, then a 10s gap with ambience only, then a different track', () => {
+    expect(GAP_MS).toBe(10_000);
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null, () => 0.99);
+    m.unlock();
+    m.setCue('03', 'wind');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    expect(m.current).toBe('03');
+    expect(f.channels.has('ambient:wind')).toBe(false);
+    finish(f, m);
+    expect(m.inGap).toBe(true);
+    expect(m.current).toBe(null);
+    expect(m.currentAmbient).toBe('wind');
+    vi.advanceTimersByTime(GAP_MS - 100);
+    expect(f.channels.get('ambient:wind')!.level).toBe(1);
+    vi.advanceTimersByTime(200);
+    expect(m.inGap).toBe(false);
+    expect(m.current).toBe('na-village');
+    expect(f.channels.get('na-village')!.rewinds).toBe(1);
+    vi.advanceTimersByTime(FADE_MS + 100);
+    expect(f.channels.get('ambient:wind')!.playing).toBe(false);
+  });
+
+  it('never plays the same track twice in a row', () => {
+    const f = fakeBackend();
+    let r = 0;
+    const m = new MusicPlayer(f.backend, null, () => (r = (r + 0.37) % 1));
+    m.unlock();
+    m.setCue('07');
+    const seen: string[] = [m.current!];
+    for (let i = 0; i < 20; i++) {
+      finish(f, m);
+      vi.advanceTimersByTime(GAP_MS + FADE_MS);
+      seen.push(m.current!);
+    }
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
+    expect(new Set(seen)).toEqual(new Set(POOLS['07']));
+  });
+
+  it('short tracks repeat their set number of plays before the gap', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null, () => 0);
+    m.unlock();
+    m.setCue('05');
+    finish(f, m);
+    vi.advanceTimersByTime(GAP_MS + 100);
+    expect(m.current).toBe('na-tension');
+    const ch = f.channels.get('na-tension')!;
+    ch.end();
+    ch.end();
+    expect(m.inGap).toBe(false);
+    expect(ch.playing).toBe(true);
+    ch.end();
+    expect(m.inGap).toBe(true);
+  });
+
+  it('the ending title plays once with no gap or follow-up', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.unlock();
+    m.setCue('02', 'wind');
+    f.channels.get('02')!.end();
+    expect(m.inGap).toBe(false);
+    vi.advanceTimersByTime(GAP_MS * 2);
+    expect(f.channels.has('ambient:wind')).toBe(false);
+  });
+
+  it('leaving the scene during a gap cancels it', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.unlock();
+    m.setCue('03', 'wind');
+    finish(f, m);
+    m.setCue('04', null);
+    expect(m.inGap).toBe(false);
+    expect(m.current).toBe('04');
+    vi.advanceTimersByTime(GAP_MS + FADE_MS);
+    expect(m.current).toBe('04');
+    expect(m.currentAmbient).toBe(null);
   });
 });
 

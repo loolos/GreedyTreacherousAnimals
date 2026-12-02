@@ -42,3 +42,4 @@ The design documents are written in Chinese.
 
 ## Credits
 - Map scenery tiles: [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by [Pixel-boy](https://pixel-boy.itch.io/) and AAA, licensed CC0 1.0 (no attribution required; thanks anyway). The repo only includes the tiles actually used, packed into `public/assets/scenery/ninja_tiles.png` by `tools/art/build_scenery_atlas.py`.
+- Extra background tracks (`public/assets/music/na-*.mp3`) and ambience (`public/assets/ambient/`): also from the Ninja Adventure Asset Pack, CC0 1.0. Sources listed in `public/assets/music/CREDITS.txt`.
