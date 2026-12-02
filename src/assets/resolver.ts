@@ -9,11 +9,17 @@ const RABBIT_EXPRESSIONS = [
   'dismissive', 'snarl', 'furious', 'intimidating', 'scolding', 'sinister',
 ] as const;
 const WOLF_EXPRESSIONS = ['menacing', 'fearful', 'wary'] as const;
+const DUCK_EXPRESSIONS = [
+  'neutral', 'smug', 'thinking', 'suspicious', 'surprised', 'annoyed', 'worried', 'happy',
+] as const;
+const DUCK_ROOMMATE_EXPRESSIONS = [
+  'neutral', 'happy', 'confused', 'surprised', 'suspicious', 'crying', 'nervous', 'laughing',
+] as const;
 const SPRITE_DIRECTIONS = ['north', 'south', 'west', 'east'] as const;
 export const SPRITE_FRAMES = ['idle', 'step_left', 'step_right'] as const;
 export type SpriteFrame = (typeof SPRITE_FRAMES)[number];
 /** Characters with 4-direction map sprites (docs/CHARACTER_ASSET_SPEC.md). Others fall back to a portrait token. */
-const SPRITE_CHARACTERS = ['rabbit_mother', 'wolf'] as const;
+const SPRITE_CHARACTERS = ['rabbit_mother', 'wolf', 'duck_detective', 'duck_roommate'] as const;
 
 /** Files that exist under public/ (status Draft in docs/ASSET_INDEX.md). Paths are relative to BASE_URL. */
 export const ASSET_FILES: Readonly<Record<string, string>> = {
@@ -22,6 +28,18 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
   ),
   ...Object.fromEntries(
     WOLF_EXPRESSIONS.map((e) => [`wolf.portraits.${e}`, `assets/characters/wolf/portraits/${e}.webp`]),
+  ),
+  ...Object.fromEntries(
+    DUCK_EXPRESSIONS.map((e) => [
+      `duck_detective.portraits.${e}`,
+      `assets/characters/duck_detective/portraits/${e}.webp`,
+    ]),
+  ),
+  ...Object.fromEntries(
+    DUCK_ROOMMATE_EXPRESSIONS.map((e) => [
+      `duck_roommate.portraits.${e}`,
+      `assets/characters/duck_roommate/portraits/${e}.webp`,
+    ]),
   ),
   ...Object.fromEntries(
     SPRITE_CHARACTERS.flatMap((c) =>
@@ -41,12 +59,14 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
 export const DEFAULT_EXPRESSION: Readonly<Record<string, string>> = {
   rabbit_mother: 'neutral',
   wolf: 'wary',
+  duck_detective: 'neutral',
 };
 
 /** Placeholder glyphs for characters / items without art. */
 export const PLACEHOLDER_GLYPH: Readonly<Record<string, string>> = {
   rabbit_mother: '🐰',
   wolf: '🐺',
+  duck_detective: '🦆',
   'item.carrot': '🥕',
   'item.hallucinogenic_carrot': '🥕',
 };
