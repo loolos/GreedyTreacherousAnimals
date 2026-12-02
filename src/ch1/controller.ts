@@ -271,7 +271,9 @@ export class Ch1Controller {
       const left = r.state.items;
       const g = this.view.game;
       const items = g.items.filter((i) => !(BRAWL_ITEMS as readonly string[]).includes(i) || left.includes(i as BrawlItem));
-      this.setGame({ ...g, items });
+      // The errand fight with the weasel ends where it ended: the duck carries the soup on from there.
+      const at = r.state.id === 'weasel_yard' ? { pos: r.state.duck, facing: r.state.facing } : {};
+      this.setGame({ ...g, items, ...at });
       const done = this.brawlResolver;
       this.brawlResolver = null;
       setTimeout(() => done?.(), this.reduced ? 0 : 450);

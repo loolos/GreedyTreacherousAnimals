@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures';
-import { startBrawl, type BrawlCommand } from '../../src/ch1/brawl';
+import { applyBrawl, startBrawl, type BrawlCommand } from '../../src/ch1/brawl';
 import { applyCh1, brawlSetup, newCh1Game, type Ch1State } from '../../src/ch1/rules';
 import { solveBrawl, stallBrawl } from '../unit/brawlSolver';
 import { shot } from './helpers';
@@ -89,6 +89,7 @@ async function fight(page: Page, game: Ch1State, id: 'wolf_alley' | 'bridge' | '
     await expect(page.getByTestId('map')).not.toHaveAttribute('data-beat', before ?? '', { timeout: 3000 });
   }
   await expect(page.getByTestId('hp')).toBeHidden({ timeout: 8000 });
+  return (moves as BrawlCommand[]).reduce((b, m) => applyBrawl(b, m).state, startBrawl(brawlSetup(game, id)));
 }
 
 test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the brothers and bed', async ({ page }) => {
@@ -353,8 +354,10 @@ test('汤要凉了: dawdling lets the soup go cold; retry and fight the weasel o
   await skip(page);
   const x = Number(await player(page).getAttribute('data-x'));
   const y = Number(await player(page).getAttribute('data-y'));
-  await fight(page, { ...state, pos: { x, y }, items: ['medicine'], flags: { ...state.flags, 'job.errand_01': 'accepted' } }, 'weasel_yard');
+  const end = await fight(page, { ...state, pos: { x, y }, items: ['medicine'], flags: { ...state.flags, 'job.errand_01': 'accepted' } }, 'weasel_yard');
   await skip(page);
+  // The duck carries on from where the fight ended (no snapping back).
+  await expectAt(page, end.duck.x, end.duck.y);
   await expect(page.getByTestId('token-weasel')).toHaveCount(0);
   await walkTo(page, 4, 4);
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'duck_detective', { timeout: 8000 });
