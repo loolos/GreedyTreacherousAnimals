@@ -77,6 +77,12 @@ export const carryingGoods = (s: Ch1State): boolean => job(s) === 'accepted' && 
 export const caseAccepted = (s: Ch1State): boolean => s.flags['ch1.case_accepted'] === 'yes';
 export const errand = (s: Ch1State): JobState | undefined => s.flags['job.errand_01'] as JobState | undefined;
 export const carryingMedicine = (s: Ch1State): boolean => errand(s) === 'accepted' && s.items.includes('medicine');
+/** Which day of chapter 1 it is (sleeping in the duck's bed moves it on). */
+export const day = (s: Ch1State): number => Number(s.flags['ch1.day'] ?? '1');
+/** Day 2 can end once the lady has been met and 老三 has been asked about her. */
+export const day2Done = (s: Ch1State): boolean => s.flags['ch1.d2.met_lady'] === 'yes' && s.flags['ch1.d2.third_confronted'] === 'yes';
+/** CH1_SIDE_02「叫老头子回家吃饭」. */
+export const dinner = (s: Ch1State): string | undefined => s.flags['side.dinner'];
 /** Day 1 can end (go to bed) once both younger brothers have been visited. */
 export const day1Done = (s: Ch1State): boolean => s.flags['ch1.met_second'] === 'yes' && s.flags['ch1.met_third'] === 'yes';
 /** The medicine went cold before it reached 朱老大. */
@@ -143,6 +149,14 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   if (npc.id === 'wolf') return job(s) === 'accepted' || job(s) === 'delivered';
   // After 「谁的地盘」 the weasel has left this part of town.
   if (npc.id === 'weasel') return carryingMedicine(s) && !bridgeCleared(s);
+  // 第 2 天：狼在朱家院里闹完，被轰到镇子西头（他在别处有事时不在）。
+  if (npc.id === 'wolf_yard') return day(s) === 2 && !s.flags['ch1.d2.wolf_scene'];
+  if (npc.id === 'wolf_town') {
+    return day(s) === 2 && s.flags['ch1.d2.wolf_scene'] === 'yes' && !npcVisible(NPCS.find((n) => n.id === 'wolf')!, s) && clearJob(s) !== 'accepted';
+  }
+  // 镇上的路人第 2 天才出来；田鼠大叔被叫回家吃饭之后就不在了。
+  if (npc.id === 'mouse_m') return day(s) >= 2 && dinner(s) !== 'fetched' && dinner(s) !== 'done';
+  if (npc.id === 'mouse_f' || npc.id === 'boar' || npc.id === 'pigeon') return day(s) >= 2;
   return true;
 }
 
@@ -246,12 +260,17 @@ export function approachPos(s: Ch1State, target: string): Pos | null {
 
 function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
   switch (o.kind) {
-    case 'bed': return day1Done(s) ? 'home_sleep' : caseAccepted(s) ? 'home_bed_case' : 'home_bed';
+    case 'bed':
+      if (day(s) === 2) return day2Done(s) ? 'd2_sleep' : 'd2_bed';
+      return day1Done(s) ? 'home_sleep' : caseAccepted(s) ? 'home_bed_case' : 'home_bed';
     case 'desk': return 'home_bills';
     case 'fridge': return 'home_fridge';
     case 'license': return 'home_license';
     case 'counter': return rabbitEvent(s);
     case 'cracks': return 'thatched_cracks';
+    case 'olddoor':
+      if (s.flags['ch1.d2.met_lady']) return 'd2_olddoor_after';
+      return day(s) === 2 && s.flags['ch1.d2.rumor'] ? 'd2_lady' : 'd2_olddoor_locked';
   }
 }
 
@@ -266,11 +285,27 @@ function rabbitEvent(s: Ch1State): Ch1EventId {
 
 function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
   switch (id) {
-    case 'roommate': return 'home_roommate';
+    case 'roommate': return day(s) === 2 ? 'd2_roommate' : 'home_roommate';
     case 'rabbit': return rabbitEvent(s);
-    case 'pig_eldest': return carryingMedicine(s) ? 'thatched_medicine' : 'thatched_pig';
-    case 'pig_second': return s.flags['ch1.met_second'] ? 'east_second_again' : 'east_second';
+    case 'pig_eldest':
+      if (carryingMedicine(s)) return 'thatched_medicine';
+      return day(s) === 2 ? 'd2_eldest' : 'thatched_pig';
+    case 'pig_second':
+      if (!s.flags['ch1.met_second']) return 'east_second';
+      return day(s) === 2 ? 'd2_second' : 'east_second_again';
     case 'pig_third': return thirdEvent(s);
+    case 'wolf_yard': return 'd2_wolf_scene';
+    case 'wolf_town': return s.flags['ch1.d2.wolf_talked'] ? 'd2_wolf_again' : 'd2_wolf_talk';
+    case 'pigeon': return s.flags['ch1.d2.rumor'] ? 'd2_pigeon_again' : 'd2_pigeon';
+    case 'boar': return 'd2_boar';
+    case 'mouse_m': return dinner(s) === 'accepted' ? 'd2_mouse_m_fetch' : 'd2_mouse_m';
+    case 'mouse_f':
+      switch (dinner(s)) {
+        case 'accepted': return 'side_dinner_waiting';
+        case 'fetched': return 'side_dinner_done';
+        case 'done': return 'side_dinner_again';
+        default: return 'side_dinner_offer';
+      }
     case 'weasel': return 'east_weasel_again';
     case 'wolf':
       if (carryingGoods(s)) return 'alley_deliver';
@@ -280,6 +315,11 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
 
 function thirdEvent(s: Ch1State): Ch1EventId {
   if (!s.flags['ch1.met_third']) return 'east_third';
+  if (day(s) === 2 && !carryingMedicine(s) && errand(s) !== 'delivered') {
+    if (s.flags['ch1.d2.third_confronted']) return 'd2_third_again';
+    if (s.flags['ch1.d2.met_lady']) return 'd2_third';
+    if (errand(s) === 'done' || errand(s) === 'accepted') return 'd2_third_early';
+  }
   switch (errand(s)) {
     case 'accepted': return 'east_third_waiting';
     case 'delivered': return 'east_third_pay';
@@ -303,6 +343,8 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   if (s.scene === 'duck_home' && !s.flags['ch1.intro_seen']) return { id: 'home_intro', set: 'ch1.intro_seen' };
   if (s.scene === 'street' && !s.flags['ch1.debt_seen']) return { id: 'street_debt', set: 'ch1.debt_seen' };
   if (s.scene === 'thatched' && !caseAccepted(s)) return { id: 'thatched_brief' };
+  // 第 2 天一进朱家院子，就撞上狼在闹事（旗标在演出里、狼被轰走时才设）。
+  if (s.scene === 'thatched' && day(s) === 2 && !s.flags['ch1.d2.wolf_scene']) return { id: 'd2_wolf_scene' };
   if (s.scene === 'alley' && carryingGoods(s)) {
     if (!s.flags['ch1.alley_seen']) return { id: 'alley_enter', set: 'ch1.alley_seen' };
     const wolf = NPCS.find((n) => n.id === 'wolf')!;
@@ -429,6 +471,8 @@ export function applyStoryStep(s: Ch1State, step: Step): Ch1State {
       return s.heat === null ? s : { ...s, heat: s.heat + step.delta };
     case 'end':
       return { ...s, ended: true };
+    case 'warp':
+      return { ...s, scene: step.scene, pos: step.pos, facing: step.facing, tick: 0 };
     default:
       return s;
   }
@@ -448,7 +492,8 @@ export function adjacentTargets(s: Ch1State): string[] {
 
 export type Ch1HintId =
   | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return'
-  | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return';
+  | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return'
+  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.sleep';
 
 export function currentHint(s: Ch1State): Ch1HintId | null {
   if (s.ended) return null;
@@ -459,6 +504,12 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
   if (clearJob(s) === 'accepted') return 'hint.clear';
   if (clearJob(s) === 'cleared') return 'hint.clear_return';
   if (!caseAccepted(s)) return s.scene === 'duck_home' ? 'hint.leave_home' : 'hint.go_thatched';
+  if (day(s) === 2) {
+    if (!s.flags['ch1.d2.wolf_scene']) return 'hint.d2.start';
+    if (!s.flags['ch1.d2.met_lady']) return s.flags['ch1.d2.rumor'] ? 'hint.d2.oldhouse' : 'hint.d2.ask';
+    if (!s.flags['ch1.d2.third_confronted']) return 'hint.d2.third';
+    return 'hint.d2.sleep';
+  }
   if (!day1Done(s)) return 'hint.go_brothers';
   return 'hint.sleep';
 }

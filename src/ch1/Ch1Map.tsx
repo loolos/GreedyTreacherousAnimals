@@ -30,6 +30,7 @@ function axisOffset(focus: number, tile: number, tiles: number, viewport: number
 }
 
 const OBJECT_GLYPH: Record<Ch1ObjectKind, string> = {
+  olddoor: '🚪',
   bed: '🛏️',
   desk: '🧾',
   fridge: '🧊',
@@ -48,6 +49,10 @@ const GLYPH: Record<CharacterId, string> = {
   wolf: '🐺',
   weasel: '🦦',
   badger_police: '獾',
+  mouse_townsfolk_m: '🐭',
+  mouse_townsfolk_f: '🐭',
+  boar_worker: '🐗',
+  pigeon: '🐦',
 };
 
 export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, onTap, brawl, brawlBeat }: Props) {

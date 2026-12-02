@@ -4,11 +4,13 @@
  */
 import type { BrawlId, BrawlItem } from './brawl';
 import type { Ch1TextId } from './text';
-import type { CharacterId } from './world';
+import type { CharacterId, Ch1SceneId } from './world';
+import type { Dir, Pos } from '../domain/types';
 import type { StingId } from '../audio/cues';
 
 export type ItemId = 'goods' | 'payment' | 'medicine' | BrawlItem;
-export type Speaker = CharacterId | 'narration' | 'sfx';
+/** `woman` is the chapter's mystery lady: no art, a silhouette in dialogue. */
+export type Speaker = CharacterId | 'woman' | 'narration' | 'sfx';
 
 /** Story flags (all string-valued). */
 export type FlagKey =
@@ -23,7 +25,20 @@ export type FlagKey =
   | 'job.errand_01'
   | 'job.clear_01'
   | 'job.goods_01'
-  | 'job.goods_01.collect';
+  | 'job.goods_01.collect'
+  // 第 2 天
+  | 'ch1.day'
+  | 'ch1.d2.wolf_scene'
+  | 'ch1.d2.wolf_talked'
+  | 'ch1.d2.rumor'
+  | 'ch1.d2.met_lady'
+  | 'ch1.d2.third_confronted'
+  | 'ch1.clue.wolf_claim'
+  | 'ch1.clue.lady_detail'
+  | 'ch1.clue.will_forced'
+  | 'ch1.clue.death_mistake'
+  /** CH1_SIDE_02「叫老头子回家吃饭」: offered → accepted → fetched → done. */
+  | 'side.dinner';
 
 export type JobState = 'offered' | 'accepted' | 'delivered' | 'done';
 
@@ -45,6 +60,8 @@ export type Step =
   | { readonly k: 'heat'; readonly delta: number }
   /** A short one-shot music cue (the scene music steps aside while it plays). */
   | { readonly k: 'sting'; readonly id: StingId }
+  /** Moves the duck to another place (behind a fade): a new day starts at home. */
+  | { readonly k: 'warp'; readonly scene: Ch1SceneId; readonly pos: Pos; readonly facing: Dir }
   | { readonly k: 'end' };
 
 export type Sequence = readonly Step[];
@@ -59,7 +76,12 @@ export type Ch1EventId =
   | 'alley_enter' | 'alley_deliver' | 'alley_wolf_threat' | 'alley_wolf_beat'
   | 'alley_police' | 'alley_police_beat' | 'alley_police_again'
   | 'alley_police_offer' | 'alley_police_go' | 'alley_police_pay'
-  | 'street_bridge_blocked' | 'bridge_fight';
+  | 'street_bridge_blocked' | 'bridge_fight'
+  | 'd2_bed' | 'd2_sleep' | 'd2_roommate' | 'd2_wolf_scene' | 'd2_wolf_talk' | 'd2_wolf_again'
+  | 'd2_eldest' | 'd2_second' | 'd2_third_early' | 'd2_third' | 'd2_third_again'
+  | 'd2_olddoor_locked' | 'd2_lady' | 'd2_olddoor_after'
+  | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar' | 'd2_mouse_m' | 'd2_mouse_m_fetch'
+  | 'side_dinner_offer' | 'side_dinner_waiting' | 'side_dinner_done' | 'side_dinner_again';
 
 const duck = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_detective', expr, text });
 const mate = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_roommate', expr, text });
@@ -76,8 +98,27 @@ const TALKED: Step = { k: 'set', flag: 'ch1.police_talked', value: 'yes' };
 /** Steps of warmth the weasel costs when he catches the duck carrying the medicine. */
 export const WEASEL_DELAY = 4;
 
-/** Going to bed at the end of day 1: the playable part of chapter 1 ends here for now. */
-const ENDING: Sequence = [nar('end.1'), { k: 'fade', on: true }, { k: 'end' }];
+/** Going to bed at the end of day 2: the playable part of chapter 1 ends here for now. */
+const ENDING: Sequence = [nar('d2.end'), { k: 'fade', on: true }, { k: 'end' }];
+
+/** Going to bed at the end of day 1: the next morning starts at home, with noise from the 朱家. */
+const DAY2_MORNING: Sequence = [
+  nar('d2.night'),
+  { k: 'fade', on: true },
+  nar('end.1'),
+  { k: 'set', flag: 'ch1.day', value: '2' },
+  { k: 'warp', scene: 'duck_home', pos: { x: 2, y: 2 }, facing: 'down' },
+  { k: 'fade', on: false },
+  nar('d2.wake.1'),
+  mate('nervous', 'd2.wake.2'),
+  duck('annoyed', 'd2.wake.3'),
+];
+
+const woman = (text: Ch1TextId): Step => ({ k: 'say', who: 'woman', text });
+const eldest = pig;
+const mouseF = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'mouse_townsfolk_f', expr, text });
+const mouseM = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'mouse_townsfolk_m', expr, text });
+const RUMOR: Sequence = [{ k: 'set', flag: 'ch1.d2.rumor', value: 'yes' }, { k: 'toast', text: 'd2.rumor.toast' }];
 
 const CLEAR_CHOICE: Sequence = [
   { k: 'set', flag: 'job.clear_01', value: 'offered' },
@@ -153,7 +194,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     {
       k: 'choice',
       options: [
-        { text: 'home.sleep.yes', then: ENDING },
+        { text: 'home.sleep.yes', then: DAY2_MORNING },
         { text: 'home.sleep.no', then: [duck('neutral', 'home.sleep.no.1')] },
       ],
     },
@@ -415,6 +456,139 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     { k: 'toast', text: 'ui.toast.cleared' },
   ],
   alley_police_again: [cop('neutral', 'alley.police.again')],
+  // —— 6. 第 2 天 ——
+  d2_bed: [duck('thinking', 'd2.bed')],
+  d2_sleep: [
+    duck('thinking', 'd2.sleep.1'),
+    duck('neutral', 'd2.sleep.2'),
+    {
+      k: 'choice',
+      options: [
+        { text: 'home.sleep.yes', then: ENDING },
+        { text: 'home.sleep.no', then: [duck('neutral', 'home.sleep.no.1')] },
+      ],
+    },
+  ],
+  d2_roommate: [mate('confused', 'd2.roommate.1'), duck('smug', 'd2.roommate.2')],
+  d2_wolf_scene: [
+    nar('d2.wolf.1'),
+    wolf('menacing', 'd2.wolf.2'),
+    eldest('angry', 'd2.wolf.3'),
+    second('sly', 'd2.wolf.4'),
+    wolf('nervous', 'd2.wolf.5'),
+    third('neutral', 'd2.wolf.6'),
+    eldest('angry', 'd2.wolf.7'),
+    nar('d2.wolf.8'),
+    { k: 'set', flag: 'ch1.d2.wolf_scene', value: 'yes' },
+    wolf('menacing', 'd2.wolf.9'),
+    duck('thinking', 'd2.wolf.10'),
+    { k: 'set', flag: 'ch1.clue.wolf_claim', value: 'yes' },
+    { k: 'toast', text: 'd2.wolf.toast' },
+  ],
+  d2_wolf_talk: [
+    duck('suspicious', 'd2.wolftalk.1'),
+    {
+      k: 'ifFlag',
+      flag: 'job.goods_01.collect',
+      eq: 'beat',
+      then: [wolf('fearful', 'd2.wolftalk.beat.1'), wolf('nervous', 'd2.wolftalk.beat.2')],
+      else: [
+        {
+          k: 'ifFlag',
+          flag: 'job.goods_01.collect',
+          eq: 'threat',
+          then: [wolf('wary', 'd2.wolftalk.threat.1'), wolf('menacing', 'd2.wolftalk.threat.2'), wolf('wary', 'd2.wolftalk.threat.3')],
+          else: [wolf('wary', 'd2.wolftalk.none.1'), wolf('menacing', 'd2.wolftalk.none.2')],
+        },
+      ],
+    },
+    duck('neutral', 'd2.wolftalk.2'),
+    wolf('nervous', 'd2.wolftalk.3'),
+    duck('thinking', 'd2.wolftalk.4'),
+    { k: 'set', flag: 'ch1.d2.wolf_talked', value: 'yes' },
+  ],
+  d2_wolf_again: [wolf('wary', 'd2.wolftalk.again')],
+  d2_eldest: [eldest('angry', 'd2.eldest')],
+  d2_second: [second('sly', 'd2.second')],
+  d2_third_early: [third('neutral', 'd2.third.early')],
+  d2_third: [
+    duck('suspicious', 'd2.third.1'),
+    third('neutral', 'd2.third.2'),
+    duck('suspicious', 'd2.third.3'),
+    third('panicked', 'd2.third.4'),
+    third('panicked', 'd2.third.5'),
+    duck('neutral', 'd2.third.6'),
+    third('shocked', 'd2.third.7'),
+    duck('suspicious', 'd2.third.8'),
+    third('angry', 'd2.third.9'),
+    third('panicked', 'd2.third.10'),
+    duck('thinking', 'd2.third.11'),
+    { k: 'set', flag: 'ch1.d2.third_confronted', value: 'yes' },
+    { k: 'set', flag: 'ch1.clue.will_forced', value: 'yes' },
+    { k: 'set', flag: 'ch1.clue.death_mistake', value: 'yes' },
+    { k: 'toast', text: 'd2.third.toast' },
+  ],
+  d2_third_again: [third('panicked', 'd2.third.again')],
+  d2_olddoor_locked: [duck('neutral', 'd2.olddoor.locked')],
+  d2_olddoor_after: [duck('thinking', 'd2.olddoor.after')],
+  d2_lady: [
+    nar('d2.lady.1'),
+    nar('d2.lady.2'),
+    woman('d2.lady.3'),
+    duck('neutral', 'd2.lady.4'),
+    woman('d2.lady.5'),
+    duck('suspicious', 'd2.lady.6'),
+    woman('d2.lady.7'),
+    duck('thinking', 'd2.lady.8'),
+    woman('d2.lady.9'),
+    duck('suspicious', 'd2.lady.10'),
+    woman('d2.lady.11'),
+    nar('d2.lady.12'),
+    duck('thinking', 'd2.lady.13'),
+    { k: 'set', flag: 'ch1.d2.met_lady', value: 'yes' },
+    { k: 'toast', text: 'd2.lady.toast' },
+  ],
+  d2_pigeon: [
+    { k: 'say', who: 'pigeon', expr: 'surprised', text: 'd2.pigeon.1' },
+    { k: 'say', who: 'pigeon', expr: 'neutral', text: 'd2.pigeon.2' },
+    { k: 'say', who: 'pigeon', expr: 'laughing', text: 'd2.pigeon.3' },
+    ...RUMOR,
+  ],
+  d2_pigeon_again: [{ k: 'say', who: 'pigeon', expr: 'thinking', text: 'd2.pigeon.again' }],
+  d2_boar: [{ k: 'say', who: 'boar_worker', expr: 'neutral', text: 'd2.boar.1' }, { k: 'say', who: 'boar_worker', expr: 'thinking', text: 'd2.boar.2' }],
+  d2_mouse_m: [mouseM('suspicious', 'd2.mouse_m.1'), duck('neutral', 'd2.mouse_m.2'), mouseM('nervous', 'd2.mouse_m.3')],
+  d2_mouse_m_fetch: [
+    mouseM('surprised', 'd2.mouse_m.fetch.1'),
+    mouseM('nervous', 'd2.mouse_m.fetch.2'),
+    { k: 'set', flag: 'side.dinner', value: 'fetched' },
+  ],
+  side_dinner_offer: [
+    mouseF('neutral', 'side.dinner.offer.1'),
+    mouseF('laughing', 'side.dinner.offer.2'),
+    { k: 'set', flag: 'side.dinner', value: 'offered' },
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'side.dinner.accept',
+          then: [duck('neutral', 'side.dinner.accept.1'), { k: 'set', flag: 'side.dinner', value: 'accepted' }],
+        },
+        { text: 'side.dinner.decline', then: [mouseF('neutral', 'side.dinner.decline.1')] },
+      ],
+    },
+  ],
+  side_dinner_waiting: [mouseF('angry', 'side.dinner.waiting')],
+  side_dinner_done: [
+    mouseF('laughing', 'side.dinner.done.1'),
+    mouseF('neutral', 'side.dinner.done.2'),
+    mouseF('nervous', 'side.dinner.done.3'),
+    mouseF('neutral', 'side.dinner.done.4'),
+    { k: 'set', flag: 'side.dinner', value: 'done' },
+    { k: 'set', flag: 'ch1.clue.lady_detail', value: 'yes' },
+    { k: 'toast', text: 'side.dinner.toast' },
+    ...RUMOR,
+  ],
+  side_dinner_again: [mouseF('nervous', 'side.dinner.again')],
 };
 
 export { ENDING };

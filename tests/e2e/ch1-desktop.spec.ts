@@ -21,6 +21,16 @@ async function skip(page: Page) {
 }
 
 /** Taps a tile like a player would; the town scrolls, so the tile may be off screen (the tap still lands on it). */
+/** Clicks through dialogue until `who` is speaking. */
+async function advanceTo(page: Page, who: string) {
+  for (let i = 0; i < 40; i++) {
+    if ((await dialogue(page).getAttribute('data-speaker')) === who) return;
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(80);
+  }
+  throw new Error(`${who} never spoke`);
+}
+
 async function walkTo(page: Page, x: number, y: number) {
   const t = page.locator(`.tile[data-tile="${x},${y}"]`);
   const box = await t.boundingBox();
@@ -179,6 +189,72 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await skip(page);
   await page.getByTestId('choice-0').click();
   await skip(page);
+  // Day 2 starts at home.
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 8000 });
+  await expect(page.getByTestId('hint')).toHaveText('朱家宅地那边有人在吵架，去看看。');
+  await expect(page.getByTestId('ch1-end')).toBeHidden();
+});
+
+test('day 2: the wolf\'s scene, asking around, the lady at the old house, 老三, bed', async ({ page }) => {
+  await page.goto('./?chapter=1');
+  const state: Ch1State = {
+    ...newCh1Game(),
+    scene: 'street',
+    pos: { x: 3, y: 4 },
+    facing: 'down',
+    flags: {
+      'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.case_accepted': 'yes',
+      'ch1.met_second': 'yes', 'ch1.met_third': 'yes', 'job.errand_01': 'offered', 'ch1.day': '2',
+      'job.goods_01': 'done', 'job.goods_01.collect': 'threat',
+    },
+  };
+  await page.evaluate((s) => {
+    localStorage.clear();
+    localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 2, savedAt: new Date().toISOString(), state: s }));
+  }, state);
+  await page.reload();
+
+  // The 朱家 yard: the wolf is being thrown out.
+  await walkTo(page, 20, 8);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'narration', { timeout: 8000 });
+  await advanceTo(page, 'wolf');
+  await shot(page, 'ch1-09-d2-wolf');
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('在镇上问问路人：猪老爷子晚年常跟谁来往？');
+
+  // The pigeon by the old house knows about the lady.
+  await walkTo(page, 9, 8);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
+  await walkTo(page, 17, 6);
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'pigeon', { timeout: 8000 });
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('去北街看看猪老爷子的旧宅。');
+  await walkTo(page, 18, 3);
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await advanceTo(page, 'woman');
+  await shot(page, 'ch1-10-d2-lady');
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('回朱家宅地，找朱老三问个明白。');
+
+  // 老三 finally loses his calm.
+  await walkTo(page, 20, 8);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await walkTo(page, 17, 3);
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('今天查到的够多了。回家睡觉。');
+
+  // Home to bed: the playable part ends here for now.
+  await walkTo(page, 9, 8);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
+  await walkTo(page, 3, 3);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 15000 });
+  await walkTo(page, 1, 1);
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await page.getByTestId('choice-0').click();
+  await skip(page);
   await expect(page.getByTestId('ch1-end')).toBeVisible({ timeout: 8000 });
   await expect(page.getByTestId('ch1-tbc')).toHaveText('未完待续');
   await shot(page, 'ch1-05-end');
@@ -195,7 +271,7 @@ test('汤要凉了: the weasel makes the medicine go cold; retry and go round hi
   };
   await page.evaluate((s) => {
     localStorage.clear();
-    localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 1, savedAt: new Date().toISOString(), state: s }));
+    localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 2, savedAt: new Date().toISOString(), state: s }));
   }, state);
   await page.reload();
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched');
@@ -248,7 +324,7 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   };
   await page.evaluate((s) => {
     localStorage.clear();
-    localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 1, savedAt: new Date().toISOString(), state: s }));
+    localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 2, savedAt: new Date().toISOString(), state: s }));
   }, state);
   await page.reload();
 
