@@ -34,8 +34,8 @@
 | pig_eldest.sprites | characters/pig_eldest/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_second.portraits | characters/pig_second/portraits/ | 5 | Draft（2026-12-02 导入，512×512，放大约 1.1 倍，待作者验收；比需求多一张 suspicious） | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_second.sprites | characters/pig_second/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| pig_third.portraits | characters/pig_third/portraits/ | 5 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| pig_third.sprites | characters/pig_third/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_third.portraits | characters/pig_third/portraits/ | 5 | Draft（2026-12-02 导入，512×512，部分放大约 1.1 倍，待作者验收） | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_third.sprites | characters/pig_third/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous；furious 仍缺） | 3 | Draft（2026-12-02 导入，512×512，放大约 1.08 倍，待作者验收）；furious 仍 Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | badger_police.portraits | characters/badger_police/portraits/ | 3 | Missing | P1 | 獾警察对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | badger_police.sprites | characters/badger_police/sprites/ | 12 | Missing | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
@@ -193,5 +193,10 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 ### 2026-12-02 — 朱老二头像与行走图
 - 头像：作者上传 `art_source/sheets/pig_second_expressions.png`（上 3 下 2 共 5 格），切为 neutral（生意人假笑）、sly（狡黠搓手）、nervous（冒汗）、shocked（震惊）、suspicious（托腮怀疑，需求外新增），存 `art_source/portraits/pig_second/`，用 `normalize_portraits.py` 导出 512×512 WebP（下排两格较宽，按脸的位置取正方形；放大约 1.1 倍）。
 - 行走图：原图存 `art_source/sprites/pig_second/sprite_sheet.png`（3 列 × 4 行纯黑底，行：south、north、west、east），用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
+- 已在解析层登记，第一章实现时直接可用；状态 Draft，待作者验收。
+
+### 2026-12-02 — 朱老三头像与行走图
+- 头像：作者上传 `art_source/sheets/pig_third_expressions.png`（上 2 下 3 共 5 格），切为 neutral（温和微笑）、smug（得意斜眼）、angry（恼怒）、panicked（慌张冒汗）、shocked（震惊），存 `art_source/portraits/pig_third/`，用 `normalize_portraits.py` 导出 512×512 WebP（上排两格较宽，按脸的位置取正方形）。
+- 行走图：原图存 `art_source/sprites/pig_third/sprite_sheet.png`（3 列 × 4 行纯黑底，行：south、north、west、east），用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
 - 已在解析层登记，第一章实现时直接可用；状态 Draft，待作者验收。
 
