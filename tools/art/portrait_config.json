@@ -40,6 +40,16 @@
       ],
       "scale": 1.0
     },
+    "pig_eldest": {
+      "_comment": "源图是从 art_source/sheets/pig_eldest_expressions.png 切出的画框内部",
+      "trim": false,
+      "inset": 0.0,
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "scale": 1.0
+    },
     "duck_roommate": {
       "_comment": "源图是从 art_source/sheets/duck_roommate.png 切出的竖长格子，正方形取上部头像",
       "trim": false,
