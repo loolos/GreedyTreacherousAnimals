@@ -20,9 +20,9 @@
 | `pigeon` | 6：angry、laughing、nervous、neutral、surprised、thinking | 20 |
 | `rabbit_mother` | 13：dismissive、furious、happy、intimidating、neutral、scolding、sinister、smug、snarl、surprised、suspicious、thinking、worried | 12 |
 | `weasel` | 3：angry、fearful、neutral | 12 |
-| `wolf` | 6：fearful、gleeful、menacing、nervous、stunned、wary | 12 |
+| `wolf` | 7：fearful、furious、gleeful、menacing、nervous、stunned、wary | 12 |
 
-鸽子的 20 张地图小人含 8 张飞走帧。神秘小姐 `cat_lady` 的素材已入库，但第一章里她仍然只显示黑影（作者 2026-12-02：她的真身留到后面的情节再揭开），所以暂未在解析层登记、游戏里不调用。序章角色（兔妈妈、狼）的素材也在这里一并列出。
+鸽子的 20 张地图小人含 8 张飞走帧。神秘小姐 `cat_lady` 的头像已在解析层登记：第 2 天她只显示剪影，第 3 天交首饰时开门露面才显示头像（作者 2026-12-02）；行走图暂不调用。序章角色（兔妈妈、狼）的素材也在这里一并列出。
 
 ## 2. 剧情插画与封面
 
@@ -33,7 +33,7 @@
 | `story/prologue/rabbit_wolf_confrontation.webp` | 序章：兔妈妈拿胡萝卜抵住狼 |
 | `story/ch1/bridge_beatdown.webp` | 第一章「谁的地盘」：桥洞里鸭子把狼和黄鼠狼揍趴 |
 | `story/ch1/flashback_will.webp` | 第一章回忆：拿「药」换遗嘱（老三捧着一大堆油纸包，猫小姐在背景阴影里）；留给对质老三或章末揭晓 |
-| `story/ch1/flashback_jewelry.webp` | 第一章回忆：大半夜在北街小楼门前，老爷子把猪妈妈的首饰盒送给猫小姐；第 2 天夜里她提起首饰时出现 |
+| `story/ch1/flashback_jewelry.webp` | 第一章回忆：大半夜在北街小楼门前，老爷子把猪妈妈的首饰盒送给猫小姐；第 3 天交首饰时猫小姐回忆起来 |
 | `story/ch1/pig_family_photo.webp` | 第一章砖头屋书房的旧全家福：老大站在左边、不像父亲（背面亲笔字用游戏文字显示） |
 
 ## 3. 其他

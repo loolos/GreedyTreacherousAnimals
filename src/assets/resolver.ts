@@ -8,7 +8,7 @@ const RABBIT_EXPRESSIONS = [
   'neutral', 'happy', 'smug', 'suspicious', 'surprised', 'thinking', 'worried',
   'dismissive', 'snarl', 'furious', 'intimidating', 'scolding', 'sinister',
 ] as const;
-const WOLF_EXPRESSIONS = ['menacing', 'fearful', 'wary', 'gleeful', 'stunned', 'nervous'] as const;
+const WOLF_EXPRESSIONS = ['menacing', 'fearful', 'wary', 'gleeful', 'stunned', 'nervous', 'furious'] as const;
 const DUCK_EXPRESSIONS = [
   'neutral', 'smug', 'thinking', 'suspicious', 'surprised', 'annoyed', 'worried', 'happy',
 ] as const;
@@ -26,6 +26,8 @@ const PIGEON_EXPRESSIONS = ['neutral', 'laughing', 'surprised', 'nervous', 'angr
 const DUCK_ROOMMATE_EXPRESSIONS = [
   'neutral', 'happy', 'confused', 'surprised', 'suspicious', 'crying', 'nervous', 'laughing',
 ] as const;
+/** 猫小姐：第 3 天交出首饰、开门露面后才显示头像（作者 2026-12-02）；之前对话里只显示剪影 `woman`。 */
+const CAT_LADY_EXPRESSIONS = ['neutral', 'sad', 'smug', 'wary', 'cold'] as const;
 const SPRITE_DIRECTIONS = ['north', 'south', 'west', 'east'] as const;
 export const SPRITE_FRAMES = ['idle', 'step_left', 'step_right'] as const;
 export type SpriteFrame = (typeof SPRITE_FRAMES)[number];
@@ -68,6 +70,9 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
     PIGEON_EXPRESSIONS.map((e) => [`pigeon.portraits.${e}`, `assets/characters/pigeon/portraits/${e}.webp`]),
   ),
   ...Object.fromEntries(
+    CAT_LADY_EXPRESSIONS.map((e) => [`cat_lady.portraits.${e}`, `assets/characters/cat_lady/portraits/${e}.webp`]),
+  ),
+  ...Object.fromEntries(
     WEASEL_EXPRESSIONS.map((e) => [`weasel.portraits.${e}`, `assets/characters/weasel/portraits/${e}.webp`]),
   ),
   ...Object.fromEntries(
@@ -102,7 +107,7 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
   'ch1.pig_family_photo': 'assets/story/ch1/pig_family_photo.webp',
   /** 第一章回忆：拿「药」换遗嘱（16:9）。留给对质老三或章末揭晓时用，不能提前给玩家看。 */
   'ch1.flashback_will': 'assets/story/ch1/flashback_will.webp',
-  /** 第一章回忆：大半夜在出租屋门前，老爷子把猪妈妈的首饰盒送给猫小姐（16:9）。第 2 天夜里猫小姐提起首饰时出现。 */
+  /** 第一章回忆：大半夜在出租屋门前，老爷子把猪妈妈的首饰盒送给猫小姐（16:9）。第 3 天交首饰时猫小姐回忆起来。 */
   'ch1.flashback_jewelry': 'assets/story/ch1/flashback_jewelry.webp',
   /** Start screen art (16:9 storybook watercolor). */
   'cover.fairytale': 'assets/story/covers/cover_fairytale.webp',

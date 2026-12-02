@@ -97,6 +97,9 @@ export function ch1Scenery(map: Ch1Map): Scenery {
         // Drawn with the old house's walls (beigeHouse puts the door in the middle).
         break;
       case 'window':
+      case 'wooddoor':
+      case 'studywindow':
+      case 'kite':
         break;
     }
   }

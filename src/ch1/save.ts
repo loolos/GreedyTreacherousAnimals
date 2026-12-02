@@ -2,6 +2,7 @@ import type { KeyValueStorage } from '../persistence/save';
 import { CH1_MAPS, type Ch1SceneId } from './world';
 import { tileWalkable, type Ch1State } from './rules';
 import type { Dir } from '../domain/types';
+import { BRAWL_ITEMS } from './brawl';
 
 export const CH1_SAVE_KEY = 'gta.ch1.save';
 /** Set once the prologue ending has been reached; unlocks 「第一章」 on the start screen. */
@@ -11,7 +12,8 @@ const VERSION = 2;
 
 const SCENES = Object.keys(CH1_MAPS) as Ch1SceneId[];
 const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right'];
-const ITEMS = ['goods', 'payment', 'medicine'];
+/** Every item that can be carried (fight items from the shop included, or a save holding one would not load). */
+const ITEMS: readonly string[] = ['goods', 'payment', 'medicine', 'jewelry', 'ladder', 'kite', ...BRAWL_ITEMS];
 
 export function serializeCh1(s: Ch1State): string {
   return JSON.stringify({ schemaVersion: VERSION, savedAt: new Date().toISOString(), state: s });

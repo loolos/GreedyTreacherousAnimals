@@ -4,7 +4,7 @@ import type { Dir, Pos } from '../domain/types';
 import { AssetImage } from '../ui/AssetImage';
 import { ch1Scenery } from '../scenery/ch1';
 import { SceneryCanvas, useAtlas } from '../scenery/SceneryCanvas';
-import { isNight, npcsIn, patrolsOf, questMark, stealthActive, visionTiles, type Ch1State, type QuestMark } from './rules';
+import { isNight, npcsIn, objectShown, patrolsOf, questMark, stealthActive, visionTiles, type Ch1State, type QuestMark } from './rules';
 import { CH1_MAPS, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
 import { t1, type Ch1TextId } from './text';
 import type { BrawlEvent, BrawlState } from './brawl';
@@ -43,6 +43,9 @@ function axisOffset(focus: number, tile: number, tiles: number, viewport: number
 const OBJECT_GLYPH: Record<Ch1ObjectKind, string> = {
   olddoor: '🚪',
   window: '🪟',
+  wooddoor: '🚪',
+  studywindow: '🪟',
+  kite: '🪁',
   bed: '🛏️',
   desk: '🧾',
   fridge: '🧊',
@@ -65,6 +68,7 @@ const GLYPH: Record<CharacterId, string> = {
   mouse_townsfolk_f: '🐭',
   boar_worker: '🐗',
   pigeon: '🐦',
+  cat_lady: '🐈‍⬛',
 };
 
 export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, tapFlash, onTap, brawl, brawlBeat = 0, brawlEvents = [] }: Props) {
@@ -117,7 +121,7 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
                 style={{ left: x * T, top: y * T, width: T, height: T }}
               >
                 {decoration(kind, x, y)}
-                {obj && <span className={`c1-obj c1-obj-${obj.kind}`}>{OBJECT_GLYPH[obj.kind]}</span>}
+                {obj && objectShown(game, obj) && <span className={`c1-obj c1-obj-${obj.kind}`}>{OBJECT_GLYPH[obj.kind]}</span>}
               </div>
             );
           }),
@@ -180,7 +184,7 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
           <Token key={n.id} id={n.id} character={n.character} pos={n.pos} facing={n.facing} T={T} ms={0} mark={brawl ? null : questMark(game, n.id)} />
         ))}
         {patrols.map((p) => (
-          <Token key={p.id} id={p.id} character="badger_police" pos={p.pos} facing={p.facing} T={T} ms={stepMs} mark={questMark(game, p.id)} />
+          <Token key={p.id} id={p.id} character={p.character} pos={p.pos} facing={p.facing} T={T} ms={stepMs} mark={questMark(game, p.id)} />
         ))}
         {brawl &&
           brawl.foes.map((f) => {

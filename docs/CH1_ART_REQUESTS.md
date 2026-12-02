@@ -44,14 +44,8 @@ public/assets/characters/<id>/
 ## 2. 待做的角色素材
 
 
-### 2.6 狼 `wolf`（补充表情，可选）
-已有头像 menacing、fearful、wary、nervous、stunned、gleeful。还缺下面这张（stunned、gleeful 已交付，见 [CH1_ART_DONE.md](CH1_ART_DONE.md)），外貌须与现有头像一致（灰毛、红眼缘、旧棕外套、锈红围巾）：
-
-| 文件 | 表情 | 用途 |
-|---|---|---|
-| furious.webp | 暴怒 | 吹房子、被嘲笑 |
-
-狼的地图小人沿用序章需求（ASSET_INDEX 中 `wolf.sprites.*`），本章不另提。
+### 2.6 狼 `wolf`
+全部交付（furious 于 2026-12-02 交付），见 [CH1_ART_DONE.md](CH1_ART_DONE.md)。
 
 ### 2.11 猪老爷子 `pig_father`
 全部交付（2026-12-02），见 [CH1_ART_DONE.md](CH1_ART_DONE.md) §4.11。
@@ -82,9 +76,8 @@ public/assets/story/ch1/
 
 | 角色 ID | 头像 | 地图小人 | 插画 | 合计 |
 |---|---:|---:|---:|---:|
-| wolf（补充，可选） | 1（furious） | 0 | 0 | 1 |
 | 章末（狼吹房子、借条） | 0 | 0 | 3 | 3 |
-| **合计** | **1** | **0** | **3** | **4** |
+| **合计** | **0** | **0** | **3** | **3** |
 
 地图图块、更多剧情插画待编剧和地图设计后再补需求。素材交付后，把对应条目从本文移到 [CH1_ART_DONE.md](CH1_ART_DONE.md)。
 

@@ -10,18 +10,20 @@ import {
   newCh1Game,
   patrolRoute,
   patrolsAt,
+  patrolsOf,
   medicineCold,
   npcsIn,
   questMark,
   ERRAND_SLACK,
   stealthActive,
+  tileWalkable,
   type Ch1Effect,
   type Ch1State,
 } from '../../src/ch1/rules';
 import { CH1_SEQUENCES, WEASEL_DELAY, type Ch1EventId, type Sequence, type Step } from '../../src/ch1/script';
 import { deserializeCh1, serializeCh1 } from '../../src/ch1/save';
 import { ch1ZhCN, t1 } from '../../src/ch1/text';
-import { ALLEY_PATROLS, CH1_MAPS } from '../../src/ch1/world';
+import { ALLEY_PATROLS, CH1_MAPS, YARD_PATROLS } from '../../src/ch1/world';
 import { dirBetween, type Dir, type Pos } from '../../src/domain/types';
 
 /** Plays a sequence the way the controller does, picking `choices` in order. */
@@ -37,6 +39,9 @@ function play(s: Ch1State, seq: Sequence, choices: number[]): Ch1State {
         return;
       case 'ifFlag':
         (cur.flags[step.flag] === step.eq ? step.then : (step.else ?? [])).forEach(exec);
+        return;
+      case 'ifAcorns':
+        (cur.acorns >= step.min ? step.then : (step.else ?? [])).forEach(exec);
         return;
       default:
         cur = applyStoryStep(cur, step);
@@ -129,6 +134,13 @@ describe('chapter 1 content', () => {
     for (const p of ALLEY_PATROLS) {
       expect(patrolRoute(p).every((q) => CH1_MAPS.alley.tiles[q.y]![q.x] === 'cobble')).toBe(true);
     }
+  });
+
+  it('老三 paces the yard on walkable tiles, past the wood house door and the study window', () => {
+    const route = patrolRoute(YARD_PATROLS[0]!);
+    expect(route.every((q) => tileWalkable(CH1_MAPS.thatched, q))).toBe(true);
+    expect(route).toContainEqual({ x: 11, y: 3 });
+    expect(route).toContainEqual({ x: 15, y: 3 });
   });
 });
 
@@ -377,7 +389,13 @@ describe('day 2', () => {
     s = act(s, { type: 'interact', target: 'mouse_f' }).s;
     expect(s.flags['side.dinner']).toBe('done');
     expect(s.flags['ch1.clue.lady_detail']).toBe('yes');
-    expect(s.flags['ch1.d2.rumor']).toBe('yes');
+    // She only knows the old man rented the North Street house; the boar is the one who saw the lady go there.
+    expect(s.flags['ch1.d2.lady_house']).toBeUndefined();
+    expect(currentHint(s)).toBe('hint.d2.boar');
+    s = walk(s, { x: 14, y: 6 }, true);
+    const boar = act(s, { type: 'interact', target: 'boar' });
+    expect(boar.fx).toContainEqual({ type: 'story', id: 'd2_boar_lady' });
+    expect(boar.s.flags['ch1.d2.lady_house']).toBe('yes');
   });
 
   it('老三 panics when asked about the lady; then the day can end', () => {
@@ -397,7 +415,7 @@ describe('day 2', () => {
     expect(out2.fx).toContainEqual({ type: 'story', id: 'd2_night_street' });
     s = out2.s;
     expect(stealthActive(s)).toBe(true);
-    expect(currentHint(s)).toBe('hint.stealth');
+    expect(currentHint(s)).toBe('hint.d2.tail');
     expect(patrolsAt('street', 0)).toHaveLength(0); // only at night
     expect(npcsIn(s).map((n) => n.id)).not.toContain('boar');
     // Too early for bed.
@@ -406,22 +424,41 @@ describe('day 2', () => {
     const { prev, cmd } = solveStealth(s, { x: 20, y: 2 });
     s = act(prev, cmd).s;
     expect(s.pos).toEqual({ x: 21, y: 2 });
+    // Wait under the window until 老三 has gone in.
+    while (patrolsAt('street', s.tick, true).length > 0) {
+      const w = act(s, { type: 'wait' });
+      expect(w.fx).not.toContainEqual({ type: 'caught' });
+      s = w.s;
+    }
     const heard = act(s, { type: 'interact', target: 'window_1' });
     expect(heard.fx).toContainEqual({ type: 'story', id: 'd2_night_window' });
     s = heard.s;
     expect(s.flags['ch1.d2.overheard']).toBe('yes');
     expect(s.flags['ch1.d2.lady_deal']).toBe('offered');
     expect(stealthActive(s)).toBe(false);
-    expect(currentHint(s)).toBe('hint.d2.sleep');
+    // The jewelry can be taken back tonight; otherwise bed, and it has to be bought tomorrow.
+    expect(currentHint(s)).toBe('hint.d2.steal');
     h = walk(walk(s, { x: 3, y: 3 }), { x: 1, y: 1 }, true);
-    expect(act(h, { type: 'interact', target: 'bed_1' }, [0]).s.ended).toBe(true);
+    const slept = act(h, { type: 'interact', target: 'bed_1' }, [0]).s;
+    expect(slept.ended).toBe(false);
+    expect(slept.flags['ch1.day']).toBe('3');
+    expect(slept.scene).toBe('duck_home');
+    expect(currentHint(slept)).toBe('hint.d3.buy');
   });
 
-  it('at night a badger who sees the duck on North Street fails the attempt', () => {
-    const night = { ...day2({ 'ch1.d2.wolf_scene': 'yes', 'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes' }), scene: 'street' as const, pos: { x: 15, y: 4 }, tick: 0 };
-    // badger_n1 starts at (13,4) facing right: it sees (14..16,4).
+  it('at night the duck tails 老三: being seen by him fails; once he is indoors, the window can be heard', () => {
+    const night = { ...day2({ 'ch1.d2.wolf_scene': 'yes', 'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes' }), scene: 'street' as const, pos: { x: 20, y: 4 }, tick: 0 };
+    // 老三 starts at (20,6) walking north: he sees (20,5) and (20,4).
+    expect(patrolsAt('street', 0, true)[0]).toMatchObject({ id: 'pig_third_tail', character: 'pig_third', pos: { x: 20, y: 6 }, facing: 'up' });
     expect(isCaught(night)).toBe(true);
-    expect(applyCh1({ ...night, pos: { x: 19, y: 4 } }, { type: 'wait' }).effects).not.toContainEqual({ type: 'caught' });
+    // Right behind him is safe.
+    expect(isCaught({ ...night, pos: { x: 20, y: 7 } })).toBe(false);
+    // He walks the route once and goes in; before that the window has nothing to hear.
+    expect(applyCh1({ ...night, pos: { x: 21, y: 2 } }, { type: 'interact', target: 'window_1' }).effects).toContainEqual({ type: 'story', id: 'd2_window_wait' });
+    expect(patrolsAt('street', 16, true)).toHaveLength(0);
+    expect(applyCh1({ ...night, pos: { x: 21, y: 2 }, tick: 16 }, { type: 'interact', target: 'window_1' }).effects).toContainEqual({ type: 'story', id: 'd2_night_window' });
+    // At night the shop is shut.
+    expect(applyCh1({ ...night, pos: { x: 8, y: 4 } }, { type: 'interact', target: 'counter_1' }).effects).toContainEqual({ type: 'story', id: 'shop_closed' });
     // The front door won't open; the window is the way.
     const door = { ...night, pos: { x: 18, y: 4 } };
     expect(applyCh1(door, { type: 'interact', target: 'olddoor_1' }).effects).toContainEqual({ type: 'story', id: 'd2_olddoor_night' });
@@ -579,6 +616,146 @@ describe('任务标记', () => {
   });
 });
 
+
+/** The night of day 2 right after the window scene, standing in the 猪家 yard. */
+const nightYard = (extra: Ch1State['flags'] = {}): Ch1State => ({
+  ...day2({
+    'ch1.d2.wolf_scene': 'yes', 'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.clue.will_forced': 'yes',
+    'ch1.clue.death_mistake': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes', 'ch1.d2.overheard': 'yes',
+    'ch1.d2.lady_deal': 'offered', 'job.goods_01': 'done', 'ch1.d2.yard_seen': 'yes', ...extra,
+  }),
+  scene: 'thatched',
+  pos: { x: 9, y: 7 },
+});
+
+/** Sneak past 老三 (pacing the yard) to a tile next to `goal`. */
+function sneak(s: Ch1State, goal: Pos): Ch1State {
+  const { prev, cmd } = solveStealth(s, goal);
+  return applyCh1(prev, cmd).state;
+}
+
+const day3 = (extra: Ch1State['flags'] = {}, items: Ch1State['items'] = []): Ch1State => ({
+  ...nightYard({ 'ch1.day': '3', ...extra }),
+  scene: 'street',
+  pos: { x: 3, y: 4 },
+  items,
+});
+
+describe('night of day 2 (optional)', () => {
+  it('back in the yard, 老三 paces it: walking straight in gets the duck caught', () => {
+    const s = { ...nightYard(), flags: { ...nightYard().flags, 'ch1.d2.yard_seen': undefined } } as Ch1State;
+    const r = act({ ...s, scene: 'street', pos: { x: 20, y: 7 } }, { type: 'step', dir: 'down' });
+    expect(r.fx).toContainEqual({ type: 'story', id: 'd2_night_yard' });
+    expect(stealthActive(r.s)).toBe(true);
+    expect(patrolsOf(r.s).map((p) => p.character)).toEqual(['pig_third']);
+    expect(currentHint(r.s)).toBe('hint.d2.yard');
+    expect(() => walk(r.s, { x: 11, y: 3 })).toThrow('caught');
+    // Before the eavesdrop (and by day) the yard is quiet.
+    expect(patrolsOf({ ...r.s, flags: { ...r.s.flags, 'ch1.d2.overheard': undefined } } as Ch1State)).toHaveLength(0);
+  });
+
+  it('steal the jewelry from 老二: the wrong spot sends the duck back out, the shoebox has it', () => {
+    let s = sneak(nightYard(), { x: 11, y: 2 });
+    expect(s.pos).toEqual({ x: 11, y: 3 });
+    expect(act(s, { type: 'interact', target: 'wooddoor_1' }, [0]).s.items).not.toContain('jewelry');
+    expect(act(s, { type: 'interact', target: 'wooddoor_1' }, [1]).s.items).not.toContain('jewelry');
+    s = act(s, { type: 'interact', target: 'wooddoor_1' }, [2]).s;
+    expect(s.items).toContain('jewelry');
+    expect(s.flags['ch1.d3.jewelry']).toBe('stolen');
+    expect(act(s, { type: 'interact', target: 'wooddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd2_wooddoor_done' });
+    // Everything for tonight is done: tired, go to bed.
+    expect(currentHint(s)).toBe('hint.d2.sleep');
+  });
+
+  it('the study: the will draft, the family photo and its back, the empty wrappers', () => {
+    let s = sneak(nightYard(), { x: 15, y: 2 });
+    s = act(s, { type: 'interact', target: 'studywindow_1' }).s;
+    expect(s.flags['ch1.clue.will_draft']).toBe('yes');
+    expect(s.flags['ch1.clue.eldest_origin']).toBe('yes');
+    expect(s.flags['ch1.clue.wrappers']).toBe('yes');
+    expect(act(s, { type: 'interact', target: 'studywindow_1' }).fx).toContainEqual({ type: 'story', id: 'd2_study_again' });
+    // By daylight neither house can be entered.
+    const day = { ...s, flags: { ...s.flags, 'ch1.day': '3' } };
+    expect(applyCh1(day, { type: 'interact', target: 'studywindow_1' }).effects).toContainEqual({ type: 'story', id: 'studywindow_day' });
+    expect(applyCh1({ ...day, pos: { x: 11, y: 3 } }, { type: 'interact', target: 'wooddoor_1' }).effects).toContainEqual({ type: 'story', id: 'wooddoor_day' });
+  });
+});
+
+describe('day 3', () => {
+  it('buying from 老二: 100, then 15 once threatened; too poor means earning it first', () => {
+    let s = walk({ ...day3({}), acorns: 5 }, { x: 20, y: 8 });
+    s = walk(s, { x: 10, y: 3 }, true);
+    s = act(s, { type: 'interact', target: 'pig_second' }).s;
+    expect(s.flags['ch1.d3.price']).toBe('15');
+    expect(s.items).not.toContain('jewelry');
+    s = { ...s, acorns: 20 };
+    expect(act(s, { type: 'interact', target: 'pig_second' }).fx).toContainEqual({ type: 'story', id: 'd3_second_pay' });
+    s = act(s, { type: 'interact', target: 'pig_second' }, [0]).s;
+    expect(s.items).toContain('jewelry');
+    expect(s.acorns).toBe(5);
+    expect(s.flags['ch1.d3.jewelry']).toBe('bought');
+    expect(currentHint(s)).toBe('hint.d3.give');
+  });
+
+  it('full day: hand over the jewelry, the kite, the rabbit, confront 老三, report, the wolf and the IOU', () => {
+    let s = day3({ 'ch1.d3.jewelry': 'stolen', 'ch1.clue.wrappers': 'yes', 'ch1.clue.eldest_origin': 'yes', 'ch1.d2.study': 'yes' }, ['jewelry']);
+    s = { ...s, acorns: 0 };
+    expect(currentHint(s)).toBe('hint.d3.give');
+    // 老三 has nothing to confess yet.
+    // The lady: two secrets, then she is gone.
+    s = walk(s, { x: 18, y: 4 });
+    s = act(s, { type: 'interact', target: 'olddoor_1' }).s;
+    expect(s.items).not.toContain('jewelry');
+    expect(s.flags['ch1.clue.brothers_deal']).toBe('yes');
+    expect(s.flags['ch1.d3.lady_gone']).toBe('yes');
+    expect(act(s, { type: 'interact', target: 'olddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd3_olddoor_gone' });
+    expect(currentHint(s)).toBe('hint.d3.report');
+    // The rabbit wants the kite down first.
+    s = walk(s, { x: 9, y: 4 });
+    let r = act(s, { type: 'interact', target: 'rabbit' });
+    expect(r.fx).toContainEqual({ type: 'story', id: 'rabbit_wrappers_ask' });
+    s = r.s;
+    expect(s.flags['job.kite_01']).toBe('accepted');
+    expect(currentHint(s)).toBe('hint.kite.ladder');
+    expect(act(s, { type: 'interact', target: 'rabbit' }).fx).toContainEqual({ type: 'story', id: 'rabbit_wrappers_wait' });
+    s = walk(s, { x: 2, y: 6 });
+    expect(act(s, { type: 'interact', target: 'kite_1' }).fx).toContainEqual({ type: 'story', id: 'kite_no_ladder' });
+    s = walk(s, { x: 14, y: 6 }, true);
+    s = act(s, { type: 'interact', target: 'boar' }).s;
+    expect(s.items).toContain('ladder');
+    s = walk(s, { x: 2, y: 6 });
+    s = act(s, { type: 'interact', target: 'kite_1' }).s;
+    expect(s.items).toEqual(['kite']);
+    expect(currentHint(s)).toBe('hint.kite.return');
+    s = walk(s, { x: 9, y: 4 });
+    s = act(s, { type: 'interact', target: 'rabbit' }).s;
+    expect(s.flags['job.kite_01']).toBe('done');
+    expect(s.acorns).toBe(10);
+    expect(s.flags['ch1.clue.rabbit_carrots']).toBe('yes');
+    // All four clues: 老三 confesses; take the hush money.
+    s = walk(s, { x: 20, y: 8 });
+    s = walk(s, { x: 17, y: 3 }, true);
+    r = act(s, { type: 'interact', target: 'pig_third' }, [2]);
+    expect(r.fx).toContainEqual({ type: 'story', id: 'd3_third_confront' });
+    s = r.s;
+    expect(s.flags['ch1.d3.death']).toBe('hush');
+    expect(s.acorns).toBe(60);
+    // Report: tell him about his origin. 15 + 5 for the origin (the death was hushed up).
+    s = walk(s, { x: 4, y: 5 }, true);
+    r = act(s, { type: 'interact', target: 'pig_eldest' }, [0]);
+    expect(r.fx).toContainEqual({ type: 'story', id: 'd3_report' });
+    s = r.s;
+    expect(s.flags['ch1.d3.origin_told']).toBe('yes');
+    expect(s.acorns).toBe(80);
+    expect(s.ended).toBe(true);
+  });
+
+  it('without all four clues 老三 has nothing to say; 老大 waits for the lady’s secrets', () => {
+    const s = { ...day3({ 'job.errand_01': 'done' }), scene: 'thatched' as const, pos: { x: 17, y: 4 } };
+    expect(applyCh1(s, { type: 'interact', target: 'pig_third' }).effects).toContainEqual({ type: 'story', id: 'd3_third' });
+    expect(applyCh1({ ...s, pos: { x: 4, y: 4 } }, { type: 'interact', target: 'pig_eldest' }).effects).toContainEqual({ type: 'story', id: 'd3_eldest_wait' });
+  });
+});
 
 describe('case notes', () => {
   it('collects notes in order as clue flags are set', async () => {
