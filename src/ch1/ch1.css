@@ -39,8 +39,8 @@
   box-shadow: inset 0 0 0 2px rgba(255, 214, 92, 0.75);
 }
 .c1-tint-alley { background: radial-gradient(ellipse at 50% 40%, rgba(40, 46, 90, 0.18), rgba(10, 12, 40, 0.5)); }
-.c1-token-badger .token-face { background: #5c5c5c; box-shadow: 0 0 0 2px #2a2a2a, 0 0 18px rgba(255, 214, 92, 0.55); }
-.c1-token-badger .token-dir { border-bottom-color: #ffd65c; }
+.c1-token-badger_police .token-face { background: #5c5c5c; box-shadow: 0 0 0 2px #2a2a2a, 0 0 18px rgba(255, 214, 92, 0.55); }
+.c1-token-badger_police .token-dir { border-bottom-color: #ffd65c; }
 .c1-token-wolf .token-sprite-img { left: -25%; width: 150%; height: 150%; }
 
 .c1-acorns {
@@ -73,4 +73,4 @@
 .c1-end h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.2em; }
 .c1-end p { margin: 0; color: #c9b892; letter-spacing: 0.5em; text-indent: 0.5em; }
 .c1-end-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-.c1-token-badger .glyph-fallback { font-size: calc(var(--t) * 0.42); font-weight: 800; color: #ffe9a8; }
+.c1-token-badger_police .glyph-fallback { font-size: calc(var(--t) * 0.42); font-weight: 800; color: #ffe9a8; }

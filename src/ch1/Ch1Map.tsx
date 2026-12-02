@@ -39,7 +39,7 @@ const GLYPH: Record<CharacterId, string> = {
   rabbit_mother: '🐰',
   pig_eldest: '🐷',
   wolf: '🐺',
-  badger: '獾',
+  badger_police: '獾',
 };
 
 export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, onTap }: Props) {
@@ -104,7 +104,7 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
           <Token key={n.id} id={n.id} character={n.character} pos={n.pos} facing={n.facing} T={T} ms={0} />
         ))}
         {patrols.map((p) => (
-          <Token key={p.id} id={p.id} character="badger" pos={p.pos} facing={p.facing} T={T} ms={stepMs} />
+          <Token key={p.id} id={p.id} character="badger_police" pos={p.pos} facing={p.facing} T={T} ms={stepMs} />
         ))}
         <Token id="player" character="duck_detective" pos={game.pos} facing={game.facing} T={T} ms={stepMs} />
 
@@ -165,7 +165,7 @@ function Token({
   useEffect(() => {
     for (const url of spriteUrls(character)) new Image().src = url;
   }, [character]);
-  const label = character === 'badger' ? t1('speaker.badger') : t1(`speaker.${character}`);
+  const label = character === 'badger_police' ? t1('speaker.badger_police') : t1(`speaker.${character}`);
   const style: CSSProperties = {
     width: T,
     height: T,

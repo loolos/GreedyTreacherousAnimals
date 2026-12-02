@@ -14,7 +14,7 @@ export const ch1ZhCN = {
   'ui.pocket.debt': '欠兔妈妈：30 橡果',
   'ui.wait': '等一步',
   'ui.fail.title': '任务失败',
-  'ui.fail.caught': '你被巡夜的獾看见了。',
+  'ui.fail.caught': '你被獾警察看见了。',
   'ui.fail.retry': '重来',
   'ui.end.title': '第一章 · 三只小猪的遗产',
   'ui.end.tbc': '未完待续',
@@ -39,7 +39,7 @@ export const ch1ZhCN = {
   'speaker.rabbit_mother': '兔妈妈',
   'speaker.pig_eldest': '朱老大',
   'speaker.wolf': '狼',
-  'speaker.badger': '巡夜的獾',
+  'speaker.badger_police': '獾警察',
 
   // —— 物品 ——
   'item.goods.name': '货',
@@ -73,7 +73,7 @@ export const ch1ZhCN = {
   'street.offer.1': '等等。你现在手头紧，是吧？',
   'street.offer.2': '……你想干嘛？',
   'street.offer.3': '帮我跑趟腿。有位老主顾订了一批货，你送到「老地方」，就是南边小巷尽头、旧磨坊后头。',
-  'street.offer.4': '规矩三条：别拆，别让巡夜的看见，钱一分不少带回来。',
+  'street.offer.4': '规矩三条：别拆，别让巡夜的警察看见，钱一分不少带回来。',
   'street.offer.5': '办成了，给你二十个橡果。',
   'street.offer.accept': '接下',
   'street.offer.decline': '我再想想',
@@ -116,7 +116,7 @@ export const ch1ZhCN = {
   'thatched.east': '老二、老三那边……（试玩版到此为止，后续开放。）',
 
   // —— 4. 小巷 ——
-  'alley.enter.1': '巷子里堆满了破箱子。两只巡夜的獾提着灯，来回踱步。',
+  'alley.enter.1': '巷子里堆满了破箱子。两个獾警察提着灯，来回巡夜。',
   'alley.enter.2': '被他们看见，这包东西就说不清了。',
   'alley.deliver.1': '……你谁？',
   'alley.deliver.2': '兔妈妈让我来的。你的货。',
@@ -140,7 +140,7 @@ export const ch1ZhCN = {
   'alley.after': '钱袋子可不怕被人看见。',
   'alley.wolf.threat': '钱都给你了，还看什么看。',
   'alley.wolf.beat': '你、你别过来！',
-  'alley.badger': '（獾提着灯走远了，没往这边看。）',
+  'alley.badger': '（獾警察提着灯走远了，没往这边看。）',
 
   // —— 5. 结束 ——
   'end.1': '一包货，一桩遗产案。侦探的这一天，才刚开始。',

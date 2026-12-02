@@ -37,6 +37,8 @@
 | pig_third.portraits | characters/pig_third/portraits/ | 5 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.sprites | characters/pig_third/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous；furious 仍缺） | 3 | Draft（2026-12-02 导入，512×512，放大约 1.08 倍，待作者验收）；furious 仍 Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| badger_police.portraits | characters/badger_police/portraits/ | 3 | Missing | P1 | 獾警察对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| badger_police.sprites | characters/badger_police/sprites/ | 12 | Missing | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
 
@@ -60,7 +62,7 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 ## 第一章试玩段占位记录（2026-12-02）
 | 资源ID | 游戏中的占位 |
 |---|---|
-| 巡夜的獾（无素材需求登记，暂定 NPC） | 圆形棋子，中间写「獾」字，带朝向小三角与灯光；视线范围为黄色半透明格 |
+| badger_police（獾警察，正式需求见 CH1_ART_REQUESTS §2.7） | 圆形棋子，中间写「獾」字，带朝向小三角与灯光；视线范围为黄色半透明格 |
 | 第一章地图图块（鸭子家、小街、茅草屋、小巷） | CSS 色块＋Emoji：木地板、墙、店铺条纹雨棚、茅草、石板路、破箱子 📦、旧磨坊 🏚️ |
 | 床、书桌（账单）、冰箱、执照、柜台、墙缝 | Emoji：🛏️ 🧾 🧊 🪪 🥕 📰 |
 | 物品：货 / 货款 | 🥕 / 💰 |

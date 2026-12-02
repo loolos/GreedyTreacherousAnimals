@@ -40,7 +40,7 @@ export interface Ch1Map {
   readonly exits: readonly Ch1Exit[];
 }
 
-export type CharacterId = 'duck_detective' | 'duck_roommate' | 'rabbit_mother' | 'pig_eldest' | 'wolf' | 'badger';
+export type CharacterId = 'duck_detective' | 'duck_roommate' | 'rabbit_mother' | 'pig_eldest' | 'wolf' | 'badger_police';
 
 export interface NpcPlacement {
   readonly id: 'roommate' | 'rabbit' | 'pig_eldest' | 'wolf';

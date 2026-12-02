@@ -6,7 +6,7 @@ import type { Ch1TextId } from './text';
 import type { CharacterId } from './world';
 
 export type ItemId = 'goods' | 'payment';
-export type Speaker = Exclude<CharacterId, 'badger'> | 'narration' | 'sfx';
+export type Speaker = Exclude<CharacterId, 'badger_police'> | 'narration' | 'sfx';
 
 /** Story flags (all string-valued). */
 export type FlagKey =
