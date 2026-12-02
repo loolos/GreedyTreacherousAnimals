@@ -194,3 +194,9 @@
 }
 @keyframes c1-quest-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 @media (prefers-reduced-motion: reduce) { .c1-quest { animation: none; } }
+
+/* 侦探笔记 */
+.modal.c1-notes { width: min(520px, 100%); max-height: min(80vh, 640px); }
+.c1-notes-list { margin: 0; padding: 0 4px 0 1.4em; text-align: left; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; line-height: 1.6; }
+.c1-notes-list li::marker { color: #8b6a43; font-weight: 700; }
+.c1-notes-empty { list-style: none; margin-left: -1.4em; text-align: center; opacity: 0.7; }

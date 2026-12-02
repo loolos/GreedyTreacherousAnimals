@@ -8,7 +8,7 @@ import { prefersReducedMotion, useElementSize } from '../ui/useElementSize';
 import { Ch1Controller, type Ch1Dialogue } from './controller';
 import { Ch1MapView } from './Ch1Map';
 import { canUse, type BrawlItem } from './brawl';
-import { canBuy, currentHint, SHOP_PRICES, stealthActive, type Ch1State } from './rules';
+import { canBuy, caseNotes, currentHint, SHOP_PRICES, stealthActive, type Ch1State } from './rules';
 import { t1, type Ch1TextId } from './text';
 import { t } from '../content/text';
 import { LangToggle } from '../ui/LangToggle';
@@ -51,6 +51,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [pocketOpen, setPocketOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
   const [zoom, setZoomState] = useState(loadZoom);
   const setZoom = (z: number) => {
     const next = Math.max(0, Math.min(ZOOMS.length - 1, z));
@@ -72,7 +73,10 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'Escape') return setMenuOpen((o) => !o);
+      if (e.key === 'Escape') {
+        setNotesOpen(false);
+        return setMenuOpen((o) => !o);
+      }
       if (menuOpen) return;
       const v = ctrl.getView();
       if (v.choice && /^[1-9]$/.test(e.key)) return ctrl.choose(Number(e.key) - 1);
@@ -299,13 +303,28 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
         </div>
       )}
       {menuOpen && (
-        <div className="modal-backdrop" onClick={() => setMenuOpen(false)}>
-          <div className="modal" role="dialog" aria-modal="true" data-testid="menu" onClick={(e) => e.stopPropagation()}>
-            <h2 className="modal-title">{t('ui.menu.title')}</h2>
-            {!confirming ? (
+        <div className="modal-backdrop" onClick={() => { setMenuOpen(false); setNotesOpen(false); }}>
+          <div className={notesOpen ? 'modal c1-notes' : 'modal'} role="dialog" aria-modal="true" data-testid="menu" onClick={(e) => e.stopPropagation()}>
+            <h2 className="modal-title">{notesOpen ? t1('ui.notes.title') : t('ui.menu.title')}</h2>
+            {notesOpen ? (
+              <>
+                <ol className="c1-notes-list" data-testid="notes">
+                  {caseNotes(game).length === 0 && <li className="c1-notes-empty">{t1('ui.notes.empty')}</li>}
+                  {caseNotes(game).map((id) => (
+                    <li key={id}>{t1(id)}</li>
+                  ))}
+                </ol>
+                <button className="btn" onClick={() => setNotesOpen(false)} data-testid="notes-back">
+                  {t1('ui.notes.back')}
+                </button>
+              </>
+            ) : !confirming ? (
               <>
                 <button className="btn" onClick={() => setMenuOpen(false)} data-testid="menu-resume">
                   {t('ui.menu.resume')}
+                </button>
+                <button className="btn btn-ghost" onClick={() => setNotesOpen(true)} data-testid="menu-notes">
+                  {t1('ui.notes.open')}
                 </button>
                 <button className="btn btn-ghost" onClick={() => setConfirming(true)} data-testid="menu-restart">
                   {t('ui.menu.restart_ch1')}

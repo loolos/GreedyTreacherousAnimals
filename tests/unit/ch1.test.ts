@@ -527,3 +527,13 @@ describe('任务标记', () => {
   });
 });
 
+
+describe('case notes', () => {
+  it('collects notes in order as clue flags are set', async () => {
+    const { caseNotes } = await import('../../src/ch1/rules');
+    const base = { flags: {} } as unknown as Parameters<typeof caseNotes>[0];
+    expect(caseNotes(base)).toEqual([]);
+    const s = { flags: { 'ch1.d2.met_lady': 'yes', 'ch1.case_accepted': 'yes' } } as unknown as Parameters<typeof caseNotes>[0];
+    expect(caseNotes(s)).toEqual(['note.case', 'note.lady']);
+  });
+});

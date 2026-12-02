@@ -4,6 +4,7 @@
 import { DIR_DELTA, addPos, dirBetween, posEq } from '../domain/types';
 import type { Dir, Pos } from '../domain/types';
 import type { Ch1EventId, FlagKey, ItemId, JobState, Step } from './script';
+import type { Ch1TextId } from './text';
 import { BRAWL_ITEMS, type BrawlId, type BrawlItem, type BrawlSetup } from './brawl';
 import {
   ALLEY_PATROLS,
@@ -595,3 +596,18 @@ export function findCh1Path(s: Ch1State, goal: Pos, toAdjacent = false): Pos[] |
   }
   return null;
 }
+
+/** 侦探笔记：按拿到线索的先后顺序，把已收集的线索汇总起来。 */
+const NOTES: readonly (readonly [FlagKey, Ch1TextId])[] = [
+  ['ch1.case_accepted', 'note.case'],
+  ['ch1.met_second', 'note.second'],
+  ['ch1.met_third', 'note.third'],
+  ['ch1.d2.wolf_scene', 'note.wolf_scene'],
+  ['ch1.d2.wolf_talked', 'note.wolf_talk'],
+  ['ch1.d2.rumor', 'note.rumor'],
+  ['ch1.clue.lady_detail', 'note.lady_detail'],
+  ['ch1.d2.met_lady', 'note.lady'],
+  ['ch1.d2.third_confronted', 'note.third_confronted'],
+];
+
+export const caseNotes = (s: Ch1State): Ch1TextId[] => NOTES.filter(([f]) => !!s.flags[f]).map(([, id]) => id);

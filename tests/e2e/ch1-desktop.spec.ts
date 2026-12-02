@@ -251,6 +251,15 @@ test('day 2: the wolf\'s scene, asking around, the lady at the old house, 老三
   await skip(page);
   await expect(page.getByTestId('hint')).toHaveText('今天查到的够多了。回家睡觉。');
 
+  // The case notes in the menu collect every clue so far.
+  await page.getByTestId('menu-button').click();
+  await page.getByTestId('menu-notes').click();
+  await expect(page.getByTestId('notes').locator('li')).toHaveCount(7);
+  await expect(page.getByTestId('notes')).toContainText('旧宅里的小姐始终没开门');
+  await shot(page, 'ch1-11-notes');
+  await page.getByTestId('notes-back').click();
+  await page.getByTestId('menu-resume').click();
+
   // Home to bed: the playable part ends here for now.
   await walkTo(page, 9, 8);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
