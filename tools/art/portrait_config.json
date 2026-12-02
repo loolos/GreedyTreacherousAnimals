@@ -26,7 +26,12 @@
         0.5,
         0.45
       ],
-      "scale": 0.9
+      "scale": 0.9,
+      "files": {
+        "gleeful.png": { "trim": false, "inset": 0.0, "focus": [0.5, 0.36], "scale": 1.0 },
+        "stunned.png": { "trim": false, "inset": 0.0, "focus": [0.5, 0.36], "scale": 1.0 },
+        "nervous.png": { "trim": false, "inset": 0.0, "focus": [0.5, 0.36], "scale": 1.0 }
+      }
     },
     "duck_detective": {
       "focus": [

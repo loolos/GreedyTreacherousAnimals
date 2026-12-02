@@ -36,7 +36,7 @@
 | pig_second.sprites | characters/pig_second/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.portraits | characters/pig_third/portraits/ | 5 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.sprites | characters/pig_third/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| wolf.portraits.ch1 | characters/wolf/portraits/（furious、stunned、gleeful） | 3 | Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous；furious 仍缺） | 3 | Draft（2026-12-02 导入，512×512，放大约 1.08 倍，待作者验收）；furious 仍 Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
 
@@ -156,4 +156,5 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 - 行走图：`tools/art/extract_sprites.py --layout wolf|duck_roommate` 切格、rembg 去背景，并去掉腿间等纯黑大块；导出 128×128 透明 PNG 到 `characters/<id>/sprites/`。狼已接入序章地图（替换原头像棋子）。鸭子室友头像与行走图已在解析层登记，第一章实现时可直接用。
 - 鸭子室友头像：8 格切出放在 `art_source/portraits/duck_roommate/`，按 `portrait_config.json` 取上部头像裁成正方形，统一为 512×512 WebP。原格子约 235px 宽，为放大导出。表情命名：neutral（默认）、happy、confused（需求要求的 3 张），另有 surprised、suspicious、crying、nervous、laughing。
 - 状态：Draft，待作者验收。
+- 狼第一章补充表情：作者上传 `art_source/sheets/wolf_expressions_ch1.png`（三格），切出放 `art_source/portraits/wolf/`：左 gleeful（坏笑得意）、中 stunned（愣住）、右 nervous（冒汗心虚，需求外新增）。按 `portrait_config.json` 中 wolf 的单张覆盖参数导出 512×512 WebP，并登记解析层。需求中的 furious（暴怒）这批没有，仍缺。
 

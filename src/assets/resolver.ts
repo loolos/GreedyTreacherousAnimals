@@ -8,7 +8,7 @@ const RABBIT_EXPRESSIONS = [
   'neutral', 'happy', 'smug', 'suspicious', 'surprised', 'thinking', 'worried',
   'dismissive', 'snarl', 'furious', 'intimidating', 'scolding', 'sinister',
 ] as const;
-const WOLF_EXPRESSIONS = ['menacing', 'fearful', 'wary'] as const;
+const WOLF_EXPRESSIONS = ['menacing', 'fearful', 'wary', 'gleeful', 'stunned', 'nervous'] as const;
 const DUCK_EXPRESSIONS = [
   'neutral', 'smug', 'thinking', 'suspicious', 'surprised', 'annoyed', 'worried', 'happy',
 ] as const;
