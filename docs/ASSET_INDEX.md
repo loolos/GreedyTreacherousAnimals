@@ -1,24 +1,110 @@
 # 美术素材索引 v0.1
 
-本表为设计阶段的素材需求及制作状态清单，不代表仓库实际文件已经核验。新增角色、地图、剧情时同步登记。正式素材不阻塞功能开发。
+本表为设计阶段的素材需求及制作状态清单。新增角色、地图、剧情时同步登记。正式素材不阻塞功能开发。仓库内实际文件已于 2026-12-01 核验（见下文“核验结果”与“导入记录”）。
 
 状态：Missing 未生成；Placeholder 已在游戏使用占位；Draft 已生成待导入/验收；Ready 已导入并验收。P0 尚未实现游戏，故不将计划使用的占位标为 Placeholder。
 
 | 资源ID（组） | 目标路径（相对 public/assets/） | 数量 | 状态 | 优先级 | 用途 |
 |---|---|---:|---|---|---|
-| rabbit_mother.portraits | characters/rabbit_mother/portraits/ | 13 | Draft | P0 | 对话 |
-| wolf.portraits | characters/wolf/portraits/ | 3 | Draft | P0 | 对话 |
-| rabbit_mother.sprites.idle | characters/rabbit_mother/sprites/ | 4 | Missing | P0 | 四方向站立 |
-| wolf.sprites.idle | characters/wolf/sprites/ | 4 | Missing | P0 | 四方向站立 |
-| rabbit_mother.sprites.walk | characters/rabbit_mother/sprites/ | 8 | Missing | P1 | 每方向两张迈步帧 |
-| wolf.sprites.walk | characters/wolf/sprites/ | 8 | Missing | P1 | 每方向两张迈步帧 |
-| prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft | P0 | 家门口对峙 |
-| prologue.map | 待地图设计确定 | 待定 | Missing | P0 | 地形、房屋、田地及道路 |
+| rabbit_mother.portraits | characters/rabbit_mother/portraits/ | 13 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
+| wolf.portraits | characters/wolf/portraits/ | 3 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
+| rabbit_mother.sprites.idle | `characters/rabbit_mother/sprites/<direction>_idle.png` | 4 | Missing | P0 | 四方向站立（north/south/west/east） |
+| wolf.sprites.idle | `characters/wolf/sprites/<direction>_idle.png` | 4 | Missing | P0 | 四方向站立（north/south/west/east） |
+| rabbit_mother.sprites.walk | `characters/rabbit_mother/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
+| wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
+| prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft（已导入，待作者验收） | P0 | 家门口对峙 |
+| prologue.tiles.field | tiles/prologue/（暂定） | 待定 | Missing | P0 | 田地格子图块，傍晚色调：草地、泥土、菜垄（未熟）、小路、篱笆、稻草人、出口标记 |
+| prologue.tiles.home | tiles/prologue/（暂定） | 待定 | Missing | P0 | 兔子家门前格子图块，夜晚色调：草地、小路、兔子屋（可拆成多格）、窗户、灯笼、树丛 |
+| prologue.obj.carrot_plot | story/prologue/objects/（暂定） | 2 | Missing | P0 | 胡萝卜垄两种状态：可收获、已收获（透明图） |
+| prologue.obj.door | story/prologue/objects/（暂定） | 2 | Missing | P0 | 家门两种状态：关、开（透明图） |
+| item.carrot | items/carrot.png（暂定） | 1 | Missing | P0 | 物品图标；致幻胡萝卜可共用，只改名称 |
+| ui.title_logo | ui/title_logo.png（暂定） | 1 | Missing | P1 | 结尾标题字；缺图时用文字 |
+| ui.dialogue_frame | ui/dialogue_frame.png（暂定） | 1 | Missing | P1 | 对话框纸张底纹（头像已去掉纸边）；缺图时用 CSS |
+| site.favicon / site.og_image | public/（暂定） | 2 | Missing | P1 | Pages 网站图标与分享预览图 |
+| rabbit_mother.reference | characters/rabbit_mother/reference/ | 3 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
+| wolf.reference | characters/wolf/reference/ | 1 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
+| reference.sprites.rabbit_walk_concept | reference/sprites/rabbit_walk_concept.webp | 1 | 仅参考（非正式素材） | — | 行走风格参考 |
 
-优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛。地图移动参考图已生成，但不是正式透明小人。头像与CG已生成，压缩包实际上传、解压及导入状态尚未核验。
+优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
+
+## 核验结果（2026-12-01）
+使用 Python PIL 逐一打开 `public/assets/` 下全部 WebP 文件，均可正常解码；全部为 RGB 模式（无 Alpha 通道）。
+
+### rabbit_mother.portraits（13 张，Draft）
+2026-12-01 已按规范统一为 512×512 WebP（见“导入记录”）；原图移至 `art_source/portraits/rabbit_mother/`，不随 `public/` 发布。
+
+| 文件 | 当前尺寸 | 原图尺寸 | 模式 |
+|---|---|---|---|
+| portraits/neutral.webp | 512×512 | 384×341 | RGB |
+| portraits/happy.webp | 512×512 | 384×341 | RGB |
+| portraits/smug.webp | 512×512 | 384×341 | RGB |
+| portraits/suspicious.webp | 512×512 | 384×341 | RGB |
+| portraits/surprised.webp | 512×512 | 384×341 | RGB |
+| portraits/thinking.webp | 512×512 | 384×341 | RGB |
+| portraits/worried.webp | 512×512 | 384×341 | RGB |
+| portraits/dismissive.webp | 512×512 | 384×341 | RGB |
+| portraits/snarl.webp | 512×512 | 384×341 | RGB |
+| portraits/furious.webp | 512×512 | 384×342 | RGB |
+| portraits/intimidating.webp | 512×512 | 384×342 | RGB |
+| portraits/scolding.webp | 512×512 | 384×342 | RGB |
+| portraits/sinister.webp | 512×512 | 384×342 | RGB |
+
+兔妈妈原图仅 384×341/342，去边框后有效画面约 314–318 px，统一时放大约 1.6 倍（LANCZOS，无 AI 超分），细节较原生 512 图偏软；如需更清晰，可待作者提供更高分辨率原图后重新导出。
+
+文件名与 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 所列 13 种表情一致。
+
+### wolf.portraits（3 张，Draft）
+2026-12-01 已按规范统一为 512×512 WebP；原图移至 `art_source/portraits/wolf/`。
+
+| 文件 | 当前尺寸 | 原图尺寸 | 模式 |
+|---|---|---|---|
+| portraits/menacing.webp | 512×512 | 724×724 | RGB |
+| portraits/fearful.webp | 512×512 | 724×724 | RGB |
+| portraits/wary.webp | 512×512 | 724×724 | RGB |
+
+文件名与规范一致（v2 素材包已将旧名 afraid→fearful、nervous→wary）。
+
+### prologue.rabbit_wolf_confrontation（Story CG，Draft）
+| 文件 | 尺寸 | 模式 |
+|---|---|---|
+| story/prologue/rabbit_wolf_confrontation.webp | 1672×941 | RGB |
+
+约 16:9 横图，符合 CG 建议比例。
+
+### 参考图（仅参考，非正式素材）
+| 文件 | 尺寸 | 模式 | 说明 |
+|---|---|---|---|
+| characters/rabbit_mother/reference/a_detailed_illustration_sheet_a_3x4_grid_of_12_cl.webp | 1536×1024 | RGB | 表情设定稿 |
+| characters/rabbit_mother/reference/alternate_expressions.webp | 1536×1024 | RGB | 备选表情 |
+| characters/rabbit_mother/reference/sprite_concept.webp | 1536×1024 | RGB | 小人概念图；带绘制背景、不透明，不可作为 sprite 使用 |
+| characters/wolf/reference/a_horizontal_triptych_illustration_in_the_same_det.webp | 2172×724 | RGB | 三联表情原图 |
+| reference/sprites/rabbit_walk_concept.webp | 1536×1024 | RGB | 小兔子行走示意；背景不透明、服装与兔妈妈不同，不可作为 sprite 使用 |
+
+### 已知问题
+- 头像尺寸（已解决）：已于 2026-12-01 统一为 512×512 WebP（见“导入记录”）。原兔妈妈头像为 384×341/342、狼头像为 724×724；兔妈妈一组为放大导出，清晰度略低于狼。
+- 所有文件均为 RGB，无透明通道；对头像与 CG 不构成问题，但说明目前仓库中没有任何可用的透明地图小人。
+- 两张小人/行走概念图均为不透明背景，行走示意的服装与兔妈妈设定不同，仅供风格参考。
+- 参考图文件名为生成工具的截断描述（如 `a_detailed_illustration_sheet_a_3x4_grid_of_12_cl.webp`），可待作者决定是否重命名。
+- 兔妈妈与狼的四方向透明站立图（共 8 张）及行走帧仍为 Missing。
 
 ## 下一批建议
-先制作兔妈妈与狼的四方向站立图，共8张；如能保持一致性，再一次补齐16张迈步图。地图资源待地图设计明确后拆分登记。缺失表情及CG随剧本新增。
+先制作兔妈妈与狼的四方向站立图（`<direction>_idle.png`），共8张；如能保持一致性，再一次补齐8张迈步图（`<direction>_step_left.png`、`<direction>_step_right.png`）。序章地图采用格子拼图块（作者 2026-12-01 确认，`prologue.tiles.*`），会变化的物件（胡萝卜垄、门）单独做透明图；正式图块到位前实现用占位色块。狼的站立图至少需要背面（朝门）和侧面（离开），完整四方向更好。小兔子无需素材。序章之外的地图资源待首版地图设计后登记。缺失表情及CG随剧本新增。
 
 ## 占位与批量交付
 每个实际资源使用稳定ID（组条目在具体文件确定后拆分），记录预期路径、用途及状态。缺图使用通用头像、Emoji、色块、默认表情或文字场景描述。正式图按同一ID替换，不改剧情逻辑。批量生成后按角色与场景归档，统一导出并打包上传；核验解压路径、文件尺寸、透明度及一致性后更新状态。每次交付记录新增/替换清单，避免误覆盖已验收素材。
+
+## 导入记录
+### 2026-12-01 — 导入 GTA_assets_v2.zip
+- 来源：仓库根目录 `GTA_assets_v2.zip`（取代旧包 `GTA_character_assets.zip`）。按原路径解压至 `public/assets/`，两个压缩包已从仓库删除。
+- 新增：兔妈妈头像 13 张、狼头像 3 张、序章 CG 1 张、兔妈妈参考图 3 张、狼参考图 1 张、行走概念参考图 1 张、两个角色的 `character.md`。
+- 与旧包差异：狼头像 afraid→fearful、nervous→wary（与规范命名一致）；新增 `story/prologue/rabbit_wolf_confrontation.webp` 与 `reference/sprites/rabbit_walk_concept.webp`。
+- 素材包附带说明要点（原 ASSET_IMPORT_README.md，未保留在仓库根目录）：解压至仓库根目录并保留 `public/assets` 路径；覆盖前先检查现有文件；行走概念仅为参考，不是正式 sprite sheet（服装不同、背景不透明）；两角色最终透明四方向小人仍待制作；本包不含应用代码或部署改动。
+- 核验：见上文“核验结果”。状态均为 Draft 或仅参考，待作者验收；未标记任何 Ready。
+
+### 2026-12-01 — 头像统一化（512×512）
+- 原图：`public/assets/characters/{rabbit_mother,wolf}/portraits/*.webp` 原样移至 `art_source/portraits/<character_id>/`（不在 `public/` 下，不随游戏发布），文件名不变。
+- 处理：运行 `python3 tools/art/normalize_portraits.py`（参数见 `tools/art/portrait_config.json`）。自动去除外圈暖色纸张边框并略微内缩以去掉圆角，按角色焦点裁成正方形，LANCZOS 缩放至 512×512，导出 WebP（quality 90），写回原路径、原文件名，资源ID不变。
+- 裁切：兔妈妈取去边框后整幅高度、水平居中（focus 0.5/0.5，scale 1.0）；狼取去边框后短边的 90%、焦点略偏上（focus 0.5/0.45，scale 0.9），使两角色头部在画面中的比例接近。兔耳尖可能被略裁，缺口兔耳、眼睛、嘴部均保留。
+- 质量：兔妈妈 13 张由约 314–318 px 有效画面放大约 1.6 倍，细节偏软；狼 3 张由 608 px 缩小。未使用任何 AI/联网超分。
+- 输出已不含纸张边框；对话框边框由游戏界面统一绘制（待实现时决定）。
+- 状态：仍为 Draft，待作者验收；未标记任何 Ready。

@@ -1,0 +1,23 @@
+{
+  "_comment": "normalize_portraits.py 配置。focus=[x,y] 为裁切中心（相对去边框后图像，0..1）；scale=正方形边长占去边框后短边的比例（<=1）；inset=去边框后再内缩的比例（去掉圆角）。characters.<id>.files.<文件名> 可对单张覆盖任意参数。",
+  "defaults": {
+    "output_size": 512,
+    "quality": 90,
+    "trim": true,
+    "trim_threshold": 60,
+    "trim_coverage": 0.5,
+    "inset": 0.02,
+    "focus": [0.5, 0.5],
+    "scale": 1.0
+  },
+  "characters": {
+    "rabbit_mother": {
+      "focus": [0.5, 0.5],
+      "scale": 1.0
+    },
+    "wolf": {
+      "focus": [0.5, 0.45],
+      "scale": 0.9
+    }
+  }
+}
