@@ -46,7 +46,7 @@
 | pig_father.portraits | characters/pig_father/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 猪老爷子（已故）回忆段对话头像：neutral、smitten、uneasy；无地图小人 |
 | ch1.pig_family_photo | story/ch1/pig_family_photo.webp | 1 | Draft（2026-12-02 导入，1086×1448，待作者验收） | P2 | 旧全家福（3:4）：老大站在左边，不像父亲；背面亲笔字用游戏文字显示，不另出图；等砖头屋书房潜入做好后调用 |
 | ch1.flashback_will | story/ch1/flashback_will.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：拿「药」换遗嘱，父亲抖着手写，老三捧着一大堆油纸包，小姐在阴影里；会透露死因线索，留给对质老三（隐藏分支）或章末揭晓时用，剧情暂未调用 |
-| ch1.flashback_jewelry | story/ch1/flashback_jewelry.webp | 1 | Missing | P2 | 回忆插画（16:9）：大半夜在北街小楼门前，老爷子捧着猪妈妈的首饰盒送给猫小姐（阴影）；剧情暂未调用 |
+| ch1.flashback_jewelry | story/ch1/flashback_jewelry.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：大半夜在北街小楼门前，老爷子捧着猪妈妈的首饰盒送给猫小姐（阴影）；第 2 天夜里猫小姐提起首饰时出现 |
 | ch1.ending_blow | story/ch1/ending_blow.webp | 1 | Missing | P1 | 章末插画（16:9）：狼一口气吹散茅草屋，纸片飞散，角落灌木挂着带红印章的纸；剧情暂未调用 |
 | ch1.ending_smash | story/ch1/ending_smash.webp | 1 | Missing | P1 | 章末插画（16:9）：狼气急败坏砸烂木头屋，老大老二逃向砖屋；剧情暂未调用 |
 | ch1.ending_brick | story/ch1/ending_brick.webp | 1 | Missing | P1 | 章末插画（16:9）：三只小猪在砖屋窗后嘲笑，狼瘫坐，借条被风糊到脸上；剧情暂未调用 |

@@ -315,6 +315,14 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await advanceTo(page, 'woman');
   await shot(page, 'ch1-13-window');
+  // She recalls the night the old man brought her the jewelry box.
+  for (let i = 0; i < 60 && !(await page.getByTestId('cg').isVisible()); i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(120);
+  }
+  await expect(page.getByTestId('cg')).toHaveAttribute('data-asset', 'ch1.flashback_jewelry');
+  await expect(dialogue(page)).toBeVisible();
+  await shot(page, 'ch1-14-jewelry');
   await skip(page);
   await expect(page.getByTestId('hint')).toHaveText('今天查到的够多了。回家睡觉。');
 
