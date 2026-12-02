@@ -63,6 +63,7 @@ test('desktop keyboard playthrough (WASD / arrows + E / Space / Enter)', async (
   await expect(page.getByTestId('ending-title')).toHaveCSS('opacity', '1', { timeout: 10_000 });
   await expect(page.getByTestId('ending-restart')).toHaveCSS('opacity', '0');
   await expect(page.getByTestId('ending-restart')).toHaveCSS('opacity', '1', { timeout: 10_000 });
+  await expect(page.getByTestId('ending-chapter1')).toBeVisible();
   await shot(page, 'desktop-05-ending');
   await page.getByTestId('ending-restart').click();
   await expect(page.getByTestId('dialogue-text')).toBeVisible();

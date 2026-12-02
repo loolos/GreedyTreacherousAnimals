@@ -1,0 +1,76 @@
+/* 第一章试玩段：占位地图图块（CSS 色块 + Emoji）与本章专用界面。复用 src/ui/styles.css 的通用样式。 */
+.c1 { --grass: #9fb46c; --forest: #557040; }
+.c1-scene-alley { --grass: #4d5148; --forest: #2b3326; }
+.c1-scene-alley .stage { background: #15161c; }
+.c1-scene-duck_home .stage { background: #2a2019; }
+
+.c1-grass, .c1-flowers, .c1-bush { background: var(--grass); }
+.c1-tree { background: var(--forest); }
+.c1-path { background: linear-gradient(0deg, rgba(0,0,0,0.04), rgba(0,0,0,0.04)), #d8bf8a; }
+.c1-cobble {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12) 0 18%, transparent 19%),
+    radial-gradient(circle at 72% 68%, rgba(255,255,255,0.10) 0 16%, transparent 17%),
+    #b8ab93;
+}
+.c1-scene-alley .c1-cobble { background: #6a6559; }
+.c1-floor {
+  background: repeating-linear-gradient(90deg, #b98a57 0 calc(var(--t) * 0.32), #ad7f4f calc(var(--t) * 0.32) calc(var(--t) * 0.34));
+}
+.c1-wall { background: linear-gradient(#efe3c9, #ddcca8); box-shadow: inset 0 -6px 0 rgba(90, 60, 30, 0.25); }
+.c1-house { background: linear-gradient(#a7745a, #8d5f48); box-shadow: inset 0 0 0 1px rgba(60,30,20,0.25); }
+.c1-shop { background: repeating-linear-gradient(90deg, #c8463f 0 calc(var(--t) * 0.5), #f4eadb calc(var(--t) * 0.5) var(--t)); }
+.c1-thatch {
+  background: repeating-linear-gradient(170deg, #d8b25a 0 5px, #c69a43 5px 9px);
+  box-shadow: inset 0 0 0 1px rgba(110, 80, 20, 0.25);
+}
+.c1-crate { background: #6a6559; }
+.c1-mill { background: #4a4038; }
+.deco.c1-crate { font-size: calc(var(--t) * 0.72); filter: saturate(0.6) brightness(0.85); }
+.deco.c1-mill { font-size: calc(var(--t) * 0.8); }
+.c1-exit { box-shadow: inset 0 0 0 3px rgba(255, 246, 216, 0.55); }
+.c1-obj { font-size: calc(var(--t) * 0.6); line-height: 1; filter: drop-shadow(0 2px 1px rgba(0,0,0,0.25)); }
+.c1-obj-counter { font-size: calc(var(--t) * 0.45); background: #8d5f3b; border-radius: 4px; width: 100%; height: 62%; display: grid; place-items: center; }
+.c1-obj-cracks { font-size: calc(var(--t) * 0.42); transform: rotate(-12deg); opacity: 0.9; }
+
+.c1-vision {
+  position: absolute; z-index: 4; pointer-events: none;
+  background: rgba(255, 214, 92, 0.42);
+  box-shadow: inset 0 0 0 2px rgba(255, 214, 92, 0.75);
+}
+.c1-tint-alley { background: radial-gradient(ellipse at 50% 40%, rgba(40, 46, 90, 0.18), rgba(10, 12, 40, 0.5)); }
+.c1-token-badger .token-face { background: #5c5c5c; box-shadow: 0 0 0 2px #2a2a2a, 0 0 18px rgba(255, 214, 92, 0.55); }
+.c1-token-badger .token-dir { border-bottom-color: #ffd65c; }
+.c1-token-wolf .token-sprite-img { left: -25%; width: 150%; height: 150%; }
+
+.c1-acorns {
+  display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  background: #fffaf0; border: 2px solid var(--paper-edge); font-weight: 800; font-size: 1rem;
+}
+.c1-debt { margin: 10px 0 0; font-size: 0.9rem; color: var(--wine-dark); font-weight: 700; }
+
+.c1-wait {
+  position: absolute; z-index: 9; right: 12px; bottom: 16px;
+  appearance: none; border: 2px solid #d9a35b; border-radius: 999px; padding: 10px 16px; min-height: 48px;
+  background: rgba(42, 32, 25, 0.9); color: #ffe9c4; font-size: 1rem; font-weight: 700; cursor: pointer;
+}
+.c1-dock { z-index: 17; }
+.c1-choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.c1-choice { min-width: 8rem; letter-spacing: 0.15em; text-indent: 0.15em; font-size: 1.05rem; padding: 0.55em 1.2em; }
+
+.c1-fail {
+  position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; background: rgba(20, 6, 6, 0.72); color: #ffe9c4; text-align: center; padding: 20px;
+  animation: fade-in 0.25s ease-out;
+}
+.c1-fail h2 { margin: 0; font-size: 1.6rem; letter-spacing: 0.4em; text-indent: 0.4em; color: #ffb3a8; }
+.c1-fail p { margin: 0 0 8px; font-size: 1.05rem; }
+
+.c1-end {
+  position: absolute; inset: 0; z-index: 60; background: #000; color: #f6ecd6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px;
+}
+.c1-end h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.2em; }
+.c1-end p { margin: 0; color: #c9b892; letter-spacing: 0.5em; text-indent: 0.5em; }
+.c1-end-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.c1-token-badger .glyph-fallback { font-size: calc(var(--t) * 0.42); font-weight: 800; color: #ffe9a8; }

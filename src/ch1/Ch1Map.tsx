@@ -1,0 +1,194 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { resolvePortrait, resolveSprite, spriteUrls, type SpriteFrame } from '../assets/resolver';
+import type { Dir, Pos } from '../domain/types';
+import { AssetImage } from '../ui/AssetImage';
+import { npcsIn, patrolsAt, stealthActive, visionTiles, type Ch1State } from './rules';
+import { CH1_MAPS, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
+import { t1 } from './text';
+
+interface Props {
+  readonly game: Ch1State;
+  readonly tile: number;
+  readonly stage: { width: number; height: number };
+  readonly reserveBottom: number;
+  readonly camera: Pos;
+  readonly stepMs: number;
+  readonly tapMarker: Pos | null;
+  readonly onTap: (p: Pos) => void;
+}
+
+function axisOffset(focus: number, tile: number, tiles: number, viewport: number): number {
+  const size = tiles * tile;
+  if (size <= viewport) return Math.round((viewport - size) / 2);
+  const ideal = viewport / 2 - (focus + 0.5) * tile;
+  return Math.round(Math.min(0, Math.max(viewport - size, ideal)));
+}
+
+const OBJECT_GLYPH: Record<Ch1ObjectKind, string> = {
+  bed: '🛏️',
+  desk: '🧾',
+  fridge: '🧊',
+  license: '🪪',
+  counter: '🥕',
+  cracks: '📰',
+};
+
+const GLYPH: Record<CharacterId, string> = {
+  duck_detective: '🦆',
+  duck_roommate: '🦆',
+  rabbit_mother: '🐰',
+  pig_eldest: '🐷',
+  wolf: '🐺',
+  badger: '獾',
+};
+
+export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, onTap }: Props) {
+  const map: MapData = CH1_MAPS[game.scene];
+  const usableH = Math.max(stage.height - reserveBottom, T * 3);
+  const ox = axisOffset(camera.x, T, map.width, stage.width);
+  const oy = axisOffset(camera.y, T, map.height, usableH);
+  const patrols = patrolsAt(game.scene, game.tick);
+  const showVision = stealthActive(game);
+
+  const style: CSSProperties = {
+    width: map.width * T,
+    height: map.height * T,
+    transform: `translate3d(${ox}px, ${oy}px, 0)`,
+    transition: stepMs ? `transform ${stepMs}ms linear` : 'none',
+    ['--t' as string]: `${T}px`,
+  };
+
+  const click = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / T);
+    const y = Math.floor((e.clientY - r.top) / T);
+    if (x >= 0 && y >= 0 && x < map.width && y < map.height) onTap({ x, y });
+  };
+
+  return (
+    <div className="map-viewport" data-testid="map" data-scene={map.id} data-tick={game.tick}>
+      <div className="world" style={style} onClick={click}>
+        {map.tiles.map((row, y) =>
+          row.map((kind, x) => {
+            const obj = map.objects.find((o) => o.pos.x === x && o.pos.y === y);
+            const exit = map.exits.find((e) => e.pos.x === x && e.pos.y === y);
+            return (
+              <div
+                key={`${x},${y}`}
+                className={`tile c1-${kind}${exit ? ' c1-exit' : ''}`}
+                data-tile={`${x},${y}`}
+                data-object={obj?.id}
+                style={{ left: x * T, top: y * T, width: T, height: T }}
+              >
+                {decoration(kind, x, y)}
+                {obj && <span className={`c1-obj c1-obj-${obj.kind}`}>{OBJECT_GLYPH[obj.kind]}</span>}
+              </div>
+            );
+          }),
+        )}
+
+        {showVision &&
+          patrols.flatMap((p) =>
+            visionTiles(map, p).map((v) => (
+              <div
+                key={`${p.id}-${v.x},${v.y}`}
+                className="c1-vision"
+                data-testid="vision"
+                data-tile={`${v.x},${v.y}`}
+                style={{ left: v.x * T, top: v.y * T, width: T, height: T }}
+              />
+            )),
+          )}
+
+        {npcsIn(game).map((n) => (
+          <Token key={n.id} id={n.id} character={n.character} pos={n.pos} facing={n.facing} T={T} ms={0} />
+        ))}
+        {patrols.map((p) => (
+          <Token key={p.id} id={p.id} character="badger" pos={p.pos} facing={p.facing} T={T} ms={stepMs} />
+        ))}
+        <Token id="player" character="duck_detective" pos={game.pos} facing={game.facing} T={T} ms={stepMs} />
+
+        <div className={`tint c1-tint-${map.id}`} />
+
+        {tapMarker && (
+          <div className="tap-marker" style={{ left: tapMarker.x * T, top: tapMarker.y * T, width: T, height: T }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function decoration(kind: string, x: number, y: number) {
+  const n = (x * 7 + y * 13) % 5;
+  switch (kind) {
+    case 'tree':
+      return <span className={`deco tree v${n % 3}`}>{n === 1 ? '🌲' : '🌳'}</span>;
+    case 'bush':
+      return <span className="deco bush">🌿</span>;
+    case 'flowers':
+      return <span className={`deco flowers v${n % 2}`}>🌼</span>;
+    case 'crate':
+      return <span className="deco c1-crate">📦</span>;
+    case 'mill':
+      return n % 2 ? <span className="deco c1-mill">🏚️</span> : null;
+    default:
+      return null;
+  }
+}
+
+function useWalkFrame(pos: Pos, ms: number): SpriteFrame {
+  const [frame, setFrame] = useState<SpriteFrame>('idle');
+  const steps = useRef(0);
+  const last = useRef(pos);
+  useEffect(() => {
+    const prev = last.current;
+    last.current = pos;
+    if (prev.x === pos.x && prev.y === pos.y) return;
+    if (!ms || Math.abs(prev.x - pos.x) + Math.abs(prev.y - pos.y) !== 1) {
+      setFrame('idle');
+      return;
+    }
+    steps.current += 1;
+    setFrame(steps.current % 2 ? 'step_left' : 'step_right');
+    const timer = setTimeout(() => setFrame('idle'), Math.max(60, ms * 0.6));
+    return () => clearTimeout(timer);
+  }, [pos, ms]);
+  return frame;
+}
+
+function Token({
+  id, character, pos, facing, T, ms,
+}: { id: string; character: CharacterId; pos: Pos; facing: Dir; T: number; ms: number }) {
+  const frame = useWalkFrame(pos, ms);
+  const sprite = resolveSprite(character, facing, frame);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    for (const url of spriteUrls(character)) new Image().src = url;
+  }, [character]);
+  const label = character === 'badger' ? t1('speaker.badger') : t1(`speaker.${character}`);
+  const style: CSSProperties = {
+    width: T,
+    height: T,
+    transform: `translate3d(${pos.x * T}px, ${pos.y * T}px, 0)`,
+    transition: ms ? `transform ${ms}ms linear` : 'none',
+  };
+  const common = { style, 'data-testid': `token-${id}`, 'data-x': pos.x, 'data-y': pos.y, 'data-facing': facing };
+  if (sprite && !failed) {
+    return (
+      <div className={`token token-sprite c1-token-${character} facing-${facing}`} data-frame={frame} {...common}>
+        <div className="token-shadow" />
+        <img className="token-sprite-img" src={sprite} alt={label} draggable={false} onError={() => setFailed(true)} />
+      </div>
+    );
+  }
+  const p = resolvePortrait(character, 'neutral');
+  return (
+    <div className={`token c1-token-${character} facing-${facing}`} {...common}>
+      <div className="token-shadow" />
+      <div className="token-dir" />
+      <div className="token-face">
+        <AssetImage urls={p.urls} alt={label} fallback={<span className="glyph-fallback">{GLYPH[character]}</span>} />
+      </div>
+    </div>
+  );
+}

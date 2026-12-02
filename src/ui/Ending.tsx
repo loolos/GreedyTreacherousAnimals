@@ -6,7 +6,7 @@ import { t } from '../content/text';
  * → 中文名 → subtitle → 未完待续 → 重新开始, one by one (CSS delays).
  * Portrait: poster on top, text below. Landscape: poster left, text right, blurred poster behind.
  */
-export function Ending({ onRestart }: { onRestart: () => void }) {
+export function Ending({ onRestart, onChapter1 }: { onRestart: () => void; onChapter1?: () => void }) {
   const full = t('ui.ending.title');
   const words = full.split(' ');
   const poster = resolveAsset('cover.gta_grid');
@@ -34,6 +34,11 @@ export function Ending({ onRestart }: { onRestart: () => void }) {
         <p className="ending-tbc fade-step s4" data-testid="ending-tbc">
           {t('ui.ending.tbc')}
         </p>
+        {onChapter1 && (
+          <button className="btn fade-step s5" data-testid="ending-chapter1" onClick={onChapter1}>
+            {t('ui.ending.chapter1')}
+          </button>
+        )}
         <button className="btn btn-ghost fade-step s5" data-testid="ending-restart" onClick={onRestart}>
           {t('ui.ending.restart')}
         </button>

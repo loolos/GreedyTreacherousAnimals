@@ -1,0 +1,206 @@
+/**
+ * 第一章试玩段的对白与演出，逐句对应 docs/CH1_OPENING_SCRIPT.md。
+ * 改台词请改 src/ch1/text.ts；改顺序、说话人、表情、分支请改这里。
+ */
+import type { Ch1TextId } from './text';
+import type { CharacterId } from './world';
+
+export type ItemId = 'goods' | 'payment';
+export type Speaker = Exclude<CharacterId, 'badger'> | 'narration' | 'sfx';
+
+/** Story flags (all string-valued). */
+export type FlagKey =
+  | 'ch1.intro_seen'
+  | 'ch1.debt_seen'
+  | 'ch1.case_accepted'
+  | 'ch1.alley_seen'
+  | 'job.goods_01'
+  | 'job.goods_01.collect';
+
+export type JobState = 'offered' | 'accepted' | 'delivered' | 'done';
+
+export type Step =
+  | { readonly k: 'say'; readonly who: Speaker; readonly expr?: string; readonly text: Ch1TextId }
+  | { readonly k: 'choice'; readonly options: readonly { readonly text: Ch1TextId; readonly then: Sequence }[] }
+  | { readonly k: 'set'; readonly flag: FlagKey; readonly value: string }
+  | { readonly k: 'acorns'; readonly delta: number }
+  | { readonly k: 'give'; readonly item: ItemId }
+  | { readonly k: 'take'; readonly item: ItemId }
+  | { readonly k: 'toast'; readonly text: Ch1TextId }
+  | { readonly k: 'fade'; readonly on: boolean }
+  | { readonly k: 'wait'; readonly ms: number }
+  /** Branch on a flag value at the moment the step runs. */
+  | { readonly k: 'ifFlag'; readonly flag: FlagKey; readonly eq: string; readonly then: Sequence; readonly else?: Sequence }
+  /** If the playable slice is complete (case accepted + job done), play the ending. */
+  | { readonly k: 'maybeEnd' }
+  | { readonly k: 'end' };
+
+export type Sequence = readonly Step[];
+
+export type Ch1EventId =
+  | 'home_intro' | 'home_bills' | 'home_fridge' | 'home_license' | 'home_bed' | 'home_roommate'
+  | 'street_debt' | 'street_offer' | 'street_carrying' | 'street_pay' | 'street_done' | 'street_alley_blocked'
+  | 'thatched_brief' | 'thatched_pig' | 'thatched_cracks' | 'thatched_east'
+  | 'alley_enter' | 'alley_deliver' | 'alley_wolf_threat' | 'alley_wolf_beat';
+
+const duck = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_detective', expr, text });
+const mate = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_roommate', expr, text });
+const mom = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'rabbit_mother', expr, text });
+const pig = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_eldest', expr, text });
+const wolf = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'wolf', expr, text });
+const nar = (text: Ch1TextId): Step => ({ k: 'say', who: 'narration', text });
+
+const ENDING: Sequence = [nar('end.1'), { k: 'fade', on: true }, { k: 'end' }];
+
+export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
+  // —— 1. 鸭子家 ——
+  home_intro: [
+    nar('home.intro.1'),
+    duck('annoyed', 'home.intro.2'),
+    mate('happy', 'home.intro.3'),
+    duck('annoyed', 'home.intro.4'),
+    mate('neutral', 'home.intro.5'),
+    duck('surprised', 'home.intro.6'),
+    mate('confused', 'home.intro.7'),
+    duck('smug', 'home.intro.8'),
+    mate('happy', 'home.intro.9'),
+  ],
+  home_bills: [duck('worried', 'home.bills')],
+  home_fridge: [nar('home.fridge')],
+  home_license: [duck('neutral', 'home.license')],
+  home_bed: [duck('annoyed', 'home.bed')],
+  home_roommate: [mate('happy', 'home.roommate')],
+
+  // —— 2. 小街 ——
+  street_debt: [
+    mom('smug', 'street.debt.1'),
+    duck('worried', 'street.debt.2'),
+    mom('scolding', 'street.debt.3'),
+    duck('worried', 'street.debt.4'),
+    mom('sinister', 'street.debt.5'),
+    duck('annoyed', 'street.debt.6'),
+  ],
+  street_offer: [
+    mom('thinking', 'street.offer.1'),
+    duck('suspicious', 'street.offer.2'),
+    mom('smug', 'street.offer.3'),
+    mom('intimidating', 'street.offer.4'),
+    mom('happy', 'street.offer.5'),
+    { k: 'set', flag: 'job.goods_01', value: 'offered' },
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'street.offer.accept',
+          then: [
+            duck('smug', 'street.offer.accept.1'),
+            { k: 'set', flag: 'job.goods_01', value: 'accepted' },
+            { k: 'give', item: 'goods' },
+            { k: 'toast', text: 'ui.toast.goods' },
+            mom('sinister', 'street.offer.accept.2'),
+          ],
+        },
+        { text: 'street.offer.decline', then: [mom('dismissive', 'street.offer.decline.1')] },
+      ],
+    },
+  ],
+  street_carrying: [mom('scolding', 'street.carrying')],
+  street_pay: [
+    duck('smug', 'street.pay.1'),
+    mom('suspicious', 'street.pay.2'),
+    {
+      k: 'ifFlag',
+      flag: 'job.goods_01.collect',
+      eq: 'threat',
+      then: [duck('smug', 'street.pay.threat.1'), mom('happy', 'street.pay.threat.2')],
+      else: [duck('neutral', 'street.pay.beat.1'), mom('smug', 'street.pay.beat.2')],
+    },
+    mom('neutral', 'street.pay.3'),
+    { k: 'take', item: 'payment' },
+    { k: 'acorns', delta: 20 },
+    { k: 'set', flag: 'job.goods_01', value: 'done' },
+    { k: 'toast', text: 'ui.toast.paid' },
+    { k: 'maybeEnd' },
+  ],
+  street_done: [mom('neutral', 'street.done')],
+  street_alley_blocked: [duck('neutral', 'street.alley_blocked')],
+
+  // —— 3. 茅草屋 ——
+  thatched_brief: [
+    nar('thatched.1'),
+    pig('suspicious', 'thatched.2'),
+    duck('smug', 'thatched.3'),
+    pig('angry', 'thatched.4'),
+    pig('angry', 'thatched.5'),
+    pig('angry', 'thatched.6'),
+    nar('thatched.7'),
+    duck('thinking', 'thatched.8'),
+    pig('neutral', 'thatched.9'),
+    duck('neutral', 'thatched.10'),
+    pig('suspicious', 'thatched.11'),
+    pig('sad', 'thatched.12'),
+    duck('suspicious', 'thatched.13'),
+    pig('angry', 'thatched.14'),
+    pig('suspicious', 'thatched.15'),
+    duck('smug', 'thatched.16'),
+    pig('neutral', 'thatched.17'),
+    duck('annoyed', 'thatched.18'),
+    duck('thinking', 'thatched.19'),
+    { k: 'set', flag: 'ch1.case_accepted', value: 'yes' },
+    { k: 'toast', text: 'ui.toast.case' },
+    { k: 'maybeEnd' },
+  ],
+  thatched_pig: [pig('angry', 'thatched.pig')],
+  thatched_cracks: [duck('neutral', 'thatched.cracks')],
+  thatched_east: [duck('thinking', 'thatched.east')],
+
+  // —— 4. 小巷 ——
+  alley_enter: [nar('alley.enter.1'), duck('worried', 'alley.enter.2')],
+  alley_deliver: [
+    wolf('wary', 'alley.deliver.1'),
+    duck('neutral', 'alley.deliver.2'),
+    wolf('stunned', 'alley.deliver.3'),
+    nar('alley.deliver.4'),
+    { k: 'take', item: 'goods' },
+    duck('neutral', 'alley.deliver.5'),
+    wolf('nervous', 'alley.deliver.6'),
+    duck('annoyed', 'alley.deliver.7'),
+    wolf('menacing', 'alley.deliver.8'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'alley.choice.threat',
+          then: [
+            duck('smug', 'alley.threat.1'),
+            duck('suspicious', 'alley.threat.2'),
+            wolf('fearful', 'alley.threat.3'),
+            wolf('wary', 'alley.threat.4'),
+            { k: 'set', flag: 'job.goods_01.collect', value: 'threat' },
+          ],
+        },
+        {
+          text: 'alley.choice.beat',
+          then: [
+            duck('annoyed', 'alley.beat.1'),
+            nar('alley.beat.2'),
+            { k: 'fade', on: true },
+            { k: 'say', who: 'sfx', text: 'alley.beat.3' },
+            { k: 'fade', on: false },
+            wolf('fearful', 'alley.beat.4'),
+            duck('smug', 'alley.beat.5'),
+            { k: 'set', flag: 'job.goods_01.collect', value: 'beat' },
+          ],
+        },
+      ],
+    },
+    { k: 'give', item: 'payment' },
+    { k: 'set', flag: 'job.goods_01', value: 'delivered' },
+    { k: 'toast', text: 'ui.toast.payment' },
+    duck('neutral', 'alley.after'),
+  ],
+  alley_wolf_threat: [wolf('wary', 'alley.wolf.threat')],
+  alley_wolf_beat: [wolf('fearful', 'alley.wolf.beat')],
+};
+
+export { ENDING };
