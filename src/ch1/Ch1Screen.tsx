@@ -13,7 +13,7 @@ import { t1, type Ch1TextId } from './text';
 import { t } from '../content/text';
 import { LangToggle } from '../ui/LangToggle';
 import { CH1_MAPS } from './world';
-import { ch1Cue } from '../audio/cues';
+import { ch1Ambient, ch1Cue } from '../audio/cues';
 import { useMusicCue } from '../audio/useMusic';
 import { MusicToggle } from '../ui/MusicToggle';
 import './ch1.css';
@@ -108,7 +108,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   }, [ctrl, menuOpen]);
 
   const game = view.game;
-  useMusicCue(ch1Cue({ scene: game.scene, ended: game.ended, story: view.story }));
+  useMusicCue(ch1Cue({ scene: game.scene, ended: game.ended, story: view.story }), ch1Ambient(game.scene));
   const map = CH1_MAPS[game.scene];
   const reserve = stage.height < 560 ? 150 : 190;
   const brawl = view.brawl;
