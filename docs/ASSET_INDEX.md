@@ -13,7 +13,14 @@
 | rabbit_mother.sprites.walk | `characters/rabbit_mother/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft（已导入，待作者验收） | P0 | 家门口对峙 |
-| prologue.tiles | 待定 | 待定 | Missing | P0 | 序章两个场景（田地 `field`、兔子家门前 `home`）的草地、泥土、小路、篱笆、房屋、门、灯笼等；序章先用占位，见 [PROLOGUE_SCRIPT.md](PROLOGUE_SCRIPT.md) |
+| prologue.bg.field | story/prologue/bg_field.webp（暂定） | 1 | Missing | P0 | 田地整张背景，傍晚：菜垄、稻草人、篱笆、通往家的小路出口 |
+| prologue.bg.home | story/prologue/bg_home.webp（暂定） | 1 | Missing | P0 | 兔子家门前整张背景，夜晚：带门的兔子屋、亮着的灯笼与窗户、小路入口 |
+| prologue.obj.carrot_plot | story/prologue/objects/（暂定） | 2 | Missing | P0 | 胡萝卜垄两种状态：可收获、已收获（透明图） |
+| prologue.obj.door | story/prologue/objects/（暂定） | 2 | Missing | P0 | 家门两种状态：关、开（透明图） |
+| item.carrot | items/carrot.png（暂定） | 1 | Missing | P0 | 物品图标；致幻胡萝卜可共用，只改名称 |
+| ui.title_logo | ui/title_logo.png（暂定） | 1 | Missing | P1 | 结尾标题字；缺图时用文字 |
+| ui.dialogue_frame | ui/dialogue_frame.png（暂定） | 1 | Missing | P1 | 对话框纸张底纹（头像已去掉纸边）；缺图时用 CSS |
+| site.favicon / site.og_image | public/（暂定） | 2 | Missing | P1 | Pages 网站图标与分享预览图 |
 | rabbit_mother.reference | characters/rabbit_mother/reference/ | 3 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
 | wolf.reference | characters/wolf/reference/ | 1 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
 | reference.sprites.rabbit_walk_concept | reference/sprites/rabbit_walk_concept.webp | 1 | 仅参考（非正式素材） | — | 行走风格参考 |
@@ -81,7 +88,7 @@
 - 兔妈妈与狼的四方向透明站立图（共 8 张）及行走帧仍为 Missing。
 
 ## 下一批建议
-先制作兔妈妈与狼的四方向站立图（`<direction>_idle.png`），共8张；如能保持一致性，再一次补齐16张迈步图（`<direction>_step_left.png`、`<direction>_step_right.png`）。序章地图资源（田地、兔子家门前）可先用占位，正式图块确定后拆分登记；序章之外的地图资源待首版地图设计后登记。缺失表情及CG随剧本新增。
+先制作兔妈妈与狼的四方向站立图（`<direction>_idle.png`），共8张；如能保持一致性，再一次补齐8张迈步图（`<direction>_step_left.png`、`<direction>_step_right.png`）。序章地图建议采用每个场景一张整画背景（`prologue.bg.*`），可通行格写在数据里，只有会变化的物件（胡萝卜垄、门）单独做透明图；此做法待作者确认，确认前实现用占位。狼的站立图至少需要背面（朝门）和侧面（离开），完整四方向更好。小兔子无需素材。序章之外的地图资源待首版地图设计后登记。缺失表情及CG随剧本新增。
 
 ## 占位与批量交付
 每个实际资源使用稳定ID（组条目在具体文件确定后拆分），记录预期路径、用途及状态。缺图使用通用头像、Emoji、色块、默认表情或文字场景描述。正式图按同一ID替换，不改剧情逻辑。批量生成后按角色与场景归档，统一导出并打包上传；核验解压路径、文件尺寸、透明度及一致性后更新状态。每次交付记录新增/替换清单，避免误覆盖已验收素材。
