@@ -24,6 +24,17 @@
 | rabbit_mother.reference | characters/rabbit_mother/reference/ | 3 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
 | wolf.reference | characters/wolf/reference/ | 1 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
 | reference.sprites.rabbit_walk_concept | reference/sprites/rabbit_walk_concept.webp | 1 | 仅参考（非正式素材） | — | 行走风格参考 |
+| duck_detective.portraits | characters/duck_detective/portraits/ | 8 | Missing | P0 | 第一章主角对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_detective.sprites | characters/duck_detective/sprites/ | 12 | Missing | P0 | 四方向 idle + step；idle 优先（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_roommate.portraits | characters/duck_roommate/portraits/ | 3 | Missing | P1 | 开场对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_roommate.sprites | characters/duck_roommate/sprites/ | 12 | Missing | P1 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_eldest.portraits | characters/pig_eldest/portraits/ | 5 | Missing | P0 | 委托人对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_eldest.sprites | characters/pig_eldest/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_second.portraits | characters/pig_second/portraits/ | 4 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_second.sprites | characters/pig_second/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_third.portraits | characters/pig_third/portraits/ | 5 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| pig_third.sprites | characters/pig_third/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| wolf.portraits.ch1 | characters/wolf/portraits/（furious、stunned、gleeful） | 3 | Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
 
