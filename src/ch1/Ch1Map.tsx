@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { resolvePortrait, resolveSprite, spriteUrls, type SpriteFrame } from '../assets/resolver';
 import type { Dir, Pos } from '../domain/types';
 import { AssetImage } from '../ui/AssetImage';
+import { ch1Scenery } from '../scenery/ch1';
+import { SceneryCanvas, useAtlas } from '../scenery/SceneryCanvas';
 import { npcsIn, patrolsAt, stealthActive, visionTiles, type Ch1State } from './rules';
 import { CH1_MAPS, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
 import { t1 } from './text';
@@ -49,6 +51,8 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
   const oy = axisOffset(camera.y, T, map.height, usableH);
   const patrols = patrolsAt(game.scene, game.tick);
   const showVision = stealthActive(game);
+  const atlas = useAtlas();
+  const scenery = useMemo(() => ch1Scenery(map), [map]);
 
   const style: CSSProperties = {
     width: map.width * T,
@@ -67,7 +71,9 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
 
   return (
     <div className="map-viewport" data-testid="map" data-scene={map.id} data-tick={game.tick}>
-      <div className="world" style={style} onClick={click}>
+      <div className={`world${atlas ? ' has-scenery' : ''}`} style={style} onClick={click}>
+        {atlas && <SceneryCanvas scenery={scenery} atlas={atlas} tile={T} />}
+        {atlas && <div className="paper-grain" />}
         {map.tiles.map((row, y) =>
           row.map((kind, x) => {
             const obj = map.objects.find((o) => o.pos.x === x && o.pos.y === y);

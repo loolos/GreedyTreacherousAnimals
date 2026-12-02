@@ -26,3 +26,6 @@ npm run build      # 构建到 dist/
 - [角色与美术规范（CHARACTER_ASSET_SPEC.md）](docs/CHARACTER_ASSET_SPEC.md)
 - [美术素材索引（ASSET_INDEX.md）](docs/ASSET_INDEX.md)：素材状态与目录
 - [第一章美术需求（CH1_ART_REQUESTS.md）](docs/CH1_ART_REQUESTS.md)
+
+## 素材署名
+- 地图布景图块：[Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack)，作者 [Pixel-boy](https://pixel-boy.itch.io/) 与 AAA，CC0 1.0 许可（无需署名，在此致谢）。仓库只收录实际用到的图块，打包为 `public/assets/scenery/ninja_tiles.png`，由 `tools/art/build_scenery_atlas.py` 生成。

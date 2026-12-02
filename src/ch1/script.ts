@@ -4,6 +4,7 @@
  */
 import type { Ch1TextId } from './text';
 import type { CharacterId } from './world';
+import type { StingId } from '../audio/cues';
 
 export type ItemId = 'goods' | 'payment';
 export type Speaker = CharacterId | 'narration' | 'sfx';
@@ -34,6 +35,8 @@ export type Step =
   | { readonly k: 'ifFlag'; readonly flag: FlagKey; readonly eq: string; readonly then: Sequence; readonly else?: Sequence }
   /** If the playable slice is complete (case accepted + job done), play the ending. */
   | { readonly k: 'maybeEnd' }
+  /** A short one-shot music cue (the scene music steps aside while it plays). */
+  | { readonly k: 'sting'; readonly id: StingId }
   | { readonly k: 'end' };
 
 export type Sequence = readonly Step[];
@@ -123,6 +126,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     { k: 'take', item: 'payment' },
     { k: 'acorns', delta: 20 },
     { k: 'set', flag: 'job.goods_01', value: 'done' },
+    { k: 'sting', id: '10' },
     { k: 'toast', text: 'ui.toast.paid' },
     { k: 'maybeEnd' },
   ],
@@ -138,6 +142,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     pig('angry', 'thatched.5'),
     pig('angry', 'thatched.6'),
     nar('thatched.7'),
+    { k: 'sting', id: '11' },
     duck('thinking', 'thatched.8'),
     pig('neutral', 'thatched.9'),
     duck('neutral', 'thatched.10'),

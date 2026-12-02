@@ -61,6 +61,7 @@ export const PROLOGUE_SEQUENCES: Readonly<Record<StoryEventId, Sequence>> = {
     { k: 'cg', asset: 'prologue.rabbit_wolf_confrontation' },
     wolf('fearful', 'act3.cg.knife.1'),
     mom('sinister', 'act3.cg.knife.2'),
+    { k: 'sting', id: '12' },
     mom('intimidating', 'act3.cg.1'),
     mom('smug', 'act3.cg.2'),
     wolf('fearful', 'act3.cg.3'),

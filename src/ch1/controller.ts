@@ -20,6 +20,7 @@ import {
 } from './rules';
 import { CH1_SEQUENCES, ENDING, type Ch1EventId, type Sequence, type Speaker, type Step } from './script';
 import { saveCh1 } from './save';
+import { music } from '../audio/music';
 import { t1, type Ch1TextId } from './text';
 import { CH1_MAPS } from './world';
 
@@ -147,12 +148,14 @@ export class Ch1Controller {
     this.heldDir = null;
     this.pendingInteract = null;
     this.stopTicker();
+    music.playSting('09');
     this.set({ failed: true, tapMarker: null });
   }
 
   /** 「重来」: back to where this stealth attempt started. */
   retry(): void {
     const cp = this.checkpoint;
+    music.stopSting();
     this.set({ failed: false });
     if (cp) {
       this.set({ sceneKey: this.view.sceneKey + 1 });
@@ -374,6 +377,9 @@ export class Ch1Controller {
       case 'wait':
         this.set({ dialogue: null });
         return this.wait(step.ms);
+      case 'sting':
+        music.playSting(step.id);
+        return;
       case 'end':
         this.setGame(applyStoryStep(this.view.game, step));
         saveCh1(this.storage, this.view.game);

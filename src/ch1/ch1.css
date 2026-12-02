@@ -76,3 +76,10 @@
 .c1-end p { margin: 0; color: #c9b892; letter-spacing: 0.5em; text-indent: 0.5em; }
 .c1-end-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .c1-token-badger_police .glyph-fallback { font-size: calc(var(--t) * 0.42); font-weight: 800; color: #ffe9a8; }
+
+/* Scenery mode: furniture and props are painted on the map canvas (see src/scenery/ch1.ts). */
+.has-scenery .c1-obj { display: none; }
+.has-scenery .c1-obj-counter {
+  display: grid; background: none; height: 100%; align-items: start; padding-top: 4%;
+  font-size: calc(var(--t) * 0.36); filter: drop-shadow(0 2px 1px rgba(0,0,0,0.35));
+}
