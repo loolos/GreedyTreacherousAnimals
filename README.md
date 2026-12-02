@@ -36,7 +36,8 @@ The design documents are written in Chinese.
 - [Quests and jobs (QUESTS_AND_JOBS.md)](docs/QUESTS_AND_JOBS.md)
 - [Character and art spec (CHARACTER_ASSET_SPEC.md)](docs/CHARACTER_ASSET_SPEC.md)
 - [Asset index (ASSET_INDEX.md)](docs/ASSET_INDEX.md): asset status and folders
-- [Chapter 1 art requests (CH1_ART_REQUESTS.md)](docs/CH1_ART_REQUESTS.md)
+- [Chapter 1 art still needed (CH1_ART_REQUESTS.md)](docs/CH1_ART_REQUESTS.md)
+- [Chapter 1 art already done (CH1_ART_DONE.md)](docs/CH1_ART_DONE.md)
 
 ## Credits
 - Map scenery tiles: [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by [Pixel-boy](https://pixel-boy.itch.io/) and AAA, licensed CC0 1.0 (no attribution required; thanks anyway). The repo only includes the tiles actually used, packed into `public/assets/scenery/ninja_tiles.png` by `tools/art/build_scenery_atlas.py`.
