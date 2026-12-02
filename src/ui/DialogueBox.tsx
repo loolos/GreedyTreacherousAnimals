@@ -8,14 +8,14 @@ const HAS_PORTRAIT = new Set(['rabbit_mother', 'wolf']);
 
 interface Props {
   readonly d: DialogueView;
-  /** CG mode: never show a portrait. */
+  /** CG mode: the box overlays the bottom of the CG; portraits still show. */
   readonly overCg?: boolean;
   readonly onAdvance: () => void;
 }
 
 export function DialogueBox({ d, overCg = false, onAdvance }: Props) {
   const plain = d.who === 'narration' || d.who === 'sfx';
-  const showPortrait = !overCg && HAS_PORTRAIT.has(d.who);
+  const showPortrait = HAS_PORTRAIT.has(d.who);
   const side = !showPortrait ? 'none' : d.who === PROTAGONIST ? 'left' : 'right';
   const name = plain ? null : t(`speaker.${d.who}` as TextId);
   const done = d.shown >= d.text.length;
