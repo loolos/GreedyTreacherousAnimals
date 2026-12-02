@@ -10,7 +10,7 @@ const MOVES: BrawlCommand[] = [
 ];
 
 const key = (b: BrawlState) =>
-  JSON.stringify([b.duck, b.hp, b.turn % 2, b.haste, b.chili, b.items, b.foes.map((f) => [f.pos, f.nerve, f.stun, f.tele, f.fled, f.facing])]);
+  JSON.stringify([b.duck, b.hp, b.turn % 2, b.haste, b.chili, b.items, b.foes.map((f) => [f.pos, f.nerve, f.stun, f.reel, f.winded, f.tele, f.fled, f.facing])]);
 
 /** Shortest winning line of plain moves (no items), or null. */
 export function solveBrawl(b0: BrawlState, limit = 60): BrawlCommand[] | null {

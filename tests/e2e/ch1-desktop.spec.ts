@@ -73,7 +73,7 @@ function alleySolution(): ('up' | 'down' | 'left' | 'right' | 'wait')[] {
 const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', wait: 'q' } as const;
 
 /** Plays a fight from its known starting state with the solver's moves. */
-async function fight(page: Page, game: Ch1State, id: 'wolf_alley' | 'bridge') {
+async function fight(page: Page, game: Ch1State, id: 'wolf_alley' | 'bridge' | 'weasel_yard') {
   const moves = solveBrawl(startBrawl(brawlSetup(game, id)));
   if (!moves) throw new Error('fight not solvable');
   await expect(page.getByTestId('hp')).toBeVisible({ timeout: 8000 });
@@ -162,7 +162,9 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   // 6. Thatched house: the case.
   await walkTo(page, 20, 8);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
-  await expect(dialogue(page)).toBeVisible();
+  await expect(dialogue(page)).toBeHidden(); // 朱老大's job starts only when he is talked to
+  await walkTo(page, 4, 5);
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
   await expect(page.getByTestId('hint')).toHaveText('朱家宅地里，木头屋找朱老二，砖头屋找朱老三。');
 
@@ -260,7 +262,7 @@ test('day 2: the wolf\'s scene, asking around, the lady at the old house, 老三
   await shot(page, 'ch1-05-end');
 });
 
-test('汤要凉了: the weasel makes the medicine go cold; retry and go round him', async ({ page }) => {
+test('汤要凉了: dawdling lets the soup go cold; retry and fight the weasel off', async ({ page }) => {
   await page.goto('./?chapter=1');
   const state: Ch1State = {
     ...newCh1Game(),
@@ -283,25 +285,29 @@ test('汤要凉了: the weasel makes the medicine go cold; retry and go round hi
   await skip(page);
   await expect(page.getByTestId('heat')).toContainText('16');
 
-  // Straight down the road: the weasel stops the duck, then the medicine goes cold.
-  await walkTo(page, 4, 4);
-  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'weasel', { timeout: 8000 });
-  await skip(page);
-  await walkTo(page, 4, 4);
-  await expect(page.getByTestId('fail')).toBeVisible({ timeout: 8000 });
+  // Dawdle and the soup goes cold → task failed → retry.
+  for (let i = 0; i < 20 && !(await page.getByTestId('fail').isVisible()); i++) {
+    await page.keyboard.press(i % 2 ? 'ArrowUp' : 'ArrowDown');
+    await page.waitForTimeout(220);
+  }
   await expect(page.getByTestId('fail')).toContainText('汤凉了');
   await shot(page, 'ch1-06-cold');
   await page.getByTestId('retry').click();
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched');
   await expect(page.getByTestId('heat')).toContainText('16');
 
-  // Round the weasel to the north, past 老二's door.
-  const keys = ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowDown'];
-  for (const k of keys) {
-    await page.keyboard.press(k);
-    await page.waitForTimeout(260);
-  }
-  await expectAt(page, 11, 4);
+  // Straight down the road: the weasel grabs the duck; fight him off.
+  await walkTo(page, 4, 4);
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'weasel', { timeout: 8000 });
+  await skip(page);
+  await expect(page.getByTestId('choices')).toBeVisible();
+  await page.getByTestId('choice-0').click();
+  await skip(page);
+  const x = Number(await player(page).getAttribute('data-x'));
+  const y = Number(await player(page).getAttribute('data-y'));
+  await fight(page, { ...state, pos: { x, y }, items: ['medicine'], flags: { ...state.flags, 'job.errand_01': 'accepted' } }, 'weasel_yard');
+  await skip(page);
+  await expect(page.getByTestId('token-weasel')).toHaveCount(0);
   await walkTo(page, 4, 4);
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'duck_detective', { timeout: 8000 });
   await skip(page);

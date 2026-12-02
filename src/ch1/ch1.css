@@ -139,3 +139,34 @@
   .c1 .hud .hint { font-size: 0.85rem; }
 }
 .dialogue.speaker-woman .glyph-fallback { filter: brightness(0); opacity: 0.7; }
+
+/* 打中反馈：被打的人闪白 + 抖一下，头顶飘一个字。两套一样的动画交替用，每次出手都能重新播。 */
+.c1-foe[data-hit='a'] .token-sprite-img,
+.c1-duck-wrap[data-hit='a'] .token-sprite-img { animation: c1-hit-a 0.36s ease-out; }
+.c1-foe[data-hit='b'] .token-sprite-img,
+.c1-duck-wrap[data-hit='b'] .token-sprite-img { animation: c1-hit-b 0.36s ease-out; }
+.c1-duck-wrap[data-hit] .token-sprite-img { animation-name: c1-hurt-a; }
+.c1-duck-wrap[data-hit='b'] .token-sprite-img { animation-name: c1-hurt-b; }
+@keyframes c1-hit-a { 0% { filter: brightness(3) saturate(0); translate: 0 0; } 20% { translate: -10% 0; } 40% { translate: 9% 0; } 60% { filter: brightness(1.6); translate: -6% 0; } 80% { translate: 3% 0; } 100% { filter: none; translate: 0 0; } }
+@keyframes c1-hit-b { 0% { filter: brightness(3) saturate(0); translate: 0 0; } 20% { translate: -10% 0; } 40% { translate: 9% 0; } 60% { filter: brightness(1.6); translate: -6% 0; } 80% { translate: 3% 0; } 100% { filter: none; translate: 0 0; } }
+@keyframes c1-hurt-a { 0% { filter: sepia(1) saturate(6) hue-rotate(-30deg) brightness(1.2); translate: 0 0; } 25% { translate: -9% 0; } 50% { translate: 8% 0; } 75% { translate: -4% 0; } 100% { filter: none; translate: 0 0; } }
+@keyframes c1-hurt-b { 0% { filter: sepia(1) saturate(6) hue-rotate(-30deg) brightness(1.2); translate: 0 0; } 25% { translate: -9% 0; } 50% { translate: 8% 0; } 75% { translate: -4% 0; } 100% { filter: none; translate: 0 0; } }
+.c1-fx {
+  position: absolute; z-index: 9; text-align: center; pointer-events: none; white-space: nowrap;
+  font-weight: 800; font-size: calc(var(--t) * 0.36); color: #fff6ea;
+  text-shadow: 0 0 3px #3b1f12, 0 2px 0 #3b1f12;
+  animation: c1-fx-pop 0.75s ease-out forwards;
+}
+.c1-fx-slammed, .c1-fx-punched { color: #ffd166; font-size: calc(var(--t) * 0.44); }
+.c1-fx-hit { color: #ff6b6b; }
+.c1-fx-dodged { color: #cfe8ff; }
+@keyframes c1-fx-pop { 0% { opacity: 0; transform: translateY(30%) scale(0.7); } 20% { opacity: 1; transform: translateY(0) scale(1.15); } 70% { opacity: 1; transform: translateY(-25%) scale(1); } 100% { opacity: 0; transform: translateY(-55%); } }
+
+/* 对手头顶的胆量（血量）：每撞墙或挨揍一次少一格，没了就逃跑。 */
+.c1-nerve { position: absolute; z-index: 8; display: flex; justify-content: center; gap: 3px; pointer-events: none; transition: left 0.17s linear, top 0.17s linear; }
+.c1-nerve i { display: block; width: max(8px, calc(var(--t) * 0.22)); height: max(6px, calc(var(--t) * 0.15)); border-radius: 2px; background: #e5484d; box-shadow: 0 0 0 1.5px #3b1f12; }
+.c1-nerve i.off { background: #5b4a40; opacity: 0.55; }
+
+/* 点了要走的格子：那一格闪一下白光。 */
+.c1-tap-flash { position: absolute; z-index: 6; pointer-events: none; background: #fff; border-radius: 6px; animation: c1-tap-flash 0.45s ease-out forwards; }
+@keyframes c1-tap-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }

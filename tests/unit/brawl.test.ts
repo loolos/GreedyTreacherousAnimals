@@ -20,6 +20,29 @@ describe('brawl', () => {
     }
   });
 
+  it('the weasel on the errand can be fought off from where he grabs the duck', () => {
+    const s = game({ 'job.errand_01': 'accepted' }, { scene: 'thatched', pos: { x: 12, y: 4 }, items: ['medicine'] });
+    expect(solveBrawl(startBrawl(brawlSetup(s, 'weasel_yard')))).not.toBeNull();
+  });
+
+  it('a push knocks the foe back and he staggers instead of stepping straight back', () => {
+    let b = startBrawl(brawlSetup(game({ 'job.goods_01': 'accepted' }, { scene: 'alley', pos: { x: 5, y: 7 } }), 'wolf_alley'));
+    b = { ...b, foes: b.foes.map((f) => ({ ...f, pos: { x: 6, y: 7 } })) };
+    const r = applyBrawl(b, { type: 'step', dir: 'right' });
+    expect(r.events).toContainEqual({ type: 'pushed', foe: 'wolf' });
+    expect(r.state.foes[0]!.pos).toEqual({ x: 7, y: 7 });
+    expect(r.state.duck).toEqual({ x: 5, y: 7 });
+  });
+
+  it('the weasel slips one push, but not the next', () => {
+    let b = startBrawl(brawlSetup(game({ 'job.errand_01': 'accepted' }, { scene: 'thatched', pos: { x: 12, y: 4 }, items: ['medicine'] }), 'weasel_yard'));
+    const first = applyBrawl(b, { type: 'step', dir: 'down' });
+    expect(first.events).toContainEqual({ type: 'dodged', foe: 'weasel' });
+    b = first.state;
+    const w = b.foes[0]!;
+    expect(w.winded).toBe(true);
+  });
+
   it('standing still gets the duck beaten', () => {
     let b = startBrawl(brawlSetup(game({ 'job.goods_01.collect': 'threat' }), 'bridge'));
     for (let i = 0; i < 40 && !brawlLost(b); i++) b = applyBrawl(b, { type: 'wait' }).state;

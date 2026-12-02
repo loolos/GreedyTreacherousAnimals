@@ -20,7 +20,7 @@ import {
   type Ch1Command,
   type Ch1State,
 } from './rules';
-import { BRAWL_ITEMS, applyBrawl, startBrawl, type BrawlCommand, type BrawlItem, type BrawlState } from './brawl';
+import { BRAWL_ITEMS, applyBrawl, startBrawl, type BrawlCommand, type BrawlEvent, type BrawlItem, type BrawlState } from './brawl';
 import { CH1_SEQUENCES, type Ch1EventId, type Sequence, type Speaker, type Step } from './script';
 import { saveCh1 } from './save';
 import { music } from '../audio/music';
@@ -52,8 +52,12 @@ export interface Ch1View {
   readonly brawl: BrawlState | null;
   /** Bumped on every fight action so hits and slams can flash. */
   readonly brawlBeat: number;
+  /** What the last fight action did (who got pushed, slammed, punched or hit), for the hit effects. */
+  readonly brawlEvents: readonly BrawlEvent[];
   readonly shopOpen: boolean;
   readonly tapMarker: Pos | null;
+  /** The tile just tapped flashes white once; `n` restarts the flash on every tap. */
+  readonly tapFlash: { readonly pos: Pos; readonly n: number } | null;
   readonly stepMs: number;
 }
 
@@ -100,8 +104,10 @@ export class Ch1Controller {
       failReason: 'caught',
       brawl: null,
       brawlBeat: 0,
+      brawlEvents: [],
       shopOpen: false,
       tapMarker: null,
+      tapFlash: null,
       stepMs: reduced ? 0 : STEP_MS,
     };
     if (trialActive(initial)) this.checkpoint = initial;
@@ -179,7 +185,7 @@ export class Ch1Controller {
     const cp = this.checkpoint;
     music.stopSting();
     if (this.view.brawl && this.brawlStart) {
-      this.set({ failed: false, brawl: this.brawlStart, brawlBeat: this.view.brawlBeat + 1 });
+      this.set({ failed: false, brawl: this.brawlStart, brawlBeat: this.view.brawlBeat + 1, brawlEvents: [] });
       return;
     }
     this.set({ failed: false });
@@ -204,7 +210,7 @@ export class Ch1Controller {
     if (!b || this.view.failed) return;
     const r = applyBrawl(b, cmd);
     if (r.state === b) return;
-    this.set({ brawl: r.state, brawlBeat: this.view.brawlBeat + 1, camera: r.state.duck });
+    this.set({ brawl: r.state, brawlBeat: this.view.brawlBeat + 1, brawlEvents: r.events, camera: r.state.duck });
     if (r.events.some((e) => e.type === 'lost')) {
       this.fail('beaten');
       return;
@@ -229,6 +235,7 @@ export class Ch1Controller {
   tapTile(p: Pos): void {
     if (this.view.failed || this.view.game.ended) return;
     const b = this.view.brawl;
+    if (b || !this.view.busy) this.set({ tapFlash: { pos: p, n: (this.view.tapFlash?.n ?? 0) + 1 } });
     if (b) {
       const dx = p.x - b.duck.x;
       const dy = p.y - b.duck.y;
@@ -439,6 +446,8 @@ export class Ch1Controller {
         this.set({ dialogue: null });
         return this.run(step.options[i]!.then);
       }
+      case 'chance':
+        return this.run(Math.random() < step.p ? step.then : step.else);
       case 'ifFlag':
         return this.run(this.view.game.flags[step.flag] === step.eq ? step.then : (step.else ?? []));
       case 'toast':
@@ -453,7 +462,7 @@ export class Ch1Controller {
       case 'brawl': {
         const start = startBrawl(brawlSetup(this.view.game, step.id));
         this.brawlStart = start;
-        this.set({ dialogue: null, brawl: start, camera: start.duck });
+        this.set({ dialogue: null, brawl: start, brawlEvents: [], camera: start.duck });
         await new Promise<void>((res) => {
           this.brawlResolver = res;
         });

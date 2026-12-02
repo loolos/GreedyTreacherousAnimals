@@ -6,8 +6,8 @@ import { ch1Scenery } from '../scenery/ch1';
 import { SceneryCanvas, useAtlas } from '../scenery/SceneryCanvas';
 import { npcsIn, patrolsAt, stealthActive, visionTiles, type Ch1State } from './rules';
 import { CH1_MAPS, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
-import { t1 } from './text';
-import type { BrawlState } from './brawl';
+import { t1, type Ch1TextId } from './text';
+import type { BrawlEvent, BrawlState } from './brawl';
 
 interface Props {
   readonly game: Ch1State;
@@ -17,10 +17,21 @@ interface Props {
   readonly camera: Pos;
   readonly stepMs: number;
   readonly tapMarker: Pos | null;
+  readonly tapFlash?: { readonly pos: Pos; readonly n: number } | null;
   readonly onTap: (p: Pos) => void;
   readonly brawl?: BrawlState | null;
   readonly brawlBeat?: number;
+  readonly brawlEvents?: readonly BrawlEvent[];
 }
+
+/** Hit effects: the word that pops up over whoever was hit, and whether he flashes and shakes. */
+const FX: Partial<Record<BrawlEvent['type'], { text: Ch1TextId; shake: boolean }>> = {
+  pushed: { text: 'ui.fx.pushed', shake: true },
+  slammed: { text: 'ui.fx.slammed', shake: true },
+  punched: { text: 'ui.fx.punched', shake: true },
+  dodged: { text: 'ui.fx.dodged', shake: false },
+  hit: { text: 'ui.fx.hit', shake: true },
+};
 
 function axisOffset(focus: number, tile: number, tiles: number, viewport: number): number {
   const size = tiles * tile;
@@ -55,7 +66,14 @@ const GLYPH: Record<CharacterId, string> = {
   pigeon: '🐦',
 };
 
-export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, onTap, brawl, brawlBeat }: Props) {
+export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, tapFlash, onTap, brawl, brawlBeat = 0, brawlEvents = [] }: Props) {
+  // Alternate between two identical animations so every new hit restarts it.
+  const hitPhase = brawlBeat % 2 ? 'a' : 'b';
+  const fxFor = (who: string) => {
+    const e = brawlEvents.find((ev) => FX[ev.type] && (who === 'duck' ? ev.type === 'hit' : 'foe' in ev && ev.foe === who && ev.type !== 'hit'));
+    return e ? { type: e.type, ...FX[e.type]! } : null;
+  };
+  const duckFx = brawl ? fxFor('duck') : null;
   const map: MapData = CH1_MAPS[game.scene];
   const usableH = Math.max(stage.height - reserveBottom, T * 3);
   const ox = axisOffset(camera.x, T, map.width, stage.width);
@@ -134,8 +152,21 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
         {brawl &&
           brawl.foes.map((f) =>
             f.fled ? null : (
-              <div key={`foe-${f.id}`} className={f.stun > 0 ? 'c1-foe stunned' : 'c1-foe'} data-testid={`foe-${f.id}`} data-nerve={f.nerve} data-stun={f.stun}>
+              <div
+                key={`foe-${f.id}`}
+                className={f.stun > 0 ? 'c1-foe stunned' : 'c1-foe'}
+                data-testid={`foe-${f.id}`}
+                data-nerve={f.nerve}
+                data-stun={f.stun}
+                data-fx={fxFor(f.id)?.type}
+                data-hit={fxFor(f.id)?.shake ? hitPhase : undefined}
+              >
                 <Token id={`foe-${f.id}`} character={f.kind} pos={f.pos} facing={f.facing} T={T} ms={stepMs} />
+                <span className="c1-nerve" data-testid={`nerve-${f.id}`} style={{ left: f.pos.x * T, top: f.pos.y * T - T * (f.kind === 'wolf' ? 0.62 : 0.42), width: T }} aria-label={`${t1('ui.brawl.nerve')} ${f.nerve}`}>
+                  {Array.from({ length: f.max }, (_, i) => (
+                    <i key={i} className={i < f.nerve ? 'on' : 'off'} />
+                  ))}
+                </span>
                 {f.stun > 0 && (
                   <span className="c1-stars" style={{ left: f.pos.x * T, top: f.pos.y * T - T * 0.35, width: T }}>
                     💫
@@ -150,7 +181,21 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
         {patrols.map((p) => (
           <Token key={p.id} id={p.id} character="badger_police" pos={p.pos} facing={p.facing} T={T} ms={stepMs} />
         ))}
-        <div className={brawl ? `c1-duck-wrap hp-${brawl.hp}` : 'c1-duck-wrap'}>
+        {brawl &&
+          brawl.foes.map((f) => {
+            const fx = fxFor(f.id);
+            return fx ? (
+              <span key={`fx-${f.id}-${brawlBeat}`} className={`c1-fx c1-fx-${fx.type}`} data-testid="hit-fx" style={{ left: f.pos.x * T, top: f.pos.y * T - T * 1.0, width: T }}>
+                {t1(fx.text)}
+              </span>
+            ) : null;
+          })}
+        {brawl && duckFx && (
+          <span key={`fx-duck-${brawlBeat}`} className="c1-fx c1-fx-hit" style={{ left: brawl.duck.x * T, top: brawl.duck.y * T - T * 0.9, width: T }}>
+            {t1(duckFx.text)}
+          </span>
+        )}
+        <div className={brawl ? `c1-duck-wrap hp-${brawl.hp}` : 'c1-duck-wrap'} data-hit={duckFx ? hitPhase : undefined}>
           <Token
             id="player"
             character="duck_detective"
@@ -163,8 +208,14 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
 
         <div className={`tint c1-tint-${map.id}`} />
 
-        {tapMarker && (
-          <div className="tap-marker" style={{ left: tapMarker.x * T, top: tapMarker.y * T, width: T, height: T }} />
+        {tapFlash && (
+          <div
+            key={`flash-${tapFlash.n}`}
+            className="c1-tap-flash"
+            data-testid="tap-flash"
+            data-goal={tapMarker ? `${tapMarker.x},${tapMarker.y}` : undefined}
+            style={{ left: tapFlash.pos.x * T, top: tapFlash.pos.y * T, width: T, height: T }}
+          />
         )}
       </div>
     </div>

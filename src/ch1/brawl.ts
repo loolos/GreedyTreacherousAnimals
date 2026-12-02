@@ -6,7 +6,7 @@ import { DIR_DELTA, addPos, dirBetween, posEq, type Dir, type Pos } from '../dom
 import { CH1_MAPS, CH1_WALKABLE, type Ch1SceneId } from './world';
 
 export type FoeKind = 'wolf' | 'weasel';
-export type BrawlId = 'wolf_alley' | 'bridge';
+export type BrawlId = 'wolf_alley' | 'bridge' | 'weasel_yard';
 /** Shop items that do something in a fight. */
 export type BrawlItem = 'cake' | 'coffee' | 'chili' | 'slingshot';
 export const BRAWL_ITEMS: readonly BrawlItem[] = ['cake', 'coffee', 'chili', 'slingshot'];
@@ -22,7 +22,13 @@ export interface Foe {
   readonly pos: Pos;
   readonly facing: Dir;
   readonly nerve: number;
+  /** Nerve at the start of the fight (for the health pips). */
+  readonly max: number;
   readonly stun: number;
+  /** Knocked off balance by a push: he loses his next action (but can't be punched like a dazed foe). */
+  readonly reel: number;
+  /** The weasel just slipped a push: he's out of breath and can't dodge the next one. */
+  readonly winded: boolean;
   /** Tiles he will hit at his next action (shown red). */
   readonly tele: readonly Pos[] | null;
   readonly fled: boolean;
@@ -86,6 +92,8 @@ export const ARENAS: Readonly<Record<BrawlId, Arena>> = {
   // 小巷尽头、旧磨坊前（第 6–8 行）。巡逻的獾在第 3、5 行，不进这片。
   wolf_alley: { scene: 'alley', x0: 1, y0: 6, x1: 10, y1: 8 },
   bridge: { scene: 'bridge', x0: 1, y0: 1, x1: 8, y1: 5 },
+  // 朱家宅地大路上，木头屋和砖头屋之间（三兄弟站的第 3 行不算）。
+  weasel_yard: { scene: 'thatched', x0: 6, y0: 4, x1: 17, y1: 7 },
 };
 
 export function startBrawl(setup: BrawlSetup): BrawlState {
@@ -95,7 +103,7 @@ export function startBrawl(setup: BrawlSetup): BrawlState {
     duck: setup.duck,
     facing: setup.facing,
     hp: DUCK_HP,
-    foes: setup.foes.map((f) => ({ ...f, stun: 0, tele: null, fled: false })),
+    foes: setup.foes.map((f) => ({ ...f, max: f.nerve, stun: 0, reel: 0, winded: false, tele: null, fled: false })),
     turn: 0,
     haste: false,
     chili: false,
@@ -139,13 +147,15 @@ function push(b: BrawlState, f: Foe, dir: Dir, events: BrawlEvent[]): BrawlState
     events.push({ type: 'punched', foe: f.id });
     return hurt(b, f, events, {});
   }
-  if (f.kind === 'weasel') {
+  if (f.kind === 'weasel' && !f.winded) {
     const side = PERP[dir].map((d) => addPos(f.pos, DIR_DELTA[d])).find((p) => free(b, p));
     if (side) {
       events.push({ type: 'dodged', foe: f.id });
-      return withFoe(b, f.id, { pos: side, tele: null });
+      return withFoe(b, f.id, { pos: side, tele: null, winded: true });
     }
   }
+  b = withFoe(b, f.id, { winded: false });
+  f = { ...f, winded: false };
   const tiles = b.chili ? 2 : 1;
   let cur = b;
   let pos = f.pos;
@@ -156,7 +166,7 @@ function push(b: BrawlState, f: Foe, dir: Dir, events: BrawlEvent[]): BrawlState
       return { ...hurt(cur, { ...f, pos }, events, { pos, stun: STUN_TURNS }), chili: false };
     }
     pos = next;
-    cur = withFoe(cur, f.id, { pos, tele: null });
+    cur = withFoe(cur, f.id, { pos, tele: null, reel: 1 });
   }
   events.push({ type: 'pushed', foe: f.id });
   return { ...cur, chili: false };
@@ -209,6 +219,10 @@ function foePhase(b: BrawlState, events: BrawlEvent[]): BrawlState {
     if (f.fled) continue;
     if (f.stun > 0) {
       cur = withFoe(cur, id, { stun: f.stun - 1, tele: null });
+      continue;
+    }
+    if (f.reel > 0) {
+      cur = withFoe(cur, id, { reel: f.reel - 1, tele: null });
       continue;
     }
     if (f.tele) {
