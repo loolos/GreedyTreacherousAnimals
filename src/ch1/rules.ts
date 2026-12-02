@@ -160,6 +160,8 @@ const isAdjacent = (a: Pos, b: Pos) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 export function targetPos(s: Ch1State, target: string): Pos | null {
   const npc = npcsIn(s).find((n) => n.id === target);
   if (npc) return npc.pos;
+  const patrol = patrolsAt(s.scene, s.tick).find((p) => p.id === target);
+  if (patrol) return patrol.pos;
   const obj = CH1_MAPS[s.scene].objects.find((o) => o.id === target);
   return obj?.pos ?? null;
 }
@@ -203,6 +205,11 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
   }
 }
 
+function policeEvent(s: Ch1State): Ch1EventId {
+  if (s.flags['ch1.police_talked']) return 'alley_police_again';
+  return s.flags['job.goods_01.collect'] === 'beat' ? 'alley_police_beat' : 'alley_police';
+}
+
 /** Automatic story triggers; the flag that prevents a re-fire is set in the same transition. */
 function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   if (s.scene === 'duck_home' && !s.flags['ch1.intro_seen']) return { id: 'home_intro', set: 'ch1.intro_seen' };
@@ -230,7 +237,13 @@ function withTrigger(s: Ch1State, effects: Ch1Effect[]): Ch1Result {
 
 /** One turn passes inside a stealth area: check, patrols move, check again. */
 function passTurn(s: Ch1State, effects: Ch1Effect[]): Ch1Result {
-  if (!stealthActive(s)) return withTrigger(s, effects);
+  if (patrolsAt(s.scene, s.tick).length === 0) return withTrigger(s, effects);
+  if (!stealthActive(s)) {
+    // Nothing to hide any more: the police keep walking their beat, but never walk into the duck.
+    const next = { ...s, tick: s.tick + 1 };
+    const blocked = patrolsAt(s.scene, next.tick).some((p) => posEq(p.pos, s.pos));
+    return withTrigger(blocked ? s : next, effects);
+  }
   if (isCaught(s)) return { state: s, effects: [...effects, { type: 'caught' }] };
   const next = { ...s, tick: s.tick + 1 };
   if (isCaught(next)) return { state: next, effects: [...effects, { type: 'caught' }] };
@@ -271,6 +284,11 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
       const faced: Ch1State = { ...s, facing: dirBetween(s.pos, pos) };
       const npc = npcsIn(s).find((n) => n.id === cmd.target);
       const obj = map.objects.find((o) => o.id === cmd.target);
+      if (patrolsAt(s.scene, s.tick).some((p) => p.id === cmd.target)) {
+        // Walking up to the police with the goods on you is as good as being seen.
+        if (stealthActive(s)) return { state: faced, effects: [{ type: 'caught' }] };
+        return { state: faced, effects: [{ type: 'story', id: policeEvent(s) }] };
+      }
       const id = npc ? npcEvent(s, npc.id) : obj ? objectEvent(s, obj) : null;
       if (!id) return { state: faced, effects: [{ type: 'rejected', reason: 'not-interactive' }] };
       return { state: faced, effects: [{ type: 'story', id }] };
@@ -302,6 +320,7 @@ export function adjacentTargets(s: Ch1State): string[] {
   const map = CH1_MAPS[s.scene];
   const ids = [
     ...npcsIn(s).filter((n) => n.id !== 'rabbit').map((n) => ({ id: n.id, pos: n.pos })),
+    ...patrolsAt(s.scene, s.tick).map((p) => ({ id: p.id, pos: p.pos })),
     ...map.objects.map((o) => ({ id: o.id, pos: o.pos })),
   ].filter((t) => isAdjacent(t.pos, s.pos));
   return ids.sort((a, b) => Number(posEq(b.pos, ahead)) - Number(posEq(a.pos, ahead))).map((t) => t.id);

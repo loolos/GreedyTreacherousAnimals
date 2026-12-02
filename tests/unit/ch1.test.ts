@@ -215,3 +215,42 @@ describe('chapter 1 save', () => {
     expect(deserializeCh1(JSON.stringify({ schemaVersion: 1, state: { ...s, pos: { x: 0, y: 0 } } }))).toBeNull();
   });
 });
+
+describe('badger police after the delivery', () => {
+  const afterDelivery = (collect: 'threat' | 'beat'): Ch1State => ({
+    ...newCh1Game(),
+    scene: 'alley',
+    pos: { x: 10, y: 7 },
+    facing: 'down',
+    flags: { 'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.alley_seen': 'yes', 'job.goods_01': 'delivered', 'job.goods_01.collect': collect },
+    items: ['payment'],
+  });
+
+  it('keep walking their beat, never onto the duck, and never fail the job', () => {
+    let s = afterDelivery('threat');
+    for (let i = 0; i < 40; i++) {
+      const r = applyCh1(s, { type: 'step', dir: i % 2 ? 'left' : 'right' });
+      expect(r.effects.some((e) => e.type === 'caught')).toBe(false);
+      for (const p of patrolsAt('alley', r.state.tick)) expect(p.pos).not.toEqual(r.state.pos);
+      s = r.state;
+    }
+    expect(s.tick).toBeGreaterThan(20);
+  });
+
+  it('can be talked to; the lines depend on how the wolf was handled', () => {
+    for (const [collect, id] of [['threat', 'alley_police'], ['beat', 'alley_police_beat']] as const) {
+      const base = afterDelivery(collect);
+      const cop = patrolsAt('alley', 0)[0]!; // badger_1 at (1,3)
+      const s = { ...base, pos: { x: 2, y: 3 } };
+      expect(cop.pos).toEqual({ x: 1, y: 3 });
+      const r = act(s, { type: 'interact', target: cop.id });
+      expect(r.fx).toContainEqual({ type: 'story', id });
+      expect(applyCh1(r.s, { type: 'interact', target: cop.id }).effects).toContainEqual({ type: 'story', id: 'alley_police_again' });
+    }
+  });
+
+  it('walking up to them with the goods still on you fails the job', () => {
+    const s: Ch1State = { ...afterDelivery('threat'), flags: { 'ch1.alley_seen': 'yes', 'job.goods_01': 'accepted' }, items: ['goods'], pos: { x: 1, y: 4 } };
+    expect(applyCh1(s, { type: 'interact', target: 'badger_1' }).effects).toEqual([{ type: 'caught' }]);
+  });
+});

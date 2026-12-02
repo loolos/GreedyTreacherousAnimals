@@ -6,7 +6,7 @@ import type { Ch1TextId } from './text';
 import type { CharacterId } from './world';
 
 export type ItemId = 'goods' | 'payment';
-export type Speaker = Exclude<CharacterId, 'badger_police'> | 'narration' | 'sfx';
+export type Speaker = CharacterId | 'narration' | 'sfx';
 
 /** Story flags (all string-valued). */
 export type FlagKey =
@@ -14,6 +14,7 @@ export type FlagKey =
   | 'ch1.debt_seen'
   | 'ch1.case_accepted'
   | 'ch1.alley_seen'
+  | 'ch1.police_talked'
   | 'job.goods_01'
   | 'job.goods_01.collect';
 
@@ -41,7 +42,8 @@ export type Ch1EventId =
   | 'home_intro' | 'home_bills' | 'home_fridge' | 'home_license' | 'home_bed' | 'home_roommate'
   | 'street_debt' | 'street_offer' | 'street_carrying' | 'street_pay' | 'street_done' | 'street_alley_blocked'
   | 'thatched_brief' | 'thatched_pig' | 'thatched_cracks' | 'thatched_east'
-  | 'alley_enter' | 'alley_deliver' | 'alley_wolf_threat' | 'alley_wolf_beat';
+  | 'alley_enter' | 'alley_deliver' | 'alley_wolf_threat' | 'alley_wolf_beat'
+  | 'alley_police' | 'alley_police_beat' | 'alley_police_again';
 
 const duck = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_detective', expr, text });
 const mate = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_roommate', expr, text });
@@ -49,6 +51,8 @@ const mom = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'rabbit_m
 const pig = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_eldest', expr, text });
 const wolf = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'wolf', expr, text });
 const nar = (text: Ch1TextId): Step => ({ k: 'say', who: 'narration', text });
+const cop = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'badger_police', expr, text });
+const TALKED: Step = { k: 'set', flag: 'ch1.police_talked', value: 'yes' };
 
 const ENDING: Sequence = [nar('end.1'), { k: 'fade', on: true }, { k: 'end' }];
 
@@ -201,6 +205,23 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   ],
   alley_wolf_threat: [wolf('wary', 'alley.wolf.threat')],
   alley_wolf_beat: [wolf('fearful', 'alley.wolf.beat')],
+  alley_police: [
+    cop('suspicious', 'alley.police.1'),
+    duck('smug', 'alley.police.2'),
+    cop('neutral', 'alley.police.3'),
+    cop('neutral', 'alley.police.4'),
+    duck('annoyed', 'alley.police.5'),
+    cop('neutral', 'alley.police.6'),
+    TALKED,
+  ],
+  alley_police_beat: [
+    cop('alert', 'alley.police.beat.1'),
+    duck('worried', 'alley.police.beat.2'),
+    cop('suspicious', 'alley.police.beat.3'),
+    cop('neutral', 'alley.police.beat.4'),
+    TALKED,
+  ],
+  alley_police_again: [cop('neutral', 'alley.police.again')],
 };
 
 export { ENDING };
