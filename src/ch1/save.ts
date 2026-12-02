@@ -6,7 +6,8 @@ import type { Dir } from '../domain/types';
 export const CH1_SAVE_KEY = 'gta.ch1.save';
 /** Set once the prologue ending has been reached; unlocks 「第一章」 on the start screen. */
 export const PROLOGUE_DONE_KEY = 'gta.progress.prologue_done';
-const VERSION = 1;
+/** 2: the town became one big map (2026-12-02); saves from the old small maps start over at home. */
+const VERSION = 2;
 
 const SCENES = Object.keys(CH1_MAPS) as Ch1SceneId[];
 const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right'];

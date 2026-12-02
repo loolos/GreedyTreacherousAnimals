@@ -18,7 +18,7 @@ export const CH1_WALKABLE: Readonly<Record<Ch1Tile, boolean>> = {
   woodhouse: false, brickhouse: false, townhouse: false, oldhouse: false, lamp: false,
 };
 
-export type Ch1ObjectKind = 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks';
+export type Ch1ObjectKind = 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks' | 'olddoor';
 
 export interface Ch1Object {
   readonly id: string;
@@ -45,10 +45,14 @@ export interface Ch1Map {
 
 export type CharacterId =
   | 'duck_detective' | 'duck_roommate' | 'rabbit_mother' | 'pig_eldest' | 'pig_second' | 'pig_third'
-  | 'wolf' | 'weasel' | 'badger_police';
+  | 'wolf' | 'weasel' | 'badger_police'
+  | 'mouse_townsfolk_m' | 'mouse_townsfolk_f' | 'boar_worker' | 'pigeon';
 
 export interface NpcPlacement {
-  readonly id: 'roommate' | 'rabbit' | 'pig_eldest' | 'pig_second' | 'pig_third' | 'wolf' | 'weasel';
+  readonly id:
+    | 'roommate' | 'rabbit' | 'pig_eldest' | 'pig_second' | 'pig_third' | 'wolf' | 'weasel'
+    // 第 2 天：狼在朱家院里闹事、被轰到镇子西头；镇上的路人。
+    | 'wolf_yard' | 'wolf_town' | 'mouse_m' | 'mouse_f' | 'boar' | 'pigeon';
   readonly character: CharacterId;
   readonly scene: Ch1SceneId;
   readonly pos: Pos;
@@ -79,6 +83,7 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   Z: { tile: 'brickhouse' },
   Y: { tile: 'townhouse' },
   G: { tile: 'oldhouse' },
+  P: { tile: 'oldhouse', object: 'olddoor' },
   l: { tile: 'lamp' },
   B: { tile: 'floor', object: 'bed' },
   K: { tile: 'floor', object: 'desk' },
@@ -133,7 +138,7 @@ const DUCK_HOME = [
 ];
 
 /*
- * 镇子（大地图）。H 鸭子家（D 家门），S 兔妈妈的店（C 柜台，中间是兔妈妈），G 猪爸爸的旧宅，
+ * 镇子（大地图）。H 鸭子家（D 家门），S 兔妈妈的店（C 柜台，中间是兔妈妈），G 猪爸爸的旧宅（P 门），
  * Y 别人家，l 路灯。西 E 去桥洞，南 E 去小巷，东边树篱围着的是朱家宅地（E 院门），进去才是三兄弟的小地图。
  *   x 0123456789ABCDEFGHIJKLMNOPQR
  */
@@ -141,7 +146,7 @@ const STREET = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTT', // 0
   'THHHH..SSSSS....GGGGG.YYYY.T', // 1
   'THHHH..S___S....GGGGG.YYYY.T', // 2
-  'THHDH.*.CCC.*.b.GGGGG*.....T', // 3
+  'THHDH.*.CCC.*.b.GGPGG*.....T', // 3
   'T,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 4
   'E,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 5
   'T...l....,,....l....,...*.bT', // 6
@@ -237,6 +242,12 @@ export const NPCS: readonly NpcPlacement[] = [
   { id: 'pig_third', character: 'pig_third', scene: 'thatched', pos: { x: 17, y: 3 }, facing: 'down' },
   { id: 'weasel', character: 'weasel', scene: 'thatched', pos: { x: 12, y: 5 }, facing: 'up' },
   { id: 'wolf', character: 'wolf', scene: 'alley', pos: { x: 10, y: 8 }, facing: 'up' },
+  { id: 'wolf_yard', character: 'wolf', scene: 'thatched', pos: { x: 5, y: 4 }, facing: 'left' },
+  { id: 'wolf_town', character: 'wolf', scene: 'street', pos: { x: 3, y: 7 }, facing: 'right' },
+  { id: 'mouse_f', character: 'mouse_townsfolk_f', scene: 'street', pos: { x: 6, y: 7 }, facing: 'down' },
+  { id: 'mouse_m', character: 'mouse_townsfolk_m', scene: 'street', pos: { x: 24, y: 7 }, facing: 'left' },
+  { id: 'boar', character: 'boar_worker', scene: 'street', pos: { x: 14, y: 6 }, facing: 'down' },
+  { id: 'pigeon', character: 'pigeon', scene: 'street', pos: { x: 17, y: 6 }, facing: 'down' },
 ];
 
 export const ALLEY_PATROLS: readonly PatrolDef[] = [

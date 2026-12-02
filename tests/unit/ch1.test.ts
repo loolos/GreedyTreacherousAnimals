@@ -11,6 +11,7 @@ import {
   patrolRoute,
   patrolsAt,
   medicineCold,
+  npcsIn,
   ERRAND_SLACK,
   stealthActive,
   type Ch1Effect,
@@ -208,6 +209,8 @@ describe('chapter 1 save', () => {
     const s = walk(start(), { x: 4, y: 7 });
     expect(deserializeCh1(serializeCh1(s))).toEqual({ ...s, tick: 0 });
     expect(deserializeCh1('{"schemaVersion":1}')).toBeNull();
+    // Saves from before the town became one big map start over at home.
+    expect(deserializeCh1(JSON.stringify({ schemaVersion: 1, state: s }))).toBeNull();
     expect(deserializeCh1('not json')).toBeNull();
     expect(deserializeCh1(JSON.stringify({ schemaVersion: 1, state: { ...s, pos: { x: 0, y: 0 } } }))).toBeNull();
   });
@@ -282,7 +285,86 @@ describe('day 1: the brothers and going to bed', () => {
     const stay = act(h, { type: 'interact', target: 'bed_1' }, [1]).s;
     expect(stay.ended).toBe(false);
     const slept = act(h, { type: 'interact', target: 'bed_1' }, [0]).s;
-    expect(slept.ended).toBe(true);
+    expect(slept.ended).toBe(false);
+    expect(slept.flags['ch1.day']).toBe('2');
+    expect(slept.scene).toBe('duck_home');
+    expect(currentHint(slept)).toBe('hint.d2.start');
+  });
+});
+
+/** The morning of day 2, at home, after meeting both brothers on day 1. */
+const day2 = (extra: Ch1State['flags'] = {}): Ch1State => ({
+  ...newCh1Game(),
+  scene: 'duck_home',
+  pos: { x: 2, y: 2 },
+  flags: {
+    'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.case_accepted': 'yes',
+    'ch1.met_second': 'yes', 'ch1.met_third': 'yes', 'job.errand_01': 'offered', 'ch1.day': '2',
+    ...extra,
+  },
+});
+
+describe('day 2', () => {
+  const out = (s: Ch1State) => walk(s, { x: 4, y: 7 });
+
+  it('the wolf makes a scene in the 朱家 yard, then sulks at the west end of town', () => {
+    let s = out(day2({ 'job.goods_01': 'done', 'job.goods_01.collect': 'beat' }));
+    expect(npcsIn(s).map((n) => n.id)).toEqual(expect.arrayContaining(['mouse_f', 'mouse_m', 'boar', 'pigeon']));
+    expect(npcsIn(s).map((n) => n.id)).not.toContain('wolf_town');
+    const r = act(s, { type: 'interact', target: 'pigeon' }); // not adjacent yet
+    expect(r.fx[0]!.type).toBe('rejected');
+    const into = act(walk(s, { x: 20, y: 7 }), { type: 'step', dir: 'down' });
+    expect(into.fx).toContainEqual({ type: 'story', id: 'd2_wolf_scene' });
+    s = into.s;
+    expect(s.flags['ch1.clue.wolf_claim']).toBe('yes');
+    expect(npcsIn(s).map((n) => n.id)).not.toContain('wolf_yard');
+    expect(currentHint(s)).toBe('hint.d2.ask');
+    s = walk(walk(s, { x: 9, y: 8 }), { x: 3, y: 7 }, true);
+    const talk = act(s, { type: 'interact', target: 'wolf_town' });
+    expect(talk.fx).toContainEqual({ type: 'story', id: 'd2_wolf_talk' });
+    expect(talk.s.flags['ch1.d2.wolf_talked']).toBe('yes');
+  });
+
+  it('the old house stays shut until someone mentions the lady; the pigeon does', () => {
+    let s = walk(out(day2({ 'ch1.d2.wolf_scene': 'yes' })), { x: 18, y: 4 });
+    expect(act(s, { type: 'interact', target: 'olddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd2_olddoor_locked' });
+    s = walk(s, { x: 17, y: 6 }, true);
+    s = act(s, { type: 'interact', target: 'pigeon' }).s;
+    expect(s.flags['ch1.d2.rumor']).toBe('yes');
+    expect(currentHint(s)).toBe('hint.d2.oldhouse');
+    s = walk(s, { x: 18, y: 4 });
+    s = act(s, { type: 'interact', target: 'olddoor_1' }).s;
+    expect(s.flags['ch1.d2.met_lady']).toBe('yes');
+    expect(currentHint(s)).toBe('hint.d2.third');
+  });
+
+  it('叫老头子回家吃饭: fetch the husband, the wife tells more about the lady', () => {
+    let s = walk(out(day2({ 'ch1.d2.wolf_scene': 'yes' })), { x: 6, y: 7 }, true);
+    s = act(s, { type: 'interact', target: 'mouse_f' }, [0]).s;
+    expect(s.flags['side.dinner']).toBe('accepted');
+    s = walk(s, { x: 24, y: 7 }, true);
+    s = act(s, { type: 'interact', target: 'mouse_m' }).s;
+    expect(s.flags['side.dinner']).toBe('fetched');
+    expect(npcsIn(s).map((n) => n.id)).not.toContain('mouse_m');
+    s = walk(s, { x: 6, y: 7 }, true);
+    s = act(s, { type: 'interact', target: 'mouse_f' }).s;
+    expect(s.flags['side.dinner']).toBe('done');
+    expect(s.flags['ch1.clue.lady_detail']).toBe('yes');
+    expect(s.flags['ch1.d2.rumor']).toBe('yes');
+  });
+
+  it('老三 panics when asked about the lady; then the day can end', () => {
+    let s = day2({ 'ch1.d2.wolf_scene': 'yes', 'ch1.d2.rumor': 'yes', 'ch1.d2.met_lady': 'yes' });
+    let h = walk(s, { x: 1, y: 1 }, true);
+    expect(applyCh1(h, { type: 'interact', target: 'bed_1' }).effects).toEqual([{ type: 'story', id: 'd2_bed' }]);
+    s = walk(walk(out(s), { x: 20, y: 8 }), { x: 17, y: 3 }, true);
+    s = act(s, { type: 'interact', target: 'pig_third' }).s;
+    expect(s.flags['ch1.clue.will_forced']).toBe('yes');
+    expect(s.flags['ch1.clue.death_mistake']).toBe('yes');
+    expect(currentHint(s)).toBe('hint.d2.sleep');
+    expect(applyCh1(s, { type: 'interact', target: 'pig_third' }).effects).toEqual([{ type: 'story', id: 'd2_third_again' }]);
+    h = walk(walk(walk(s, { x: 9, y: 8 }), { x: 3, y: 3 }), { x: 1, y: 1 }, true);
+    expect(act(h, { type: 'interact', target: 'bed_1' }, [0]).s.ended).toBe(true);
   });
 });
 

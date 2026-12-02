@@ -109,6 +109,8 @@ export const PLACEHOLDER_GLYPH: Readonly<Record<string, string>> = {
   rabbit_mother: '🐰',
   wolf: '🐺',
   duck_detective: '🦆',
+  /** 第一章的神秘小姐：本章不做头像，对话里只显示剪影。 */
+  woman: '👤',
   'item.carrot': '🥕',
   'item.hallucinogenic_carrot': '🥕',
 };

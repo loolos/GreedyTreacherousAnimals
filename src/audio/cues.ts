@@ -46,7 +46,7 @@ export function prologueCue(s: { readonly scene: SceneId; readonly act: Act; rea
   return '01';
 }
 
-const CH1_CONFRONT: ReadonlySet<Ch1EventId> = new Set(['alley_deliver', 'alley_wolf_threat', 'alley_wolf_beat', 'bridge_fight']);
+const CH1_CONFRONT: ReadonlySet<Ch1EventId> = new Set(['alley_deliver', 'alley_wolf_threat', 'alley_wolf_beat', 'bridge_fight', 'd2_wolf_scene']);
 const CH1_RABBIT: ReadonlySet<Ch1EventId> = new Set([
   'street_debt', 'street_offer', 'street_carrying', 'street_pay', 'street_done',
 ]);

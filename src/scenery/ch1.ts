@@ -93,6 +93,9 @@ export function ch1Scenery(map: Ch1Map): Scenery {
       case 'cracks':
         props.push({ s: 'letter', x: x + 0.2, y: y + 0.25, scale: 0.6 });
         break;
+      case 'olddoor':
+        // Drawn with the old house's walls (beigeHouse puts the door in the middle).
+        break;
     }
   }
 
