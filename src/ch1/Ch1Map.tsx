@@ -4,7 +4,7 @@ import type { Dir, Pos } from '../domain/types';
 import { AssetImage } from '../ui/AssetImage';
 import { ch1Scenery } from '../scenery/ch1';
 import { SceneryCanvas, useAtlas } from '../scenery/SceneryCanvas';
-import { npcsIn, patrolsAt, stealthActive, visionTiles, type Ch1State } from './rules';
+import { npcsIn, patrolsAt, questMark, stealthActive, visionTiles, type Ch1State, type QuestMark } from './rules';
 import { CH1_MAPS, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
 import { t1, type Ch1TextId } from './text';
 import type { BrawlEvent, BrawlState } from './brawl';
@@ -176,10 +176,10 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
             ),
           )}
         {npcsIn(game).filter((n) => !brawl?.foes.some((f) => f.id === n.id || f.kind === n.character)).map((n) => (
-          <Token key={n.id} id={n.id} character={n.character} pos={n.pos} facing={n.facing} T={T} ms={0} />
+          <Token key={n.id} id={n.id} character={n.character} pos={n.pos} facing={n.facing} T={T} ms={0} mark={brawl ? null : questMark(game, n.id)} />
         ))}
         {patrols.map((p) => (
-          <Token key={p.id} id={p.id} character="badger_police" pos={p.pos} facing={p.facing} T={T} ms={stepMs} />
+          <Token key={p.id} id={p.id} character="badger_police" pos={p.pos} facing={p.facing} T={T} ms={stepMs} mark={questMark(game, p.id)} />
         ))}
         {brawl &&
           brawl.foes.map((f) => {
@@ -263,8 +263,8 @@ function useWalkFrame(pos: Pos, ms: number): SpriteFrame {
 }
 
 function Token({
-  id, character, pos, facing, T, ms,
-}: { id: string; character: CharacterId; pos: Pos; facing: Dir; T: number; ms: number }) {
+  id, character, pos, facing, T, ms, mark = null,
+}: { id: string; character: CharacterId; pos: Pos; facing: Dir; T: number; ms: number; mark?: QuestMark | null }) {
   const frame = useWalkFrame(pos, ms);
   const sprite = resolveSprite(character, facing, frame);
   const [failed, setFailed] = useState(false);
@@ -279,11 +279,18 @@ function Token({
     transition: ms ? `transform ${ms}ms linear` : 'none',
   };
   const common = { style, 'data-testid': `token-${id}`, 'data-x': pos.x, 'data-y': pos.y, 'data-facing': facing };
+  // 有活可接：黄色「！」；活干完回来交：黄色「？」。
+  const badge = mark && (
+    <span className={`c1-quest c1-quest-${mark === '!' ? 'new' : 'done'}`} data-testid={`quest-${id}`} data-mark={mark} aria-hidden="true">
+      {mark === '!' ? '!' : '?'}
+    </span>
+  );
   if (sprite && !failed) {
     return (
       <div className={`token token-sprite c1-token-${character} facing-${facing}`} data-frame={frame} {...common}>
         <div className="token-shadow" />
         <img className="token-sprite-img" src={sprite} alt={label} draggable={false} onError={() => setFailed(true)} />
+        {badge}
       </div>
     );
   }
@@ -295,6 +302,7 @@ function Token({
       <div className="token-face">
         <AssetImage urls={p.urls} alt={label} fallback={<span className="glyph-fallback">{GLYPH[character]}</span>} />
       </div>
+      {badge}
     </div>
   );
 }

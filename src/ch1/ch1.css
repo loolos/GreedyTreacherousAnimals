@@ -67,6 +67,10 @@
   background: rgba(42, 32, 25, 0.9); color: #ffe9c4; font-size: 1rem; font-weight: 700; cursor: pointer;
 }
 .c1-dock { z-index: 17; }
+/* 第一章铺满整个屏幕（作者 2026-12-02：不管横屏竖屏都尽量贴满），对话框仍然居中、限宽，方便读。 */
+.game.c1 { max-width: none; }
+.c1-dock > .dialogue, .c1-dock > .c1-choices { max-width: 760px; margin-left: auto; margin-right: auto; }
+.game.c1 .hud { max-width: none; }
 .c1-choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
 .c1-choice { min-width: 8rem; letter-spacing: 0.15em; text-indent: 0.15em; font-size: 1.05rem; padding: 0.55em 1.2em; }
 
@@ -180,3 +184,13 @@
   box-shadow: 0 2px 6px rgba(40, 25, 10, 0.25);
 }
 .c1-zoom-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* 任务标记：头顶上的黄色「！」（有活可接）和「？」（回来交活）。 */
+.c1-quest {
+  position: absolute; left: 50%; bottom: 96%; transform: translateX(-50%); z-index: 3; pointer-events: none;
+  font-family: 'Arial Black', system-ui, sans-serif; font-weight: 900; font-size: max(24px, calc(var(--t) * 0.75)); line-height: 1; color: #ffd23f;
+  -webkit-text-stroke: 2px #3b1f12; paint-order: stroke fill; text-shadow: 0 2px 0 #3b1f12, 0 0 8px rgba(255, 210, 63, 0.6);
+  animation: c1-quest-bob 1.2s ease-in-out infinite;
+}
+@keyframes c1-quest-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { .c1-quest { animation: none; } }

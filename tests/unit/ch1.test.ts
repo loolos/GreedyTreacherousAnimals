@@ -12,6 +12,7 @@ import {
   patrolsAt,
   medicineCold,
   npcsIn,
+  questMark,
   ERRAND_SLACK,
   stealthActive,
   type Ch1Effect,
@@ -505,3 +506,24 @@ describe('谁的地盘', () => {
     expect(act(errand, { type: 'step', dir: 'left' }).fx).toContainEqual({ type: 'story', id: 'east_weasel' });
   });
 });
+
+describe('任务标记', () => {
+  it('yellow ! on whoever has a job to give, ? on whoever is owed a turn-in', () => {
+    const g = newCh1Game();
+    expect(questMark(g, 'rabbit')).toBe('!');
+    expect(questMark({ ...g, flags: { 'job.goods_01': 'accepted' } }, 'rabbit')).toBeNull();
+    expect(questMark({ ...g, flags: { 'job.goods_01': 'delivered' } }, 'rabbit')).toBe('?');
+    expect(questMark({ ...g, flags: { 'job.goods_01': 'done' } }, 'rabbit')).toBeNull();
+    const afterGoods = { ...g, scene: 'alley' as const, flags: { 'job.goods_01': 'done', 'ch1.police_talked': 'yes' } };
+    expect(questMark(afterGoods, 'badger_1')).toBe('!');
+    expect(questMark({ ...afterGoods, flags: { ...afterGoods.flags, 'job.clear_01': 'accepted' } }, 'badger_1')).toBeNull();
+    expect(questMark({ ...afterGoods, flags: { ...afterGoods.flags, 'job.clear_01': 'cleared' } }, 'badger_2')).toBe('?');
+    expect(questMark({ ...g, flags: {} }, 'pig_eldest')).toBe('!');
+    expect(questMark({ ...g, flags: { 'ch1.case_accepted': 'yes' } }, 'pig_third')).toBe('!');
+    expect(questMark({ ...g, flags: { 'ch1.case_accepted': 'yes', 'ch1.met_third': 'yes', 'job.errand_01': 'delivered' } }, 'pig_third')).toBe('?');
+    expect(questMark({ ...g, flags: { 'ch1.day': '2' } }, 'mouse_f')).toBe('!');
+    expect(questMark({ ...g, flags: { 'ch1.day': '2', 'side.dinner': 'fetched' } }, 'mouse_f')).toBe('?');
+    expect(questMark(g, 'roommate')).toBeNull();
+  });
+});
+

@@ -349,6 +349,30 @@ function thirdEvent(s: Ch1State): Ch1EventId {
   }
 }
 
+/** 头顶的任务标记：「!」有活可接，「?」活干完了回来交（作者 2026-12-02：全游戏统一用这个）。 */
+export type QuestMark = '!' | '?';
+const OFFER_EVENTS: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>([
+  'street_offer', 'thatched_brief', 'east_third', 'east_third_again', 'alley_police', 'alley_police_beat', 'alley_police_offer', 'side_dinner_offer',
+]);
+const TURN_IN_EVENTS: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['street_pay', 'east_third_pay', 'alley_police_pay', 'side_dinner_done']);
+
+export function questMark(s: Ch1State, id: string): QuestMark | null {
+  let ev: Ch1EventId | null;
+  if (id.startsWith('badger_')) {
+    // 送货的时候獾是在巡逻抓人，不是来派活的。
+    if (stealthActive(s)) return null;
+    ev = policeEvent(s);
+  } else {
+    const npc = NPCS.find((n) => n.id === id);
+    if (!npc) return null;
+    ev = npcEvent(s, npc.id);
+  }
+  if (!ev) return null;
+  if (TURN_IN_EVENTS.has(ev)) return '?';
+  if (OFFER_EVENTS.has(ev)) return '!';
+  return null;
+}
+
 function policeEvent(s: Ch1State): Ch1EventId {
   if (!s.flags['ch1.police_talked']) return s.flags['job.goods_01.collect'] === 'beat' ? 'alley_police_beat' : 'alley_police';
   switch (clearJob(s)) {
@@ -432,7 +456,8 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
       const target = addPos(s.pos, DIR_DELTA[cmd.dir]);
       const exit = map.exits.find((e) => posEq(e.pos, target));
       if (exit) {
-        if (exit.id === 'street_alley' && !carryingGoods(s) && clearJob(s) !== 'cleared') {
+        // 送货之前没理由去小巷；送完货以后随时可以回去找獾警察（接活、交活）。
+        if (exit.id === 'street_alley' && !carryingGoods(s) && job(s) !== 'delivered' && job(s) !== 'done') {
           return { state: faced, effects: [{ type: 'story', id: 'street_alley_blocked' }] };
         }
         if (exit.id === 'street_bridge' && (clearJob(s) === undefined || clearJob(s) === 'offered')) {

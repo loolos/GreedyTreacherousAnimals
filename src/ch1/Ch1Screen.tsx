@@ -107,14 +107,13 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   useMusicCue(ch1Cue({ scene: game.scene, ended: game.ended, story: view.story }));
   const map = CH1_MAPS[game.scene];
   const reserve = stage.height < 560 ? 150 : 190;
-  const fitTile = Math.max(
-    MIN_TILE,
-    Math.min(72, Math.floor(Math.min(stage.width / map.width, (stage.height - reserve) / map.height))),
-  );
   const brawl = view.brawl;
-  // 只有镇子大地图能缩放；打架时不缩放。
-  const zoomable = game.scene === 'street' && !brawl;
-  const tile = zoomable ? Math.max(14, Math.min(120, Math.round(fitTile * ZOOMS[zoom]!))) : fitTile;
+  // 镇子和朱家宅地是大地图：默认铺满屏幕（镜头跟着鸭子走），可以用加减号缩放；打架时整片场地都要看得见。
+  const zoomable = (game.scene === 'street' || game.scene === 'thatched') && !brawl;
+  const fit = Math.min(stage.width / map.width, (stage.height - reserve) / map.height);
+  const fill = Math.max(stage.width / map.width, (stage.height - reserve) / map.height);
+  const baseTile = Math.max(MIN_TILE, Math.min(72, Math.floor(zoomable ? fill : fit)));
+  const tile = zoomable ? Math.max(14, Math.min(120, Math.round(baseTile * ZOOMS[zoom]!))) : baseTile;
   const hint = brawl ? 'ui.brawl.hint' : view.busy ? null : currentHint(game);
   const stealth = (stealthActive(game) && !view.busy) || !!brawl;
 
