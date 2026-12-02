@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { resolvePortrait, resolveSprite, spriteUrls, type SpriteFrame } from '../assets/resolver';
 import type { GameState } from '../domain/state';
 import type { MapObject, Pos, SceneMap } from '../domain/types';
 import { DOOR_POS, HOUSE_RECT } from '../content/maps/world';
 import { t } from '../content/text';
 import { AssetImage } from './AssetImage';
+import { prologueScenery } from '../scenery/prologue';
+import { SceneryCanvas, spriteBackground, useAtlas } from '../scenery/SceneryCanvas';
 import type { ActorView, View } from './controller';
 
 interface Props {
@@ -33,6 +35,8 @@ export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget
   const ox = axisOffset(view.camera.x, T, map.width, stage.width);
   const oy = axisOffset(view.camera.y, T, map.height, usableH);
   const cameraMs = view.busy ? view.panMs : view.stepMs;
+  const atlas = useAtlas();
+  const scenery = useMemo(() => prologueScenery(map), [map]);
 
   const worldStyle: CSSProperties = {
     width: map.width * T,
@@ -53,7 +57,9 @@ export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget
 
   return (
     <div className="map-viewport" data-testid="map" data-scene={map.id}>
-      <div className="world" style={worldStyle} onClick={handleClick}>
+      <div className={`world${atlas ? ' has-scenery' : ''}`} style={worldStyle} onClick={handleClick}>
+        {atlas && <SceneryCanvas scenery={scenery} atlas={atlas} tile={T} />}
+        {atlas && <div className="paper-grain" />}
         {map.tiles.map((row, y) =>
           row.map((kind, x) => {
             const obj = map.objects.find((o) => o.pos.x === x && o.pos.y === y);
@@ -72,7 +78,7 @@ export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget
           }),
         )}
 
-        {map.id === 'home' && <House open={view.doorOpen} T={T} voices={!!view.dialogue?.inside} />}
+        {map.id === 'home' && <House open={view.doorOpen} T={T} voices={!!view.dialogue?.inside} scenery={!!atlas} />}
 
         <Token actor={view.player} character="rabbit_mother" expr="neutral" T={T} ms={view.stepMs} label="兔妈妈" />
         {map.id === 'home' && (
@@ -162,11 +168,15 @@ function ObjectArt({ obj, game }: { obj: MapObject; game: GameState }) {
   }
 }
 
-function House({ open, T, voices }: { open: boolean; T: number; voices: boolean }) {
+function House({ open, T, voices, scenery }: { open: boolean; T: number; voices: boolean; scenery: boolean }) {
   const doorLeft = (DOOR_POS.x - HOUSE_RECT.x) * T;
+  // With the scenery atlas the cottage itself is painted on the map canvas; only the door (which opens) stays here.
+  const doorStyle: CSSProperties = scenery
+    ? { left: doorLeft, width: T, height: T }
+    : { left: doorLeft + T * 0.14, width: T * 0.72 };
   return (
     <div
-      className="house"
+      className={`house${scenery ? ' house-scenery' : ''}`}
       style={{
         left: HOUSE_RECT.x * T,
         top: (HOUSE_RECT.y - 0.75) * T,
@@ -178,8 +188,8 @@ function House({ open, T, voices }: { open: boolean; T: number; voices: boolean 
       <div className="roof" />
       <div className="wall" />
       <div className="window" />
-      <div className={`door${open ? ' open' : ''}`} data-testid="door" data-open={open} style={{ left: doorLeft + T * 0.14, width: T * 0.72 }}>
-        <div className="door-panel" />
+      <div className={`door${open ? ' open' : ''}`} data-testid="door" data-open={open} style={doorStyle}>
+        <div className="door-panel" style={scenery ? spriteBackground('door_wood', T, T) : undefined} />
       </div>
       {voices && (
         <div className="voice-bubble" style={{ left: doorLeft + T * 0.5 }} aria-label={t('ui.sound_from_inside')}>

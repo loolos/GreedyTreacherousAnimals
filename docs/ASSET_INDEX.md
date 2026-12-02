@@ -15,10 +15,10 @@
 | prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft（已导入，待作者验收） | P0 | 家门口对峙 |
 | cover.fairytale | story/covers/cover_fairytale.webp | 1 | Draft（2026-12-02 导入，待作者验收） | P0 | 开始画面封面（童话水彩，16:9）；标题与按钮由游戏叠字，图内无字 |
 | cover.gta_grid | story/covers/cover_gta_grid.webp | 1 | Draft（2026-12-02 导入，待作者验收） | P0 | 序章结尾揭示真名的角色群像海报（3:4）；GTA 标题由游戏叠字，图内无字 |
-| prologue.tiles.field | tiles/prologue/（暂定） | 待定 | Placeholder（正式图仍缺） | P0 | 田地格子图块，傍晚色调：草地、泥土、菜垄（未熟）、小路、篱笆、稻草人、出口标记 |
-| prologue.tiles.home | tiles/prologue/（暂定） | 待定 | Placeholder（正式图仍缺） | P0 | 兔子家门前格子图块，夜晚色调：草地、小路、兔子屋（可拆成多格）、窗户、灯笼、树丛 |
+| prologue.tiles.field | scenery/ninja_tiles.png（共用图集） | — | Draft（2026-12-02 改用 Ninja Adventure 图块，CC0，待作者验收） | P0 | 田地格子图块，傍晚色调：草地、泥土、菜垄（未熟）、小路、篱笆、稻草人、出口标记 |
+| prologue.tiles.home | scenery/ninja_tiles.png（共用图集） | — | Draft（2026-12-02 改用 Ninja Adventure 图块，CC0，待作者验收） | P0 | 兔子家门前格子图块，夜晚色调：草地、小路、兔子屋（可拆成多格）、窗户、灯笼、树丛 |
 | prologue.obj.carrot_plot | story/prologue/objects/（暂定） | 2 | Placeholder（正式图仍缺） | P0 | 胡萝卜垄两种状态：可收获、已收获（透明图） |
-| prologue.obj.door | story/prologue/objects/（暂定） | 2 | Placeholder（正式图仍缺） | P0 | 家门两种状态：关、开（透明图） |
+| prologue.obj.door | scenery/ninja_tiles.png（door_wood） | 1 | Draft（2026-12-02 木门图块 + CSS 开门动画，待作者验收） | P0 | 家门两种状态：关、开（透明图） |
 | item.carrot | items/carrot.png（暂定） | 1 | Placeholder（正式图仍缺） | P0 | 物品图标；致幻胡萝卜可共用，只改名称 |
 | ui.title_logo | ui/title_logo.png（暂定） | 1 | Placeholder（正式图仍缺） | P1 | 结尾标题字；缺图时用文字 |
 | ui.dialogue_frame | ui/dialogue_frame.png（暂定） | 1 | Placeholder（正式图仍缺） | P1 | 对话框纸张底纹（头像已去掉纸边）；缺图时用 CSS |
@@ -39,6 +39,7 @@
 | wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous；furious 仍缺） | 3 | Draft（2026-12-02 导入，512×512，放大约 1.08 倍，待作者验收）；furious 仍 Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | badger_police.portraits | characters/badger_police/portraits/ | 3 | Missing | P1 | 獾警察对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | badger_police.sprites | characters/badger_police/sprites/ | 12 | Missing | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| ch1.tiles（鸭子家、小街、茅草屋、小巷） | scenery/ninja_tiles.png（共用图集） | — | Draft（2026-12-02 改用 Ninja Adventure 图块，CC0，待作者验收） | P0 | 第一章地图地面、建筑与家具（床、书桌、柜子、执照相框、柜台、木箱、茅草屋） |
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
 
@@ -59,11 +60,16 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 ```
 导出流程见 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md)“素材统一化流程”。各素材的状态以上表为准。
 
+## 地图布景图块（2026-12-02）
+来源：[Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack)（Pixel-boy、AAA），**CC0 1.0**，可商用、无需署名（README 已致谢）。下载包不进仓库；`tools/art/build_scenery_atlas.py` 只拷贝实际用到的约 90 个图块，拼成 `public/assets/scenery/ninja_tiles.png`（约 15 KB），并生成 `src/scenery/atlas.gen.ts`（图块坐标表）。换图块或加图块：改脚本里的 `SPRITES` 后重跑脚本。
+
+渲染：`src/scenery/` 把格子地图翻译成绘制指令，画到地图底下的一张画布上（每格 16 px 原图按 4 倍最近邻放大，再由浏览器缩放到格子大小）。为了和水彩角色不冲突，画布统一加了暖色、略降饱和度的滤镜和一层纸纹（`styles.css` 的 `.scenery`、`.paper-grain`）。图集加载失败时自动回退到下方的 CSS 色块占位。胡萝卜、稻草人、獾警察仍是占位。
+
 ## 第一章试玩段占位记录（2026-12-02）
 | 资源ID | 游戏中的占位 |
 |---|---|
 | badger_police（獾警察，正式需求见 CH1_ART_REQUESTS §2.7） | 圆形棋子，中间写「獾」字，带朝向小三角与灯光；视线范围为黄色半透明格 |
-| 第一章地图图块（鸭子家、小街、茅草屋、小巷） | CSS 色块＋Emoji：木地板、墙、店铺条纹雨棚、茅草、石板路、破箱子 📦、旧磨坊 🏚️ |
+| 第一章地图图块（鸭子家、小街、茅草屋、小巷） | 已换成 Ninja Adventure 图块（见上节）；图集加载失败时回退为 CSS 色块＋Emoji：木地板、墙、店铺条纹雨棚、茅草、石板路、破箱子 📦、旧磨坊 🏚️ |
 | 床、书桌（账单）、冰箱、执照、柜台、墙缝 | Emoji：🛏️ 🧾 🧊 🪪 🥕 📰 |
 | 物品：货 / 货款 | 🥕 / 💰 |
 
