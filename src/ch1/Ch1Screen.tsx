@@ -248,6 +248,12 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
           </div>
         )}
         <div className={`fade-black${view.fade ? ' on' : ''}`} />
+        {view.titleCard && (
+          <div className="c1-title-card" data-testid="ch1-title-card">
+            <p className="c1-title-chapter">{t1('ui.chapter.label')}</p>
+            <h1 className="c1-title-name">{t1('ui.chapter.title')}</h1>
+          </div>
+        )}
         {view.cg && (
           <div className="cg" data-testid="cg" data-asset={view.cg} onClick={() => ctrl.advance()}>
             {resolveAsset(view.cg) && <div className="cg-backdrop" style={{ backgroundImage: `url("${resolveAsset(view.cg)}")` }} />}
@@ -298,6 +304,22 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             </button>
             <button className="btn btn-ghost" data-testid="ch1-title" onClick={onTitle}>
               {t1('ui.end.title_screen')}
+            </button>
+          </div>
+        </div>
+      )}
+      {view.brawlTutorial && (
+        <div className="modal-backdrop" data-testid="brawl-tutorial-backdrop">
+          <div className="modal c1-tutorial" role="dialog" aria-modal="true" data-testid="brawl-tutorial">
+            <h2 className="modal-title">{t1('ui.tutorial.title')}</h2>
+            <ul className="c1-tutorial-list">
+              {(['ui.tutorial.push', 'ui.tutorial.wall', 'ui.tutorial.nerve', 'ui.tutorial.red', 'ui.tutorial.hp', 'ui.tutorial.items'] as const).map((id) => (
+                <li key={id}>{t1(id)}</li>
+              ))}
+              {game.heat !== null && <li className="c1-tutorial-warn">{t1('ui.tutorial.soup')}</li>}
+            </ul>
+            <button className="btn" data-testid="brawl-tutorial-ok" onClick={() => ctrl.closeBrawlTutorial()}>
+              {t1('ui.tutorial.ok')}
             </button>
           </div>
         </div>

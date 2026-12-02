@@ -35,3 +35,19 @@ export function solveBrawl(b0: BrawlState, limit = 60): BrawlCommand[] | null {
   return null;
 }
 
+
+/** A line of `n` plain moves that neither wins nor loses (stalling a fight), or null. */
+export function stallBrawl(b0: BrawlState, n: number): BrawlCommand[] | null {
+  const go = (b: BrawlState, left: number): BrawlCommand[] | null => {
+    if (left === 0) return [];
+    for (const m of MOVES) {
+      const r = applyBrawl(b, m);
+      if (r.state === b || r.events.some((e) => e.type === 'bumped')) continue;
+      if (brawlWon(r.state) || brawlLost(r.state) || r.state.hp < b.hp) continue;
+      const rest = go(r.state, left - 1);
+      if (rest) return [m, ...rest];
+    }
+    return null;
+  };
+  return go(b0, n);
+}

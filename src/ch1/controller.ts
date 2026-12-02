@@ -48,6 +48,9 @@ export interface Ch1View {
   readonly dialogue: Ch1Dialogue | null;
   /** Story illustration shown full screen (resolver asset id). */
   readonly cg: string | null;
+  readonly titleCard: boolean;
+  /** The how-to popup before the save's first fight. */
+  readonly brawlTutorial: boolean;
   readonly choice: readonly string[] | null;
   readonly toast: Ch1TextId | null;
   readonly fade: boolean;
@@ -90,6 +93,8 @@ export class Ch1Controller {
   /** The fight as it started; 「重来」 during a fight goes back here. */
   private brawlStart: BrawlState | null = null;
   private brawlResolver: (() => void) | null = null;
+  /** The soup went cold mid-fight: 「重来」 abandons the scene and goes back to the errand checkpoint. */
+  private abortStory = false;
   private choiceIds: readonly Ch1TextId[] = [];
   private offLang: (() => void) | null = null;
 
@@ -106,6 +111,8 @@ export class Ch1Controller {
       story: null,
       dialogue: null,
       cg: null,
+      titleCard: false,
+      brawlTutorial: false,
       choice: null,
       toast: null,
       fade: initial.ended,
@@ -208,6 +215,15 @@ export class Ch1Controller {
   retry(): void {
     const cp = this.checkpoint;
     music.stopSting();
+    if (this.abortStory) {
+      // Leave the fight and the scene; runQueue then puts the errand back to its checkpoint.
+      this.set({ failed: false });
+      this.queue = [];
+      const done = this.brawlResolver;
+      this.brawlResolver = null;
+      done?.();
+      return;
+    }
     if (this.view.brawl && this.brawlStart) {
       this.set({ failed: false, brawl: this.brawlStart, brawlBeat: this.view.brawlBeat + 1, brawlEvents: [] });
       return;
@@ -231,7 +247,7 @@ export class Ch1Controller {
   // —— fights ——
   private brawlCmd(cmd: BrawlCommand) {
     const b = this.view.brawl;
-    if (!b || this.view.failed) return;
+    if (!b || this.view.failed || this.view.brawlTutorial) return;
     const r = applyBrawl(b, cmd);
     if (r.state === b) return;
     this.set({ brawl: r.state, brawlBeat: this.view.brawlBeat + 1, brawlEvents: r.events, camera: r.state.duck });
@@ -239,6 +255,16 @@ export class Ch1Controller {
     if (r.events.some((e) => e.type === 'lost')) {
       this.fail('beaten');
       return;
+    }
+    // Carrying the soup: every turn of the fight cools it a little.
+    const g0 = this.view.game;
+    if (g0.heat !== null && !r.events.some((e) => e.type === 'won')) {
+      this.setGame({ ...g0, heat: g0.heat - 1 }, false);
+      if (medicineCold(this.view.game)) {
+        this.abortStory = true;
+        this.fail('cold');
+        return;
+      }
     }
     if (r.events.some((e) => e.type === 'won')) {
       // Items spent in the fight are gone from the pocket.
@@ -250,6 +276,10 @@ export class Ch1Controller {
       this.brawlResolver = null;
       setTimeout(() => done?.(), this.reduced ? 0 : 450);
     }
+  }
+
+  closeBrawlTutorial(): void {
+    this.set({ brawlTutorial: false });
   }
 
   useItem(item: BrawlItem): void {
@@ -418,6 +448,15 @@ export class Ch1Controller {
     }
     if (this.disposed) return;
     this.set({ busy: false, story: null, dialogue: null, cg: null });
+    if (this.abortStory) {
+      this.abortStory = false;
+      const cp = this.checkpoint;
+      if (cp) {
+        this.set({ sceneKey: this.view.sceneKey + 1, camera: cp.pos });
+        this.setGame(cp);
+      }
+      return;
+    }
     // A trigger may be pending where the sequence left the player (e.g. still next to the wolf).
     const r = checkAutoTrigger(this.view.game);
     this.setGame(r.state, false);
@@ -428,7 +467,7 @@ export class Ch1Controller {
 
   private async run(seq: Sequence): Promise<void> {
     for (const step of seq) {
-      if (this.disposed) return;
+      if (this.disposed || this.abortStory) return;
       await this.exec(step);
     }
   }
@@ -488,7 +527,10 @@ export class Ch1Controller {
       case 'brawl': {
         const start = startBrawl(brawlSetup(this.view.game, step.id));
         this.brawlStart = start;
-        this.set({ dialogue: null, brawl: start, brawlEvents: [], camera: start.duck });
+        // The save's first fight opens with a how-to popup.
+        const firstFight = !this.view.game.flags['ch1.brawl_tutorial'];
+        if (firstFight) this.setGame({ ...this.view.game, flags: { ...this.view.game.flags, 'ch1.brawl_tutorial': 'yes' } }, false);
+        this.set({ dialogue: null, brawl: start, brawlEvents: [], camera: start.duck, brawlTutorial: firstFight });
         await new Promise<void>((res) => {
           this.brawlResolver = res;
         });
@@ -499,6 +541,11 @@ export class Ch1Controller {
       case 'sting':
         music.playSting(step.id);
         return;
+      case 'title':
+        this.set({ titleCard: true, dialogue: null });
+        await this.wait(2800);
+        this.set({ titleCard: false });
+        return this.wait(400);
       case 'cg':
         this.set({ cg: step.asset, dialogue: null });
         return this.wait(step.asset && !this.reduced ? 450 : 0);

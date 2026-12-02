@@ -200,3 +200,18 @@
 .c1-notes-list { margin: 0; padding: 0 4px 0 1.4em; text-align: left; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; line-height: 1.6; }
 .c1-notes-list li::marker { color: #8b6a43; font-weight: 700; }
 .c1-notes-empty { list-style: none; margin-left: -1.4em; text-align: center; opacity: 0.7; }
+
+/* 章节标题卡 */
+.c1-title-card {
+  position: fixed; inset: 0; z-index: 70; background: #0b0806; color: #f3e6cf;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+  animation: fade-in 0.8s ease-out;
+}
+.c1-title-chapter { margin: 0; font-size: clamp(0.95rem, 3.4vw, 1.2rem); letter-spacing: 0.5em; text-indent: 0.5em; opacity: 0.75; }
+.c1-title-name { margin: 0; font-size: clamp(1.6rem, 7vw, 2.6rem); font-weight: 800; letter-spacing: 0.12em; line-height: 1.35; }
+
+/* 第一次打架的说明 */
+.modal.c1-tutorial { width: min(460px, 100%); max-height: min(86vh, 640px); }
+.c1-tutorial-list { margin: 0; padding: 0 4px 0 1.2em; text-align: left; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
+.c1-tutorial-list li::marker { color: #8b6a43; }
+.c1-tutorial-warn { color: #9a3a2a; font-weight: 600; }

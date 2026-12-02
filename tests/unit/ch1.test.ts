@@ -493,15 +493,20 @@ describe('谁的地盘', () => {
     expect(currentHint(base('accepted'))).toBe('hint.clear');
   });
 
-  it('after clearing the bridge the police pay 25; the weasel still waylays the soup errand', () => {
+  it('after clearing the bridge the police renege: a favor, or one acorn and a threat; the weasel still waylays the soup errand', () => {
     // 打完桥洞回来，小巷要进得去（作者 2026-12-02 报的 bug）。
     const back = applyCh1({ ...base('cleared'), scene: 'street', pos: { x: 9, y: 16 } }, { type: 'step', dir: 'down' });
     expect(back.state.scene).toBe('alley');
     const cleared = { ...base('cleared'), scene: 'alley' as const, pos: { x: 2, y: 3 } };
     expect(currentHint(cleared)).toBe('hint.clear_return');
-    const paid = act(cleared, { type: 'interact', target: 'badger_1' }).s;
+    const favor = act(cleared, { type: 'interact', target: 'badger_1' }, [0]).s;
+    expect(favor.flags['job.clear_01']).toBe('done');
+    expect(favor.flags['job.clear_01.paid']).toBe('favor');
+    expect(favor.acorns).toBe(5);
+    const paid = act(cleared, { type: 'interact', target: 'badger_1' }, [1]).s;
     expect(paid.flags['job.clear_01']).toBe('done');
-    expect(paid.acorns).toBe(5 + 25);
+    expect(paid.flags['job.clear_01.paid']).toBe('insist');
+    expect(paid.acorns).toBe(5 + 1);
     const errand: Ch1State = { ...paid, scene: 'thatched', pos: { x: 13, y: 4 }, flags: { ...paid.flags, 'job.errand_01': 'accepted' }, items: ['medicine'], heat: 10 };
     expect(act(errand, { type: 'step', dir: 'left' }).fx).toContainEqual({ type: 'story', id: 'east_weasel' });
   });

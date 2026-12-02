@@ -25,10 +25,14 @@ export type FlagKey =
   /** The weasel has hold of the duck on the errand ('yes' until fought off or slipped). */
   | 'ch1.weasel_cling'
   | 'ch1.weasel_beaten'
+  /** The first-fight how-to popup has been shown in this save. */
+  | 'ch1.brawl_tutorial'
   | 'job.errand_01'
   | 'job.clear_01'
   | 'job.goods_01'
   | 'job.goods_01.collect'
+  /** How 谁的地盘 was settled when the badgers reneged: 'favor' (let it go) | 'insist' (pressed and got threatened). */
+  | 'job.clear_01.paid'
   // 第 2 天
   | 'ch1.day'
   | 'ch1.d2.wolf_scene'
@@ -69,6 +73,8 @@ export type Step =
   | { readonly k: 'warp'; readonly scene: Ch1SceneId; readonly pos: Pos; readonly facing: Dir }
   /** Full-screen story illustration behind the dialogue; null takes it down. */
   | { readonly k: 'cg'; readonly asset: string | null }
+  /** The chapter's title card on black (shown once, before the opening). */
+  | { readonly k: 'title' }
   | { readonly k: 'end' };
 
 export type Sequence = readonly Step[];
@@ -105,6 +111,8 @@ const TALKED: Step = { k: 'set', flag: 'ch1.police_talked', value: 'yes' };
 
 /** Steps of warmth lost each time the duck fails to slip away from the weasel, and for fighting him. */
 export const WEASEL_DELAY = 2;
+/** Extra warmth when the weasel fight starts; every fight turn then costs one. The quickest win takes 6 turns. */
+export const WEASEL_FIGHT_ALLOWANCE = 8;
 /** Chance that trying to slip past the weasel works (作者 2026-12-02：躲开有 60% 会失败). */
 export const DODGE_CHANCE = 0.4;
 
@@ -117,13 +125,13 @@ const WEASEL_CHOICE: Sequence = [
         text: 'east.weasel.choice.fight',
         then: [
           duck('annoyed', 'east.weasel.fight.1'),
+          // 打架时每一回合汤都凉一点（作者 2026-12-02：缠斗太久也会失败）；开打先给一点余量。
+          { k: 'heat', delta: WEASEL_FIGHT_ALLOWANCE },
           { k: 'brawl', id: 'weasel_yard' },
           weasel('fearful', 'east.weasel.fight.2'),
           nar('east.weasel.fight.3'),
           { k: 'set', flag: 'ch1.weasel_cling', value: 'no' },
           { k: 'set', flag: 'ch1.weasel_beaten', value: 'yes' },
-          { k: 'heat', delta: -WEASEL_DELAY },
-          { k: 'toast', text: 'ui.toast.heat_lost' },
         ],
       },
       {
@@ -223,6 +231,7 @@ const ERRAND_OFFER: Sequence = [
 export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   // —— 1. 鸭子家 ——
   home_intro: [
+    { k: 'title' },
     nar('home.intro.1'),
     duck('annoyed', 'home.intro.2'),
     mate('happy', 'home.intro.3'),
@@ -477,11 +486,39 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   alley_police_pay: [
     cop('suspicious', 'alley.police.pay.1'),
     duck('smug', 'alley.police.pay.2'),
+    // 作者 2026-12-02：獾警察赖账。鸭子可以卖个人情，或者执意要钱、被反咬「故意伤害」。
     cop('neutral', 'alley.police.pay.3'),
-    { k: 'acorns', delta: 25 },
+    duck('annoyed', 'alley.police.pay.4'),
+    cop('suspicious', 'alley.police.pay.5'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'alley.police.pay.choice.favor',
+          then: [
+            duck('neutral', 'alley.police.favor.1'),
+            cop('neutral', 'alley.police.favor.2'),
+            { k: 'set', flag: 'job.clear_01.paid', value: 'favor' },
+            { k: 'toast', text: 'ui.toast.favor' },
+          ],
+        },
+        {
+          text: 'alley.police.pay.choice.insist',
+          then: [
+            duck('annoyed', 'alley.police.insist.1'),
+            cop('alert', 'alley.police.insist.2'),
+            cop('suspicious', 'alley.police.insist.3'),
+            duck('worried', 'alley.police.insist.4'),
+            nar('alley.police.insist.5'),
+            cop('neutral', 'alley.police.insist.6'),
+            { k: 'acorns', delta: 1 },
+            { k: 'set', flag: 'job.clear_01.paid', value: 'insist' },
+            { k: 'toast', text: 'ui.toast.paid1' },
+          ],
+        },
+      ],
+    },
     { k: 'set', flag: 'job.clear_01', value: 'done' },
-    { k: 'sting', id: '10' },
-    { k: 'toast', text: 'ui.toast.paid25' },
   ],
   street_bridge_blocked: [duck('neutral', 'street.bridge_blocked')],
   bridge_fight: [

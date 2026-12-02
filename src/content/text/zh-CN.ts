@@ -7,7 +7,7 @@ export const zhCN = {
   'ui.start.title': '小兔子乖乖',
   'ui.start.new': '开始',
   'ui.start.continue': '继续',
-  'ui.start.chapter1': '第一章',
+  'ui.start.chapter1': '第一章 · 谁怕大坏狼',
   'ui.start.chapter1_continue': '继续第一章',
   'ui.start.chapter1_new': '第一章从头开始',
   'ui.start.corrupt': '存档已损坏，无法继续。请点「开始」重新开始。',
