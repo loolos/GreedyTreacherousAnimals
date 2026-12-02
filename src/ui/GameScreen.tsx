@@ -12,6 +12,7 @@ import { MapView } from './MapView';
 import { Menu } from './Menu';
 import { prefersReducedMotion, useElementSize } from './useElementSize';
 import { t } from '../content/text';
+import { markPrologueDone } from '../ch1/save';
 
 const KEY_DIRS: Record<string, Dir> = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
@@ -25,7 +26,9 @@ const MIN_TILE = 34;
 
 const reserveFor = (h: number) => (h < 560 ? 150 : 190);
 
-export function GameScreen({ initial, storage, onRestart }: { initial: GameState; storage: KeyValueStorage; onRestart: () => void }) {
+export function GameScreen({
+  initial, storage, onRestart, onChapter1,
+}: { initial: GameState; storage: KeyValueStorage; onRestart: () => void; onChapter1?: () => void }) {
   const [ctrl] = useState(() => new GameController(initial, { world: WORLD, storage, reducedMotion: prefersReducedMotion() }));
   const view = useSyncExternalStore(ctrl.subscribe, ctrl.getView);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,6 +70,9 @@ export function GameScreen({ initial, storage, onRestart }: { initial: GameState
   }, [ctrl, menuOpen]);
 
   const game = view.game;
+  useEffect(() => {
+    if (game.act === 'done') markPrologueDone(storage);
+  }, [game.act, storage]);
   const map = WORLD.maps[game.scene];
   const reserve = reserveFor(stage.height);
   // Fit the whole scene (10×8) when possible, so the exit and the scarecrow are never off-screen
@@ -116,7 +122,7 @@ export function GameScreen({ initial, storage, onRestart }: { initial: GameState
       </div>
       {view.cg && <CgOverlay asset={view.cg} dialogue={view.dialogue} onAdvance={() => ctrl.advance()} />}
       {menuOpen && <Menu onClose={() => setMenuOpen(false)} onRestart={onRestart} />}
-      {game.act === 'done' && <Ending onRestart={onRestart} />}
+      {game.act === 'done' && <Ending onRestart={onRestart} onChapter1={onChapter1} />}
     </div>
   );
 }

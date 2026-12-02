@@ -7,6 +7,7 @@ export const zhCN = {
   'ui.start.title': '小兔子乖乖',
   'ui.start.new': '开始',
   'ui.start.continue': '继续',
+  'ui.start.chapter1': '第一章',
   'ui.start.corrupt': '存档已损坏，无法继续。请点「开始」重新开始。',
   'ui.menu.open': '菜单',
   'ui.menu.title': '菜单',
@@ -31,6 +32,7 @@ export const zhCN = {
   'ui.ending.subtitle': 'Small animals. Big crimes.',
   'ui.ending.tbc': '未完待续',
   'ui.ending.restart': '重新开始',
+  'ui.ending.chapter1': '进入第一章',
 
   // —— 提示条 ——
   'hint.move': '用 WASD / 方向键移动，或点击地面。',
