@@ -25,7 +25,7 @@
 - [9. 自发事件和森林日报](#9-自发事件和森林日报)
 - [10. UI 与美术](#10-ui-与美术)
 - [10A. 占位素材与独立美术工作流](#10a-占位素材与独立美术工作流)
-- [11. 技术设计](#11-技术设计建议非已实现)
+- [11. 技术设计](#11-技术设计)
 - [12. 分阶段实施](#12-分阶段实施后续独立-pr)
 - [13. 测试与交付标准](#13-测试与交付标准)
 - [14. 待作者决定](#14-待作者决定)
@@ -167,14 +167,33 @@ MVP 仅实现有限事件模板，不依赖在线LLM。
 剧情、地图、任务及功能开发不得因缺少正式美术而阻塞。允许使用通用头像、动物 Emoji、带方向的色块、静态小人、建筑图标及剧情描述文字作为占位。缺少特定表情时回退到默认立绘；缺少行走帧时使用站立图平滑移动；缺少CG时仍完整播放对白与旁白。正式资源与占位资源使用同一逻辑资源ID，由资源解析层处理回退；替换图片不修改剧情或任务逻辑。不得把缺失资源显示为破图或阻断剧情。
 统一维护 [ASSET_INDEX.md](ASSET_INDEX.md)，新增剧情或角色时登记所需资源ID、类别、目标路径、用途、数量、状态及优先级。状态为 Missing（未生成）、Placeholder（占位已使用）、Draft（已生成待导入或验收）、Ready（已导入并验收）。不把未核验的上传标记为Ready。定期按角色、风格及类别汇总缺口，批量生成、切割、导出、打包上传、核验并更新索引。美术工作与功能开发可分别执行；P0仍只修改设计文档，不实现资源解析代码。
 
-## 11. 技术设计（建议，非已实现）
+## 11. 技术设计
 静态前端：React + TypeScript + Vite；先用 CSS Grid 或 Canvas，性能需要时再评估 Phaser；状态管理可用 Zustand；IndexedDB 存档；Vitest 单元测试，Playwright 浏览器测试。GitHub Pages 部署，后续 PWA 离线缓存。
 建议目录：src/domain（纯游戏规则）、src/simulation（时间、NPC、经济、案件）、src/content（地图、任务、文本）、src/ui（界面）、src/persistence（存档与迁移）、tests、public/assets、docs。
 GameState 包括 schemaVersion、seed、clock、activeCharacterId、characters、roster、storyState、map、npcs、factions、markets、quests、cases、events。静态模板与运行时状态分开。唯一命令入口：校验行动 → 原子应用效果 → 推进时间 → 处理到期事件与NPC日程 → 每日经济更新 → 生成可见日志 → 保存。事件队列按时间与稳定ID排序，避免重复触发。
 序章实现只需其中与场景、角色位置、物品、剧情标记和存档相关的部分，不预建时间、NPC日程、经济或案件模块。
 纯领域层不依赖浏览器或React；随机种子、时间和ID生成器可注入。避免 UI 直接修改库存或任务标志。内容载入时验证引用和唯一ID。
 存档支持自动保存、至少一个手动槽、JSON导入导出、版本迁移和损坏数据提示。不得在失败行动后悄悄消耗资源（除非设计明确要求）。离线缓存需包含完整核心资源，升级不应自动删除存档。
-部署使用仓库名作为Vite base路径，避免绝对资源路径错误。当前仓库为私有，Pages可用性与可见性需由作者确认；不得擅自公开仓库。无需账户、服务器、付费API或遥测。
+部署使用仓库名作为Vite base路径，避免绝对资源路径错误。无需账户、服务器、付费API或遥测。
+
+以上为完整游戏的技术建议；序章的实际实现见下。
+
+### 11.1 当前实现（序章）
+已采用 React + TypeScript + Vite，地图用 DOM 格子绘制，存档用 localStorage（未用 Zustand、IndexedDB）。
+```
+src/domain/       纯规则：格子、BFS 寻路、命令与剧情状态机（不依赖 React / DOM）
+src/content/      地图（maps/）、序章剧本数据（script/）、文本表（text/zh-CN.ts）
+src/ui/           React 界面与 GameController（输入、移动、过场、自动存档）
+src/persistence/  版本化存档（schemaVersion、坏档检测）
+src/assets/       资源解析：逻辑资源 ID → 文件路径，缺图回退为占位
+tests/unit/       Vitest
+tests/e2e/        Playwright（竖屏手机点触、桌面键盘两套通关流程）
+```
+所有显示文本都在 `src/content/text/zh-CN.ts`，以稳定 ID 引用；改台词改这里，改顺序、说话人、表情改 `src/content/script/prologue.ts`。
+
+测试：首次运行 `npm run test:e2e` 前执行 `npx playwright install chromium`；无法下载浏览器时可设 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指向本机 Chrome / Chromium。
+
+部署：推送到 `main` 时，`.github/workflows/deploy.yml` 先跑单元测试，再构建并通过 GitHub Actions 发布到 GitHub Pages（<https://loolos.github.io/GreedyTreacherousAnimals/>）。仓库 **Settings → Pages → Source** 需保持为 **GitHub Actions**。
 
 ## 12. 分阶段实施（后续独立 PR）
 当前顺序（作者决定，2026-12-01）：P0 设计（含序章剧本）→ P1 序章实现 → 重新规划首版（序章之外的地图与第一章）。每个阶段为独立 PR，经作者确认后再开始下一阶段。
