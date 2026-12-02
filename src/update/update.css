@@ -1,0 +1,65 @@
+/*
+ * 「有新版本」按钮：浮在顶栏正下方的正中，不挡顶栏里的提示、菜单和音乐开关。
+ * 旁边的 × 可以先收起，等下一个新版本再出现。
+ */
+.update-bar {
+  position: fixed;
+  z-index: 90;
+  top: max(10px, env(safe-area-inset-top)); /* 有顶栏时由 JS 挪到顶栏下面 */
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: update-in 0.35s ease-out;
+}
+.update-btn,
+.update-close {
+  min-height: 44px;
+  border: 2px solid var(--wine-dark, #6e2129);
+  background: linear-gradient(#a23a45, var(--wine, #8c2f39));
+  color: #fff7e6;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--wine-dark, #6e2129), 0 6px 14px rgba(60, 20, 10, 0.3);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.update-btn {
+  min-width: 0;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  font: 600 0.95rem/1.2 var(--font, sans-serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.update-close {
+  flex: none;
+  width: 44px;
+  border-radius: 50%;
+  font: 700 1.3rem/1 var(--font, sans-serif);
+  background: rgba(58, 42, 29, 0.85);
+  border-color: rgba(30, 20, 12, 0.9);
+  box-shadow: 0 3px 0 rgba(30, 20, 12, 0.9);
+}
+.update-btn:active,
+.update-close:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wine-dark, #6e2129); }
+.update-btn:disabled { opacity: 0.85; cursor: default; }
+.update-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd36b;
+  box-shadow: 0 0 0 0 rgba(255, 211, 107, 0.7);
+  animation: update-pulse 1.6s ease-out infinite;
+}
+@keyframes update-in { from { opacity: 0; margin-top: -8px; } to { opacity: 1; margin-top: 0; } }
+@keyframes update-pulse { to { box-shadow: 0 0 0 8px rgba(255, 211, 107, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .update-bar, .update-dot { animation: none; }
+}
