@@ -37,8 +37,8 @@
 | pig_third.portraits | characters/pig_third/portraits/ | 5 | Draft（2026-12-02 导入，512×512，部分放大约 1.1 倍，待作者验收） | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.sprites | characters/pig_third/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous；furious 仍缺） | 3 | Draft（2026-12-02 导入，512×512，放大约 1.08 倍，待作者验收）；furious 仍 Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| badger_police.portraits | characters/badger_police/portraits/ | 3 | Missing | P1 | 獾警察对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| badger_police.sprites | characters/badger_police/sprites/ | 12 | Missing | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| badger_police.portraits | characters/badger_police/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P1 | 獾警察对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| badger_police.sprites | characters/badger_police/sprites/ | 12 | Draft（2026-12-02 导入，已接入小巷巡逻；提灯未画出，待作者验收） | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
 
@@ -62,7 +62,7 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 ## 第一章试玩段占位记录（2026-12-02）
 | 资源ID | 游戏中的占位 |
 |---|---|
-| badger_police（獾警察，正式需求见 CH1_ART_REQUESTS §2.7） | 圆形棋子，中间写「獾」字，带朝向小三角与灯光；视线范围为黄色半透明格 |
+| badger_police（獾警察，正式需求见 CH1_ART_REQUESTS §2.7） | 已换成正式行走图（2026-12-02）；小人加暖色描边以便夜里看清朝向；视线范围仍为黄色半透明格 |
 | 第一章地图图块（鸭子家、小街、茅草屋、小巷） | CSS 色块＋Emoji：木地板、墙、店铺条纹雨棚、茅草、石板路、破箱子 📦、旧磨坊 🏚️ |
 | 床、书桌（账单）、冰箱、执照、柜台、墙缝 | Emoji：🛏️ 🧾 🧊 🪪 🥕 📰 |
 | 物品：货 / 货款 | 🥕 / 💰 |
@@ -201,4 +201,9 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 已在解析层登记，第一章实现时直接可用；状态 Draft，待作者验收。
 - 2026-12-02 更新：作者提供水彩版表情图 `art_source/sheets/pig_second_expressions_v2.png`（同样 5 个表情、同顺序），已替换 `art_source/portraits/pig_second/` 与 `characters/pig_second/portraits/` 中的同名文件；旧版 `pig_second_expressions.png` 保留在 `art_source/sheets/` 备查。
 - 2026-12-02 更新：作者提供新版朱老二行走图，替换 `art_source/sprites/pig_second/sprite_sheet.png` 并重新导出 12 帧（同名文件）；旧版改名为 `sprite_sheet_v1.png` 保留备查。
+
+### 2026-12-02 — 獾警察头像与行走图
+- 头像：作者上传 `art_source/sheets/badger_police_portraits.png`（三格），切为 neutral（公事公办）、suspicious（眯眼怀疑）、alert（瞪眼喝止「站住！」），存 `art_source/portraits/badger_police/`，用 `normalize_portraits.py` 导出 512×512 WebP（原格约 670px，缩小导出）。
+- 行走图：原图存 `art_source/sprites/badger_police/sprite_sheet.png`（3 列 × 4 行纯黑底）。注意此图第 3 行朝右、第 4 行朝左，导出时用 `--rows south,north,east,west`。用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
+- 已登记解析层，第一章小巷巡逻的两名獾警察直接显示为行走小人（替换原「獾」字棋子）。需求中的腰间提灯这版没有画出，如需要可补图。
 
