@@ -9,9 +9,9 @@
 | rabbit_mother.portraits | characters/rabbit_mother/portraits/ | 13 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
 | wolf.portraits | characters/wolf/portraits/ | 3 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
 | rabbit_mother.sprites.idle | `characters/rabbit_mother/sprites/<direction>_idle.png` | 4 | Draft（由 sprite_concept 自动抠图，待作者验收） | P0 | 四方向站立（north/south/west/east） |
-| wolf.sprites.idle | `characters/wolf/sprites/<direction>_idle.png` | 4 | Placeholder（正式图仍缺） | P0 | 四方向站立（north/south/west/east） |
+| wolf.sprites.idle | `characters/wolf/sprites/<direction>_idle.png` | 4 | Draft（由行走图自动抠图，待作者验收） | P0 | 四方向站立（north/south/west/east） |
 | rabbit_mother.sprites.walk | `characters/rabbit_mother/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Draft（由 sprite_concept 自动抠图，待作者验收） | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
-| wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
+| wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Draft（由行走图自动抠图，待作者验收） | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft（已导入，待作者验收） | P0 | 家门口对峙 |
 | cover.fairytale | story/covers/cover_fairytale.webp | 1 | Draft（2026-12-02 导入，待作者验收） | P0 | 开始画面封面（童话水彩，16:9）；标题与按钮由游戏叠字，图内无字 |
 | cover.gta_grid | story/covers/cover_gta_grid.webp | 1 | Draft（2026-12-02 导入，待作者验收） | P0 | 序章结尾揭示真名的角色群像海报（3:4）；GTA 标题由游戏叠字，图内无字 |
@@ -28,15 +28,15 @@
 | reference.sprites.rabbit_walk_concept | reference/sprites/rabbit_walk_concept.webp | 1 | 仅参考（非正式素材） | — | 行走风格参考 |
 | duck_detective.portraits | characters/duck_detective/portraits/ | 8 | Draft（2026-12-02 导入，512×512，自 2×4 拼图切出并放大约 1.44 倍，待作者验收） | P0 | 第一章主角对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | duck_detective.sprites | characters/duck_detective/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step；idle 优先（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| duck_roommate.portraits | characters/duck_roommate/portraits/ | 3 | Missing | P1 | 开场对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| duck_roommate.sprites | characters/duck_roommate/sprites/ | 12 | Missing | P1 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_roommate.portraits | characters/duck_roommate/portraits/ | 8 | Draft（已统一为 512×512，放大导出，待作者验收）：neutral、happy、confused、surprised、suspicious、crying、nervous、laughing | P1 | 开场对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_roommate.sprites | characters/duck_roommate/sprites/ | 12 | Draft（由行走图自动抠图，待作者验收；已登记解析层，第一章尚未使用） | P1 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_eldest.portraits | characters/pig_eldest/portraits/ | 5 | Missing | P0 | 委托人对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_eldest.sprites | characters/pig_eldest/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_second.portraits | characters/pig_second/portraits/ | 4 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_second.sprites | characters/pig_second/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.portraits | characters/pig_third/portraits/ | 5 | Missing | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.sprites | characters/pig_third/sprites/ | 12 | Missing | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| wolf.portraits.ch1 | characters/wolf/portraits/（furious、stunned、gleeful） | 3 | Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous；furious 仍缺） | 3 | Draft（2026-12-02 导入，512×512，放大约 1.08 倍，待作者验收）；furious 仍 Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
 
@@ -62,8 +62,6 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 
 | 资源ID | 游戏中的占位 |
 |---|---|
-| wolf.sprites.idle | 圆形棋子：裁切头像（wary）＋朝向小三角；格间平滑移动；头像缺失时显示 🐺 |
-| wolf.sprites.walk | 未使用（仍为 Missing）；按 §10A 用站立图平滑移动代替 |
 | prologue.tiles.field / prologue.tiles.home | CSS 色块＋Emoji：草地、小路、树（🌳/🌲）、花（🌼/🌸）、灌木（🌿）、菜垄（🌱）、CSS 稻草人、灯笼 🏮、CSS 绘制的兔子屋；田地叠加傍晚色调，家门前叠加夜晚色调与灯笼光 |
 | prologue.obj.carrot_plot | 可收获：泥土垄＋🥕；已收获：泥土垄上的小坑 |
 | prologue.obj.door | CSS 绘制的木门，关 / 开两种状态 |
@@ -130,7 +128,7 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 所有文件均为 RGB，无透明通道；对头像与 CG 不构成问题，但说明目前仓库中没有任何可用的透明地图小人。
 - 两张小人/行走概念图均为不透明背景，行走示意的服装与兔妈妈设定不同，仅供风格参考。
 - 参考图文件名为生成工具的截断描述（如 `a_detailed_illustration_sheet_a_3x4_grid_of_12_cl.webp`），可待作者决定是否重命名。
-- 狼的四方向透明站立图（4 张）及行走帧仍为 Missing。兔妈妈 12 帧为自动抠图（Draft，见导入记录），个别帧脚下残留少量阴影。
+- 兔妈妈、狼、鸭子室友的 12 帧行走图均为自动抠图（Draft，见导入记录）；兔妈妈个别帧脚下残留少量阴影。
 
 ## 下一批建议
 先制作兔妈妈与狼的四方向站立图（`<direction>_idle.png`），共8张；如能保持一致性，再一次补齐8张迈步图（`<direction>_step_left.png`、`<direction>_step_right.png`）。序章地图采用格子拼图块（作者 2026-12-01 确认，`prologue.tiles.*`），会变化的物件（胡萝卜垄、门）单独做透明图；正式图块到位前实现用占位色块。狼的站立图至少需要背面（朝门）和侧面（离开），完整四方向更好。小兔子无需素材。序章之外的地图资源待首版地图设计后登记。缺失表情及CG随剧本新增。
@@ -170,3 +168,10 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - **头像**：作者提供 2×4 拼图（1536×1024），按格切成 8 张，原图存 `art_source/portraits/duck_detective/<表情>.webp`（无损）。对应关系：上排 neutral、smug、thinking、suspicious；下排 surprised、annoyed、worried、happy。用 `tools/art/normalize_portraits.py`（配置 focus 0.5/0.42）导出 512×512 WebP。每格约 357 px，导出时放大约 1.44 倍（UPSCALE），清晰度略低；如有更大原图可直接替换。
 - **行走图**：作者提供 3 列 × 4 行纯黑底拼图（1086×1448，第二版，四方向齐全；第一版缺朝左的一行，已弃用），原图存 `art_source/sprites/duck_detective/sprite_sheet.png`。用新脚本 `tools/art/extract_sprites_black.py` 从格子边缘泛洪去黑底（内部深色描边保留），统一缩放为 128×128 透明 PNG，脚底居中。列：idle、step_left、step_right；行：south、north、west、east。
 - 已在解析层登记（头像 + 12 帧），第一章实现时直接可用；序章不受影响。
+### 2026-12-02 — 狼行走图、鸭子室友头像与行走图
+- 原图：作者上传的 `art_source/sheets/wolf.png`（狼行走图，黑底，4 方向 × 3 帧）与 `art_source/sheets/duck_roommate.png`（左：8 格表情包；右：黑底行走图 4 方向 × 3 帧）。
+- 行走图：`tools/art/extract_sprites.py --layout wolf|duck_roommate` 切格、rembg 去背景，并去掉腿间等纯黑大块；导出 128×128 透明 PNG 到 `characters/<id>/sprites/`。狼已接入序章地图（替换原头像棋子）。鸭子室友头像与行走图已在解析层登记，第一章实现时可直接用。
+- 鸭子室友头像：8 格切出放在 `art_source/portraits/duck_roommate/`，按 `portrait_config.json` 取上部头像裁成正方形，统一为 512×512 WebP。原格子约 235px 宽，为放大导出。表情命名：neutral（默认）、happy、confused（需求要求的 3 张），另有 surprised、suspicious、crying、nervous、laughing。
+- 状态：Draft，待作者验收。
+- 狼第一章补充表情：作者上传 `art_source/sheets/wolf_expressions_ch1.png`（三格），切出放 `art_source/portraits/wolf/`：左 gleeful（坏笑得意）、中 stunned（愣住）、右 nervous（冒汗心虚，需求外新增）。按 `portrait_config.json` 中 wolf 的单张覆盖参数导出 512×512 WebP，并登记解析层。需求中的 furious（暴怒）这批没有，仍缺。
+

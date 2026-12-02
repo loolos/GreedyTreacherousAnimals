@@ -313,6 +313,8 @@ button { font-family: inherit; color: inherit; }
   box-shadow: 0 0 0 2px var(--wine), 0 4px 6px rgba(0,0,0,0.35);
   display: grid; place-items: center;
 }
+/* Wolf is a head taller than the rabbit mother; sprites are normalized per character, so scale here. */
+.token-wolf .token-sprite-img { left: -25%; width: 150%; height: 150%; }
 .token-sprite .token-shadow { left: 24%; right: 24%; bottom: 2%; height: 10%; }
 .token-sprite-img {
   position: absolute; left: -15%; bottom: 0; width: 130%; height: 130%;
