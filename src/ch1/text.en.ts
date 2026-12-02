@@ -224,7 +224,7 @@ export const ch1En: Record<Ch1TextId, string> = {
   'east.third.pay.1': 'Lunch pail delivered.',
   'east.third.pay.2': 'Did my big brother… take the medicine too?',
   'east.third.pay.3': 'Drank the soup in one go and swallowed the medicine. Said it was bitter.',
-  'east.third.pay.4': 'Good, then… good.',
+  'east.third.pay.4': 'Good, good. He’s hated bitter things since we were little. I’ll put a couple of extra dates in his soup next time.',
   'east.third.pay.5': 'Here are fifteen acorns, every last one. Thank you so much.',
   'east.third.done': 'Take care, Detective. Drop by any time — I’ll save you a bowl of soup.',
   'east.weasel.1': 'Heh heh, Boss Duck, what’ve you got there? Smells delicious…',

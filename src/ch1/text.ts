@@ -221,7 +221,7 @@ export const ch1ZhCN = {
   'east.third.pay.1': '食盒送到了。',
   'east.third.pay.2': '大哥他……药也吃了吗？',
   'east.third.pay.3': '汤一口气喝光，药也吞了。说苦。',
-  'east.third.pay.4': '吃了就好……吃了就好。',
+  'east.third.pay.4': '吃了就好，吃了就好。大哥从小就怕苦，回头我在汤里多放两颗红枣。',
   'east.third.pay.5': '这是十五个橡果，一分不少。真是太谢谢您了。',
   'east.third.done': '侦探先生慢走，有空常来坐坐，我给您留碗汤。',
   'east.weasel.1': '嘿嘿，鸭子老板，拎的什么好东西？闻着真香……',

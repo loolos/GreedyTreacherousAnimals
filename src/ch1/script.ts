@@ -383,7 +383,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   east_third_waiting: [third('panicked', 'east.third.waiting')],
   east_third_pay: [
     duck('neutral', 'east.third.pay.1'),
-    third('panicked', 'east.third.pay.2'),
+    third('neutral', 'east.third.pay.2'),
     duck('neutral', 'east.third.pay.3'),
     third('neutral', 'east.third.pay.4'),
     third('neutral', 'east.third.pay.5'),
