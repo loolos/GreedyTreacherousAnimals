@@ -41,7 +41,7 @@ export type Step =
   | { readonly k: 'ifFlag'; readonly flag: FlagKey; readonly eq: string; readonly then: Sequence; readonly else?: Sequence }
   /** Hands control to the player for a grid fight; the sequence continues once it is won. */
   | { readonly k: 'brawl'; readonly id: BrawlId }
-  /** Changes the medicine's remaining warmth (steps left) during 「药要凉了」. */
+  /** Changes the medicine's remaining warmth (steps left) during 「汤要凉了」. */
   | { readonly k: 'heat'; readonly delta: number }
   /** A short one-shot music cue (the scene music steps aside while it plays). */
   | { readonly k: 'sting'; readonly id: StingId }
@@ -273,7 +273,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     nar('east.third.1'),
     third('neutral', 'east.third.2'),
     duck('neutral', 'east.third.3'),
-    third('panicked', 'east.third.4'),
+    third('neutral', 'east.third.4'),
     third('neutral', 'east.third.5'),
     duck('suspicious', 'east.third.6'),
     third('neutral', 'east.third.7'),
@@ -284,7 +284,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     { k: 'set', flag: 'ch1.met_third', value: 'yes' },
     third('neutral', 'east.third.offer.1'),
     duck('suspicious', 'east.third.offer.why'),
-    third('panicked', 'east.third.offer.why.1'),
+    third('neutral', 'east.third.offer.why.1'),
     third('neutral', 'east.third.offer.why.2'),
     ...ERRAND_OFFER,
   ],

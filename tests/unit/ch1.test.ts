@@ -289,7 +289,7 @@ describe('day 1: the brothers and going to bed', () => {
   });
 });
 
-describe('药要凉了', () => {
+describe('汤要凉了', () => {
   const accepted = (): Ch1State => {
     let s = walk(toEastRoad(), { x: 10, y: 4 });
     s = act(s, { type: 'interact', target: 'pig_third' }, [0]).s;

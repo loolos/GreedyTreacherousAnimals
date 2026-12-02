@@ -141,7 +141,10 @@ button { font-family: inherit; color: inherit; }
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(160, 120, 70, 0.3);
-  min-height: 2.6em;
+  /* Fixed two-line height (in rem, so the muted variant matches): a hint that
+     changes length must never resize the HUD, or the stage below it jumps. */
+  height: calc(2.565rem + 14px);
+  overflow: hidden;
   display: flex;
   align-items: center;
 }
@@ -459,7 +462,7 @@ button { font-family: inherit; color: inherit; }
 @keyframes gta-gap { to { margin-left: 0.32em; } }
 .ending-title-zh { margin: -6px 0 0; font-size: 1.05rem; letter-spacing: 0.3em; text-indent: 0.3em; color: #e0cfae; }
 .ending-subtitle { margin: 0; font-size: 1.05rem; letter-spacing: 0.12em; color: #c9b593; font-style: italic; }
-.ending-tbc { margin: 28px 0 10px; font-size: 1.2rem; letter-spacing: 0.6em; text-indent: 0.6em; color: #d9c7a5; }
+.ending-first-btn { margin-top: 28px; }
 .ending .btn-ghost { color: #f3e6cf; border-color: #8c7558; }
 .fade-step { opacity: 0; animation: fade-in 1.4s ease forwards; }
 .fade-step.s1 { animation-delay: 0.8s; }
@@ -490,7 +493,7 @@ button { font-family: inherit; color: inherit; }
   .dialogue { min-height: 150px; padding: 16px 18px; }
   .portrait { width: 128px; height: 128px; }
   .dialogue-text { font-size: 1.15rem; }
-  .hint { font-size: 1rem; }
+  .hint { font-size: 1rem; height: calc(2.7rem + 14px); }
 }
 
 /* Short screens (landscape phones): compact dialogue. */
@@ -561,7 +564,7 @@ button { font-family: inherit; color: inherit; }
 .ending-text { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .ending-has-poster .ending-title { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8); }
 .ending-has-poster .gta-cap { color: #f2c46d; }
-.ending-has-poster .ending-tbc { margin: 10px 0 4px; }
+.ending-has-poster .ending-first-btn { margin-top: 12px; }
 .ending-has-poster .btn-ghost { background: rgba(0, 0, 0, 0.35); }
 
 @media (orientation: landscape) {
