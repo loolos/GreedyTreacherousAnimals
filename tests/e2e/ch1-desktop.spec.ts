@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { startBrawl, type BrawlCommand } from '../../src/ch1/brawl';
 import { applyCh1, brawlSetup, newCh1Game, type Ch1State } from '../../src/ch1/rules';
 import { solveBrawl } from '../unit/brawlSolver';

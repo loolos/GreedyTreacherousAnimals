@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { APP_VERSION, fetchRemoteVersion, hasNewVersion, stripVersionParam, updateUrl } from './version';
+import { t } from '../content/text';
+import { useLang } from '../i18n/lang';
 import './update.css';
 
 const POLL_MS = 5 * 60 * 1000;
@@ -9,6 +11,7 @@ const POLL_MS = 5 * 60 * 1000;
  * 存档每一步都已写进 localStorage，所以刷新不会丢进度。
  */
 export function UpdateButton() {
+  useLang();
   const [remote, setRemote] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
@@ -61,17 +64,17 @@ export function UpdateButton() {
         data-testid="update-btn"
         onClick={update}
         disabled={updating}
-        aria-label="有新版本，点击更新"
+        aria-label={t('ui.update.label')}
       >
         <span className="update-dot" aria-hidden="true" />
-        {updating ? '更新中…' : '有新版本 · 点我更新'}
+        {updating ? t('ui.update.updating') : t('ui.update.button')}
       </button>
       {!updating && (
         <button
           type="button"
           className="update-close"
           data-testid="update-close"
-          aria-label="稍后再说"
+          aria-label={t('ui.update.later')}
           onClick={() => setDismissed(remote)}
         >
           ×

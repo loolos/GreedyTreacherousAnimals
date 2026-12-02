@@ -1,31 +1,42 @@
-# GreedyTreacherousAnimals（GTA：贪婪而狡诈的动物）
+# Greedy Treacherous Animals (GTA)
 
 > Small animals. Big crimes.
 
-### ▶ [在线试玩序章「小兔子乖乖」](https://loolos.github.io/GreedyTreacherousAnimals/)
+### ▶ [Play it in your browser](https://loolos.github.io/GreedyTreacherousAnimals/)
 
-一款单人、俯视角、走格子的森林动物叙事 RPG：外表是温馨的水彩童话，内里是贪婪、背叛与黑色幽默。序章里，表面慈爱的兔妈妈收完胡萝卜回家，发现一只狼正堵在自家门口……
+A single-player, top-down, grid-based story RPG about forest animals: a cozy watercolor fairy tale on the outside, greed, betrayal and dark comedy on the inside. In the prologue, the seemingly loving Judy (Mama Rabbit) comes home from the carrot harvest to find a wolf at her front door…
 
-**当前状态**：序章可玩（手机、电脑浏览器均可，进度自动保存）；第一章「三只小猪的遗产」在设计中。
+**Status:** the prologue “Little Bunnies, Open the Door” and the first two days of Chapter 1, “The Three Little Pigs’ Inheritance”, are playable on phones and desktop browsers. Progress saves automatically.
 
-## 本地运行
-需要 Node.js 22.12 或更高版本。
+**Languages:** English (default) and Simplified Chinese. Switch with the 🌐 button on the title screen or in the in-game menu; the choice is remembered.
+
+## Running locally
+Requires Node.js 22.12 or newer.
 ```bash
 npm install
 npm run dev        # http://localhost:5173/GreedyTreacherousAnimals/
-npm test           # 单元测试
-npm run test:e2e   # 浏览器测试（Playwright）
-npm run build      # 构建到 dist/
+npm test           # unit tests
+npm run test:e2e   # browser tests (Playwright)
+npm run build      # build to dist/
 ```
-推送到 `main` 后自动部署到 GitHub Pages。代码结构、测试与部署细节见 [GAME_DESIGN.md §11](docs/GAME_DESIGN.md#11-技术设计)。
+Pushing to `main` deploys to GitHub Pages automatically. For code layout, tests and deployment details, see [GAME_DESIGN.md §11](docs/GAME_DESIGN.md#11-技术设计).
 
-## 文档
-- [游戏设计（GAME_DESIGN.md）](docs/GAME_DESIGN.md)：范围、各章剧情、技术设计
-- [序章剧本（PROLOGUE_SCRIPT.md）](docs/PROLOGUE_SCRIPT.md)：逐句对白、操作与界面
-- [任务与差事（QUESTS_AND_JOBS.md）](docs/QUESTS_AND_JOBS.md)
-- [角色与美术规范（CHARACTER_ASSET_SPEC.md）](docs/CHARACTER_ASSET_SPEC.md)
-- [美术素材索引（ASSET_INDEX.md）](docs/ASSET_INDEX.md)：素材状态与目录
-- [第一章美术需求（CH1_ART_REQUESTS.md）](docs/CH1_ART_REQUESTS.md)
+## Text and translations
+All on-screen text lives in text tables keyed by stable ids; nothing is hard-coded in components.
+- Prologue and shared UI: `src/content/text/zh-CN.ts` and `src/content/text/en.ts`
+- Chapter 1: `src/ch1/text.ts` (Chinese) and `src/ch1/text.en.ts` (English)
+- Language state: `src/i18n/lang.ts` (`t()` / `t1()` look lines up in the current language)
 
-## 素材署名
-- 地图布景图块：[Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack)，作者 [Pixel-boy](https://pixel-boy.itch.io/) 与 AAA，CC0 1.0 许可（无需署名，在此致谢）。仓库只收录实际用到的图块，打包为 `public/assets/scenery/ninja_tiles.png`，由 `tools/art/build_scenery_atlas.py` 生成。
+The English tables are typed against the Chinese ones, so adding a Chinese line without its English counterpart fails the type check. Characters have English names in the English version: Judy (兔妈妈), Lupo the wolf (狼), Drake the duck detective (鸭子), Hector, Barnaby and Percy Hogg (朱老大, 朱老二, 朱老三), and so on; the full list is at the top of `src/ch1/text.en.ts`.
+
+## Documents
+The design documents are written in Chinese.
+- [Game design (GAME_DESIGN.md)](docs/GAME_DESIGN.md): scope, story of each chapter, technical design
+- [Prologue script (PROLOGUE_SCRIPT.md)](docs/PROLOGUE_SCRIPT.md): every line, controls and UI
+- [Quests and jobs (QUESTS_AND_JOBS.md)](docs/QUESTS_AND_JOBS.md)
+- [Character and art spec (CHARACTER_ASSET_SPEC.md)](docs/CHARACTER_ASSET_SPEC.md)
+- [Asset index (ASSET_INDEX.md)](docs/ASSET_INDEX.md): asset status and folders
+- [Chapter 1 art requests (CH1_ART_REQUESTS.md)](docs/CH1_ART_REQUESTS.md)
+
+## Credits
+- Map scenery tiles: [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack) by [Pixel-boy](https://pixel-boy.itch.io/) and AAA, licensed CC0 1.0 (no attribution required; thanks anyway). The repo only includes the tiles actually used, packed into `public/assets/scenery/ninja_tiles.png` by `tools/art/build_scenery_atlas.py`.

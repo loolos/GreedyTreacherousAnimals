@@ -9,6 +9,8 @@ import { Ch1MapView } from './Ch1Map';
 import { canUse, type BrawlItem } from './brawl';
 import { canBuy, currentHint, SHOP_PRICES, stealthActive, type Ch1State } from './rules';
 import { t1, type Ch1TextId } from './text';
+import { t } from '../content/text';
+import { LangToggle } from '../ui/LangToggle';
 import { CH1_MAPS } from './world';
 import { ch1Cue } from '../audio/cues';
 import { useMusicCue } from '../audio/useMusic';
@@ -119,7 +121,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
           <span className="basket-count">{game.items.length}</span>
         </button>
         <MusicToggle />
-        <button className="menu-btn" data-testid="menu-button" aria-label="菜单" onClick={() => setMenuOpen(true)}>
+        <button className="menu-btn" data-testid="menu-button" aria-label={t('ui.menu.open')} onClick={() => setMenuOpen(true)}>
           <span aria-hidden="true">☰</span>
         </button>
         {pocketOpen && (
@@ -252,27 +254,28 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
       {menuOpen && (
         <div className="modal-backdrop" onClick={() => setMenuOpen(false)}>
           <div className="modal" role="dialog" aria-modal="true" data-testid="menu" onClick={(e) => e.stopPropagation()}>
-            <h2 className="modal-title">菜单</h2>
+            <h2 className="modal-title">{t('ui.menu.title')}</h2>
             {!confirming ? (
               <>
                 <button className="btn" onClick={() => setMenuOpen(false)} data-testid="menu-resume">
-                  继续游戏
+                  {t('ui.menu.resume')}
                 </button>
                 <button className="btn btn-ghost" onClick={() => setConfirming(true)} data-testid="menu-restart">
-                  重新开始本章
+                  {t('ui.menu.restart_ch1')}
                 </button>
                 <button className="btn btn-ghost" onClick={onTitle} data-testid="menu-title">
                   {t1('ui.end.title_screen')}
                 </button>
+                <LangToggle />
               </>
             ) : (
               <>
-                <p className="modal-text">进度会被清除，确定重新开始第一章吗？</p>
+                <p className="modal-text">{t('ui.menu.restart_ch1_confirm')}</p>
                 <button className="btn btn-danger" onClick={onRestart} data-testid="menu-restart-confirm">
-                  确定重新开始
+                  {t('ui.menu.restart_yes')}
                 </button>
                 <button className="btn btn-ghost" onClick={() => setConfirming(false)}>
-                  取消
+                  {t('ui.menu.cancel')}
                 </button>
               </>
             )}

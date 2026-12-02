@@ -59,7 +59,7 @@ const GLYPH: Record<CharacterId, string> = {
   pig_third: '🐷',
   wolf: '🐺',
   weasel: '🦦',
-  badger_police: '獾',
+  badger_police: '🦡',
   mouse_townsfolk_m: '🐭',
   mouse_townsfolk_f: '🐭',
   boar_worker: '🐗',

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { dialogue, expectPlayerAt, game, readLine, shot, skipDialogue } from './helpers';
 
 test.use({ reducedMotion: 'reduce' });

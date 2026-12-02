@@ -7,6 +7,7 @@ import { newCh1Game, type Ch1State } from '../ch1/rules';
 import { clearCh1, loadCh1, markPrologueDone, prologueDone } from '../ch1/save';
 import { GameScreen } from './GameScreen';
 import { StartScreen } from './StartScreen';
+import { useLang } from '../i18n/lang';
 
 type Screen =
   | { kind: 'start' }
@@ -23,6 +24,8 @@ const wantsChapter1 = (): boolean => {
 };
 
 export function App() {
+  // Every screen reads text through t()/t1(); re-rendering from the top picks up a language switch.
+  useLang();
   const storage = useMemo(() => browserStorage(), []);
   const [boot] = useState(() => {
     const r = loadGame(storage, WORLD);

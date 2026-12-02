@@ -25,6 +25,17 @@ export const zhCN = {
   'ui.scene.home': '兔子家门前 · 夜',
   'ui.exit_marker': '回家',
   'ui.sound_from_inside': '屋里传来声音',
+  'ui.scarecrow': '稻草人',
+  'ui.menu.restart_ch1': '重新开始本章',
+  'ui.menu.restart_ch1_confirm': '进度会被清除，确定重新开始第一章吗？',
+  'ui.music.on': '打开音乐',
+  'ui.music.off': '关闭音乐',
+  'ui.lang.switch': 'English',
+  'ui.lang.switch_label': 'Switch to English',
+  'ui.update.button': '有新版本 · 点我更新',
+  'ui.update.label': '有新版本，点击更新',
+  'ui.update.updating': '更新中…',
+  'ui.update.later': '稍后再说',
 
   // —— 结尾 ——
   'ui.ending.title': 'Greedy Treacherous Animals',

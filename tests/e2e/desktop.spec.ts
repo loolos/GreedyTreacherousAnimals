@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { expectPlayerAt, game, readLine, shot, skipDialogue } from './helpers';
 
 async function press(page: Page, key: string, times = 1) {

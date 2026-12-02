@@ -22,6 +22,7 @@ import { music } from '../audio/music';
 import { INSIDE_SPEAKERS, PROLOGUE_SEQUENCES } from '../content/script/prologue';
 import type { SpeakerId, Step } from '../content/script/types';
 import { t, type TextId } from '../content/text';
+import { onLangChange } from '../i18n/lang';
 import { saveGame, type KeyValueStorage } from '../persistence/save';
 
 export interface ActorView {
@@ -34,6 +35,8 @@ export interface DialogueView {
   readonly who: SpeakerId;
   readonly expr: string | undefined;
   readonly text: string;
+  /** Text id of the line, so it can be re-translated when the language changes. */
+  readonly id: TextId;
   /** Characters revealed so far (typewriter). */
   readonly shown: number;
   readonly inside: boolean;
@@ -79,6 +82,7 @@ export class GameController {
   private view: View;
   private listeners = new Set<() => void>();
   private disposed = false;
+  private offLang: (() => void) | null = null;
 
   private path: Pos[] = [];
   private pendingInteract: string | null = null;
@@ -128,6 +132,15 @@ export class GameController {
 
   /** Called once after mount: saves and raises whatever trigger the state is in (new game, resume). */
   start(): void {
+    this.offLang?.();
+    this.offLang = onLangChange(() => {
+      // Re-translate the line on screen; it is shown in full so the typewriter needn't restart.
+      const d = this.view.dialogue;
+      if (d) {
+        const text = t(d.id);
+        this.set({ dialogue: { ...d, text, shown: text.length } });
+      }
+    });
     saveGame(this.storage, this.view.game);
     const trigger = checkAutoTrigger(this.world, this.view.game);
     if (!trigger) return;
@@ -138,6 +151,7 @@ export class GameController {
 
   dispose(): void {
     this.disposed = true;
+    this.offLang?.();
     this.stopTicker();
     if (this.typer) clearInterval(this.typer);
     if (this.toastTimer) clearTimeout(this.toastTimer);
@@ -303,7 +317,7 @@ export class GameController {
   private say(who: SpeakerId, expr: string | undefined, textId: TextId): Promise<void> {
     const text = t(textId);
     this.set({
-      dialogue: { who, expr, text, shown: this.reduced ? text.length : 0, inside: INSIDE_SPEAKERS.has(who) },
+      dialogue: { who, expr, text, id: textId, shown: this.reduced ? text.length : 0, inside: INSIDE_SPEAKERS.has(who) },
     });
     if (this.typer) clearInterval(this.typer);
     if (!this.reduced) {

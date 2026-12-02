@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { carrotItemId, type GameState } from '../../src/domain/state';
 import { t } from '../../src/content/text';
 import { freshGame, run } from './helpers';
+import { setLang } from '../../src/i18n/lang';
 
 const act3: GameState = {
   ...freshGame(),
@@ -12,6 +13,8 @@ const act3: GameState = {
 };
 
 describe('item rename', () => {
+  beforeAll(() => setLang('zh'));
+  afterAll(() => setLang('en'));
   it('is a carrot until the end of act 3', () => {
     expect(carrotItemId(freshGame())).toBe('carrot');
     expect(carrotItemId(act3)).toBe('carrot');
@@ -25,6 +28,10 @@ describe('item rename', () => {
     expect(t('item.hallucinogenic_carrot.name')).toBe('致幻胡萝卜');
     expect(t('item.hallucinogenic_carrot.desc')).toContain('致幻剂的原料');
     expect(t('ui.toast.renamed')).toBe('胡萝卜 已更名为 致幻胡萝卜');
+    setLang('en');
+    expect(t('item.hallucinogenic_carrot.name')).toBe('Hallucinogenic Carrot');
+    expect(t('ui.toast.renamed')).toBe('Carrot renamed to Hallucinogenic Carrot');
+    setLang('zh');
   });
 
   it('finishing the prologue marks act done and keeps the rename', () => {
