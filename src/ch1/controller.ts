@@ -35,6 +35,8 @@ export interface Ch1View {
   readonly camera: Pos;
   readonly sceneKey: number;
   readonly busy: boolean;
+  /** Story sequence currently playing (drives background music). */
+  readonly story: Ch1EventId | null;
   readonly dialogue: Ch1Dialogue | null;
   readonly choice: readonly string[] | null;
   readonly toast: Ch1TextId | null;
@@ -75,6 +77,7 @@ export class Ch1Controller {
       camera: initial.pos,
       sceneKey: 0,
       busy: false,
+      story: null,
       dialogue: null,
       choice: null,
       toast: null,
@@ -299,9 +302,12 @@ export class Ch1Controller {
     this.stopTicker();
     this.set({ busy: true, tapMarker: null });
     let id: Ch1EventId | undefined;
-    while ((id = this.queue.shift()) && !this.disposed) await this.run(CH1_SEQUENCES[id]);
+    while ((id = this.queue.shift()) && !this.disposed) {
+      this.set({ story: id });
+      await this.run(CH1_SEQUENCES[id]);
+    }
     if (this.disposed) return;
-    this.set({ busy: false, dialogue: null });
+    this.set({ busy: false, story: null, dialogue: null });
     // A trigger may be pending where the sequence left the player (e.g. still next to the wolf).
     const r = checkAutoTrigger(this.view.game);
     this.setGame(r.state);

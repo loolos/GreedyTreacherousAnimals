@@ -1,0 +1,39 @@
+/* 音乐开关：HUD 里和菜单按钮同款；没有 HUD 的画面浮在右上角。 */
+.music-btn {
+  position: relative;
+  flex: none;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--paper-edge);
+  background: #fffaf0;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 1.3rem;
+  line-height: 1;
+  box-shadow: 0 2px 0 var(--paper-edge);
+}
+.music-btn.off { opacity: 0.6; }
+.music-btn.off::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 24px; height: 2px;
+  background: var(--wine);
+  border-radius: 2px;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.music-btn-floating {
+  position: fixed;
+  z-index: 70;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  background: rgba(255, 250, 240, 0.85);
+}
+@media (max-height: 500px) {
+  .hud .music-btn { height: 38px; }
+}

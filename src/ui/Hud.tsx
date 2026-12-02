@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PLACEHOLDER_GLYPH } from '../assets/resolver';
 import { t, type TextId } from '../content/text';
+import { MusicToggle } from './MusicToggle';
 
 interface Props {
   readonly hint: TextId | null;
@@ -29,6 +30,7 @@ export function Hud({ hint, sceneLabel, carrots, itemId, onMenu }: Props) {
           {carrots}
         </span>
       </button>
+      <MusicToggle />
       <button className="menu-btn" data-testid="menu-button" aria-label={t('ui.menu.open')} onClick={onMenu}>
         <span aria-hidden="true">☰</span>
       </button>

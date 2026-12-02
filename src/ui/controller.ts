@@ -47,6 +47,8 @@ export interface View {
   /** Bumped on scene change so the map remounts without tweening across scenes. */
   readonly sceneKey: number;
   readonly busy: boolean;
+  /** Story sequence currently playing (drives background music). */
+  readonly story: StoryEventId | null;
   readonly dialogue: DialogueView | null;
   readonly cg: string | null;
   readonly toast: TextId | null;
@@ -99,6 +101,7 @@ export class GameController {
       camera: initial.pos,
       sceneKey: 0,
       busy: false,
+      story: null,
       dialogue: null,
       cg: null,
       toast: null,
@@ -283,12 +286,13 @@ export class GameController {
     this.set({ busy: true, tapMarker: null });
     let id: StoryEventId | undefined;
     while ((id = this.storyQueue.shift()) && !this.disposed) {
+      this.set({ story: id });
       for (const step of PROLOGUE_SEQUENCES[id]) {
         if (this.disposed) return;
         await this.exec(step);
       }
     }
-    this.set({ busy: false, dialogue: null });
+    this.set({ busy: false, story: null, dialogue: null });
   }
 
   private wait(ms: number): Promise<void> {

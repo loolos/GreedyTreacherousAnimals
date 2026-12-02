@@ -1,0 +1,166 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ch1Cue, prologueCue, TRACKS, type TrackId } from '../../src/audio/cues';
+import { FADE_MS, MUSIC_KEY, MusicPlayer, type AudioBackend } from '../../src/audio/music';
+import { CH1_SEQUENCES } from '../../src/ch1/script';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+class MemStorage {
+  data = new Map<string, string>();
+  getItem(k: string) {
+    return this.data.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    this.data.set(k, v);
+  }
+  removeItem(k: string) {
+    this.data.delete(k);
+  }
+}
+
+interface FakeChannel {
+  playing: boolean;
+  level: number;
+  rewinds: number;
+}
+
+function fakeBackend() {
+  const channels = new Map<TrackId, FakeChannel>();
+  let unlocks = 0;
+  const backend: AudioBackend = {
+    unlock: () => {
+      unlocks++;
+    },
+    create: (id) => {
+      const c: FakeChannel = { playing: false, level: 0, rewinds: 0 };
+      channels.set(id, c);
+      return {
+        play: () => (c.playing = true),
+        pause: () => (c.playing = false),
+        setLevel: (v) => (c.level = v),
+        rewind: () => c.rewinds++,
+      };
+    },
+  };
+  return { backend, channels, unlocks: () => unlocks };
+}
+
+describe('music cues', () => {
+  it('prologue: title/field 01, wolf at the door 04, showdown 06, ending 02', () => {
+    expect(prologueCue({ scene: 'field', act: 1, story: null })).toBe('01');
+    expect(prologueCue({ scene: 'field', act: 1, story: 'intro' })).toBe('01');
+    expect(prologueCue({ scene: 'home', act: 1, story: 'act2' })).toBe('04');
+    expect(prologueCue({ scene: 'home', act: 3, story: null })).toBe('04');
+    expect(prologueCue({ scene: 'home', act: 3, story: 'act3' })).toBe('06');
+    expect(prologueCue({ scene: 'home', act: 'done', story: 'act3' })).toBe('02');
+  });
+
+  it('chapter 1: map 03, rabbit 07, thatched 04, alley 05, wolf 06, ending 02', () => {
+    expect(ch1Cue({ scene: 'duck_home', ended: false, story: 'home_intro' })).toBe('03');
+    expect(ch1Cue({ scene: 'street', ended: false, story: null })).toBe('03');
+    expect(ch1Cue({ scene: 'street', ended: false, story: 'street_offer' })).toBe('07');
+    expect(ch1Cue({ scene: 'street', ended: false, story: 'street_alley_blocked' })).toBe('03');
+    expect(ch1Cue({ scene: 'thatched', ended: false, story: 'thatched_brief' })).toBe('04');
+    expect(ch1Cue({ scene: 'alley', ended: false, story: null })).toBe('05');
+    expect(ch1Cue({ scene: 'alley', ended: false, story: 'alley_deliver' })).toBe('06');
+    expect(ch1Cue({ scene: 'street', ended: true, story: 'street_pay' })).toBe('02');
+    // every chapter-1 event maps to some track
+    for (const id of Object.keys(CH1_SEQUENCES) as (keyof typeof CH1_SEQUENCES)[]) {
+      expect(TRACKS[ch1Cue({ scene: 'street', ended: false, story: id })]).toBeDefined();
+    }
+  });
+
+  it('every track file exists under public/', () => {
+    for (const def of Object.values(TRACKS)) {
+      expect(existsSync(join(__dirname, '../../public', def.file)), def.file).toBe(true);
+    }
+    expect(TRACKS['02'].loop).toBe(false);
+  });
+});
+
+describe('MusicPlayer', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('waits for the first user interaction before loading or playing anything', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, new MemStorage());
+    m.setCue('01');
+    expect(f.channels.size).toBe(0);
+    m.unlock();
+    expect(f.unlocks()).toBe(1);
+    expect(f.channels.get('01')?.playing).toBe(true);
+    vi.advanceTimersByTime(FADE_MS + 100);
+    expect(f.channels.get('01')?.level).toBe(1);
+  });
+
+  it('only loads a track when its scene needs it, and crossfades between tracks', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.unlock();
+    m.setCue('03');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    expect([...f.channels.keys()]).toEqual(['03']);
+    m.setCue('05');
+    vi.advanceTimersByTime(FADE_MS / 2);
+    const a = f.channels.get('03')!;
+    const b = f.channels.get('05')!;
+    expect(a.playing && b.playing).toBe(true);
+    expect(a.level).toBeGreaterThan(0.3);
+    expect(a.level).toBeLessThan(0.7);
+    expect(b.level).toBeGreaterThan(0.3);
+    vi.advanceTimersByTime(FADE_MS);
+    expect(a.playing).toBe(false);
+    expect(a.level).toBe(0);
+    expect(b.level).toBe(1);
+    expect(m.current).toBe('05');
+  });
+
+  it('turning music off fades out, persists, and is remembered next time', () => {
+    const storage = new MemStorage();
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, storage);
+    m.unlock();
+    m.setCue('01');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    m.setEnabled(false);
+    expect(storage.getItem(MUSIC_KEY)).toBe('off');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    expect(f.channels.get('01')!.playing).toBe(false);
+    m.setCue('03');
+    expect(f.channels.has('03')).toBe(false);
+
+    const f2 = fakeBackend();
+    const again = new MusicPlayer(f2.backend, storage);
+    expect(again.isEnabled()).toBe(false);
+    again.unlock();
+    again.setCue('03');
+    expect(f2.channels.size).toBe(0);
+    again.setEnabled(true);
+    expect(storage.getItem(MUSIC_KEY)).toBe('on');
+    expect(f2.channels.get('03')?.playing).toBe(true);
+  });
+
+  it('the one-shot sting restarts from the top each time it is cued', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.unlock();
+    m.setCue('02');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    m.setCue('01');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    m.setCue('02');
+    expect(f.channels.get('02')!.rewinds).toBe(2);
+  });
+
+  it('pauses while the tab is hidden', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.unlock();
+    m.setCue('07');
+    m.setHidden(true);
+    expect(f.channels.get('07')!.playing).toBe(false);
+    m.setHidden(false);
+    expect(f.channels.get('07')!.playing).toBe(true);
+  });
+});

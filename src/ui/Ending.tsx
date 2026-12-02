@@ -1,5 +1,6 @@
 import { resolveAsset } from '../assets/resolver';
 import { t } from '../content/text';
+import { MusicToggle } from './MusicToggle';
 
 /**
  * Black screen → the cast poster fades in → "GTA" → each letter unfolds into Greedy Treacherous Animals
@@ -20,6 +21,7 @@ export function Ending({ onRestart, onChapter1 }: { onRestart: () => void; onCha
           </div>
         </>
       )}
+      <MusicToggle floating />
       <div className="ending-text">
         <h1 className="ending-title fade-step s1" data-testid="ending-title" aria-label={full}>
           {words.map((w) => (

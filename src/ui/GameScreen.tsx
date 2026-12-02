@@ -13,6 +13,8 @@ import { Menu } from './Menu';
 import { prefersReducedMotion, useElementSize } from './useElementSize';
 import { t } from '../content/text';
 import { markPrologueDone } from '../ch1/save';
+import { prologueCue } from '../audio/cues';
+import { useMusicCue } from '../audio/useMusic';
 
 const KEY_DIRS: Record<string, Dir> = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
@@ -73,6 +75,7 @@ export function GameScreen({
   useEffect(() => {
     if (game.act === 'done') markPrologueDone(storage);
   }, [game.act, storage]);
+  useMusicCue(prologueCue({ scene: game.scene, act: game.act, story: view.story }));
   const map = WORLD.maps[game.scene];
   const reserve = reserveFor(stage.height);
   // Fit the whole scene (10×8) when possible, so the exit and the scarecrow are never off-screen
