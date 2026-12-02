@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AMBIENTS, ch1Ambient, ch1Cue, POOLS, prologueCue, SONGS, STINGS } from '../../src/audio/cues';
 import { PROLOGUE_SEQUENCES } from '../../src/content/script/prologue';
-import { DUCK_MS, FADE_MS, GAP_MS, MUSIC_KEY, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
+import { DUCK_MS, FADE_MS, GAP_MS, MIN_PLAY_MS, MUSIC_KEY, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
 import { CH1_SEQUENCES } from '../../src/ch1/script';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -102,7 +102,7 @@ describe('MusicPlayer', () => {
     const m = new MusicPlayer(f.backend, null);
     m.unlock();
     m.setCue('03');
-    vi.advanceTimersByTime(FADE_MS + 100);
+    vi.advanceTimersByTime(MIN_PLAY_MS);
     expect([...f.channels.keys()]).toEqual(['03']);
     m.setCue('05');
     vi.advanceTimersByTime(FADE_MS / 2);
@@ -117,6 +117,27 @@ describe('MusicPlayer', () => {
     expect(a.level).toBe(0);
     expect(b.level).toBe(1);
     expect(m.current).toBe('05');
+  });
+
+  it('a track plays at least 20s before a scene change switches it; then the scene at that moment decides', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.unlock();
+    m.setCue('03');
+    vi.advanceTimersByTime(5_000);
+    m.setCue('05');
+    vi.advanceTimersByTime(FADE_MS * 2);
+    expect(m.current).toBe('03'); // only 5s in: keep playing
+    m.setCue('06');
+    vi.advanceTimersByTime(MIN_PLAY_MS - 5_000 - FADE_MS * 2);
+    expect(m.current).toBe('06'); // at 20s: whatever the scene wants now
+    expect(f.channels.has('05')).toBe(false);
+    // Back to the same scene before the 20s are up: nothing changes, the track plays on.
+    m.setCue('04');
+    m.setCue('06');
+    vi.advanceTimersByTime(MIN_PLAY_MS + FADE_MS);
+    expect(m.current).toBe('06');
+    expect(f.channels.get('06')!.rewinds).toBe(1);
   });
 
   it('turning music off fades out, persists, and is remembered next time', () => {

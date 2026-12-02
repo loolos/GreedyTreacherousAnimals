@@ -7,7 +7,9 @@
  * - 浏览器不允许未经交互自动播放，所以第一次点击/按键之后才真正开始；
  * - 开关存在 localStorage，下次打开仍然记得；
  * - 切到后台标签页时暂停，回来再接着放；
- * - 剧情提示音（playSting）响起时场景音乐先让开，放完再淡回来。
+ * - 剧情提示音（playSting）响起时场景音乐先让开，放完再淡回来；
+ * - 一首曲子至少放满 MIN_PLAY_MS 才因为换场景而切走（作者 2026-12-02：切得太快）：没满就先接着放，
+ *   满了再看那时的场景该放什么；那时场景要的还是这一首，就接着放完。
  * 视图层只需要调用 music.setCue(氛围, 环境音)、music.playSting(提示音) 和 music.setEnabled(开/关)。
  */
 import { AMBIENTS, POOLS, SONGS, STINGS, type AmbientId, type CueId, type SongId, type StingId, type TrackDef } from './cues';
@@ -19,6 +21,8 @@ export const FADE_MS = 1200;
 export const DUCK_MS = 400;
 /** 两首曲子之间的安静空档。 */
 export const GAP_MS = 10_000;
+/** 换场景时，正在放的曲子至少要放满这么久才切走。 */
+export const MIN_PLAY_MS = 20_000;
 const FADE_STEP_MS = 50;
 const MASTER = 0.55;
 
@@ -66,6 +70,10 @@ export class MusicPlayer {
   private fresh = false;
   /** 一首放完、下一首还没开始的空档。 */
   private gapTimer: ReturnType<typeof setTimeout> | null = null;
+  /** 当前曲子开始放的时刻（Date.now），没在放时为 null。 */
+  private songStartedAt: number | null = null;
+  /** 场景换了、但当前曲子还没放满 MIN_PLAY_MS：到点再来看。 */
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
   /** 每个氛围上一次放的曲子（避免连着重复），也记录这个氛围是不是第一次来。 */
   private lastInCue = new Map<CueId, SongId>();
   private channels = new Map<AudioId, Channel>();
@@ -210,8 +218,15 @@ export class MusicPlayer {
     return next;
   }
 
+  /** 当前曲子还要放多久才满 MIN_PLAY_MS；没在放（空档里、还没开始、提示音盖着也算在放）就是 0。 */
+  private holdLeft(): number {
+    if (!this.song || !SONGS[this.song].loop || this.inGap || this.songStartedAt === null || this.fresh) return 0;
+    return MIN_PLAY_MS - (Date.now() - this.songStartedAt);
+  }
+
   private choose(cue: CueId | null): void {
     this.clearGap();
+    this.songStartedAt = null;
     this.songCue = cue;
     this.song = cue ? this.pick(cue) : null;
     this.playsLeft = this.song ? (SONGS[this.song] as { plays?: number }).plays ?? 1 : 0;
@@ -247,7 +262,19 @@ export class MusicPlayer {
     const on = this.enabled && this.unlocked;
     const cue = on ? this.cue : null;
     // 提示音只是让开，不换曲子；换了氛围或者关掉音乐才重新挑。
-    if (cue !== this.songCue) this.choose(cue);
+    // 换氛围时，正在放的曲子没放满 MIN_PLAY_MS 就先接着放（关音乐、片尾标题曲不等）。
+    const wait = cue !== this.songCue && cue !== null && SONGS[POOLS[cue][0]!].loop ? this.holdLeft() : 0;
+    if (cue !== this.songCue && wait <= 0) this.choose(cue);
+    if (wait > 0 && !this.holdTimer) {
+      this.holdTimer = setTimeout(() => {
+        this.holdTimer = null;
+        this.sync();
+      }, wait);
+    }
+    if (cue === this.songCue && this.holdTimer) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    }
     const audible = on && !this.sting;
     const wantSong: AudioId | null = audible && !this.inGap ? this.song : null;
     const wantAmbient: AudioId | null = audible && this.inGap && this.ambient ? `ambient:${this.ambient}` : null;
@@ -275,7 +302,10 @@ export class MusicPlayer {
         p.target = 1;
         p.fadeMs = FADE_MS;
       }
-      if (restart) p.ch.rewind();
+      if (restart) {
+        p.ch.rewind();
+        this.songStartedAt = Date.now();
+      }
       if (!this.hidden) p.ch.play();
     }
     this.startFading();
