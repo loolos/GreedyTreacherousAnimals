@@ -67,6 +67,7 @@ export const ch1ZhCN = {
   'street.debt.1': '哟，侦探先生，起得真早。',
   'street.debt.2': '兔、兔妈妈，早。',
   'street.debt.3': '三十个橡果，记得吧？上个月的面包，上上个月的蛋。',
+  'street.debt.3b': '再不还钱，下回要吃蛋，你自己下吧。',
   'street.debt.4': '记得记得，我这不正要去接一单大生意嘛。',
   'street.debt.5': '那就好。我这人最讲道理了，对讲道理的人。',
   'street.debt.6': '（她的眼神比狼还吓人。）',

@@ -83,6 +83,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     mom('smug', 'street.debt.1'),
     duck('worried', 'street.debt.2'),
     mom('scolding', 'street.debt.3'),
+    mom('scolding', 'street.debt.3b'),
     duck('worried', 'street.debt.4'),
     mom('sinister', 'street.debt.5'),
     duck('annoyed', 'street.debt.6'),
