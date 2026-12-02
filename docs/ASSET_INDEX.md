@@ -175,7 +175,7 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 状态：Draft，待作者验收。
 - 狼第一章补充表情：作者上传 `art_source/sheets/wolf_expressions_ch1.png`（三格），切出放 `art_source/portraits/wolf/`：左 gleeful（坏笑得意）、中 stunned（愣住）、右 nervous（冒汗心虚，需求外新增）。按 `portrait_config.json` 中 wolf 的单张覆盖参数导出 512×512 WebP，并登记解析层。需求中的 furious（暴怒）这批没有，仍缺。
 
-### 2026-12-02 — 猪老大头像与行走图
+### 2026-12-02 — 朱老大头像与行走图
 - 头像：作者上传 `art_source/sheets/pig_eldest_expressions.png`（上 3 下 2 共 5 格），按需求顺序切为 neutral（无精打采）、angry（愤愤不平）、sad（委屈垂头）、suspicious（狐疑）、shocked（震惊），存 `art_source/portraits/pig_eldest/`，用 `normalize_portraits.py` 导出 512×512 WebP（每格约 440–480 px，放大约 1.1 倍）。
 - 行走图：原图存 `art_source/sprites/pig_eldest/sprite_sheet.png`（3 列 × 4 行纯黑底，行：south、north、west、east），用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
 - 已在解析层登记，第一章实现时直接可用；状态 Draft，待作者验收。
