@@ -36,6 +36,7 @@
 | `story/ch1/flashback_jewelry.webp` | 第一章回忆：大半夜在北街小楼门前，老爷子把猪妈妈的首饰盒送给猫小姐；第 3 天交首饰时猫小姐回忆起来 |
 | `story/ch1/ending_blow.webp` | 第一章章末：狼一口气吹散茅草屋，老大抱头逃，角落灌木挂着带红印的借条（伏笔） |
 | `story/ch1/ending_smash.webp` | 第一章章末：狼暴怒砸烂木头屋，老大老二逃向砖屋，老三在门口招手 |
+| `story/ch1/ending_brick.webp` | 第一章章末：狼瘫坐在砖屋前，老爷子那份借据（红火漆印）糊在他脸上，三兄弟在窗后大笑 |
 | `story/ch1/pig_family_photo.webp` | 第一章砖头屋书房的旧全家福：老大站在左边、不像父亲（背面亲笔字用游戏文字显示） |
 
 ## 3. 其他

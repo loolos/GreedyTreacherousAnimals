@@ -49,7 +49,7 @@
 | ch1.flashback_jewelry | story/ch1/flashback_jewelry.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：大半夜在北街小楼门前，老爷子捧着猪妈妈的首饰盒送给猫小姐（阴影）；第 3 天交首饰时猫小姐回忆起来 |
 | ch1.ending_blow | story/ch1/ending_blow.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P1 | 章末插画（16:9）：狼一口气吹散茅草屋，纸片飞散，角落灌木挂着带红印的信封；章末吹房子时显示 |
 | ch1.ending_smash | story/ch1/ending_smash.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P1 | 章末插画（16:9）：狼气急败坏砸烂木头屋，老大老二逃向砖屋，老三在门口招手；章末砸房子时显示 |
-| ch1.ending_brick | story/ch1/ending_brick.webp | 1 | Missing | P1 | 章末插画（16:9）：三只小猪在砖屋窗后嘲笑，狼瘫坐，借条被风糊到脸上；剧情暂未调用 |
+| ch1.ending_brick | story/ch1/ending_brick.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P1 | 章末插画（16:9）：三只小猪在砖屋窗后大笑，狼瘫坐，老爷子那份借据（红火漆印）被风糊到脸上；章末狼认出借据前显示 |
 | mouse_townsfolk_m / _f.portraits | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ portraits/ | 6+6 | Draft（2026-12-02 导入，512×512，每人 6 个表情，待作者验收） | P2 | 群演田鼠居民对话；衣服用换色键平涂（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.9） |
 | mouse_townsfolk_m / _f.sprites | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ sprites/ | 12+12 | Draft（2026-12-02 导入，待作者验收） | P2 | 群演田鼠居民四方向 idle + step（§2.9） |
 | boar_worker.portraits | characters/boar_worker/portraits/ | 6 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 群演野猪工人对话（§2.9） |
