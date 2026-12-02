@@ -57,7 +57,7 @@ export const ch1ZhCN = {
   'hint.job_return': '把货款交给兔妈妈。',
   'hint.try_job': '去兔妈妈的店看看，她好像有活儿。',
   'hint.go_brothers': '朱家宅地里，木头屋找朱老二，砖头屋找朱老三。',
-  'hint.errand': '趁热把食盒送到茅草屋给朱老大。路上别耽搁，离黄鼠狼远点。',
+  'hint.errand': '趁热把食盒送到茅草屋给朱老大。路上黄鼠狼会来缠人，打跑他或者想办法躲开，别耽搁。',
   'hint.errand_return': '回砖头屋找朱老三领报酬。',
   'hint.clear': '去镇子西头的桥洞，把狼和黄鼠狼赶走。',
   'hint.clear_return': '回小巷找獾警察领钱。',

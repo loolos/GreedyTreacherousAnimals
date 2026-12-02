@@ -108,7 +108,6 @@ export const SHOP_PRICES: Readonly<Record<BrawlItem, number>> = { cake: 5, coffe
 
 export type ClearState = 'offered' | 'accepted' | 'cleared' | 'done';
 export const clearJob = (s: Ch1State): ClearState | undefined => s.flags['job.clear_01'] as ClearState | undefined;
-const bridgeCleared = (s: Ch1State) => clearJob(s) === 'cleared' || clearJob(s) === 'done';
 
 export function canBuy(s: Ch1State, item: BrawlItem): boolean {
   return !s.items.includes(item) && s.acorns >= SHOP_PRICES[item];
@@ -131,10 +130,12 @@ export function brawlSetup(s: Ch1State, id: BrawlId): BrawlSetup {
   }
   if (id === 'weasel_yard') {
     const w = npcPos('weasel');
+    // 从北边绕过来的话，开打时鸭子被拽回大路上（场地从大路那一行开始）。
+    const duck = { x: s.pos.x, y: Math.max(4, s.pos.y) };
     return {
       id,
-      duck: s.pos,
-      facing: dirBetween(s.pos, w),
+      duck,
+      facing: dirBetween(duck, w),
       foes: [{ id: 'weasel', kind: 'weasel', pos: w, facing: dirBetween(w, s.pos), nerve: 2 }],
       items,
     };
@@ -159,7 +160,8 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   // 货一送到，狼就揣着货去找黄鼠狼了（之后在桥洞）。
   if (npc.id === 'wolf') return job(s) === 'accepted';
   // After 「谁的地盘」 the weasel has left this part of town.
-  if (npc.id === 'weasel') return carryingMedicine(s) && !bridgeCleared(s) && !s.flags['ch1.weasel_beaten'];
+  // 送汤路上必定拦路，做没做「谁的地盘」都一样（作者 2026-12-02）。
+  if (npc.id === 'weasel') return carryingMedicine(s) && !s.flags['ch1.weasel_beaten'];
   // 第 2 天：狼在朱家院里闹完，被轰到镇子西头（他在别处有事时不在）。
   if (npc.id === 'wolf_yard') return day(s) === 2 && !s.flags['ch1.d2.wolf_scene'];
   if (npc.id === 'wolf_town') {
@@ -372,7 +374,8 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   if (carryingMedicine(s)) {
     if (s.scene === 'thatched' && isAdjacent(s.pos, npcPos('pig_eldest'))) return { id: 'thatched_medicine' };
     const weasel = NPCS.find((n) => n.id === 'weasel')!;
-    if (s.scene === 'thatched' && !s.flags['ch1.weasel_stopped'] && npcVisible(weasel, s) && isAdjacent(s.pos, weasel.pos)) {
+    if (s.scene === 'thatched' && !s.flags['ch1.weasel_stopped'] && npcVisible(weasel, s) && s.pos.x <= weasel.pos.x) {
+      // 绕不开：不管走大路还是北边木头屋门前，一过他那一列他就窜出来缠住。
       return { id: 'east_weasel', set: 'ch1.weasel_stopped' };
     }
     // A failed dodge: he still has hold of the duck, so the choice comes back.

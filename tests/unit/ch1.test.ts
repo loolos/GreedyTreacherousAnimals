@@ -429,15 +429,15 @@ describe('汤要凉了', () => {
     expect(ok.fx).toContainEqual({ type: 'story', id: 'thatched_medicine' });
   });
 
-  it('going round the weasel gets it there warm; 朱老大 drinks it and 老三 pays 15', () => {
-    const detour = [
-      ...roadTo(17, 13),
-      { x: 13, y: 3 }, { x: 12, y: 3 }, { x: 11, y: 3 }, { x: 11, y: 4 },
-      ...roadTo(11, 4),
-    ];
-    const r = route(accepted(), detour);
+  it('going round by the wooden house does not help: he still darts out', () => {
+    const detour = [...roadTo(17, 13), { x: 13, y: 3 }, { x: 12, y: 3 }];
+    const r = route(accepted(), detour, [0]);
+    expect(r.fx).toContainEqual({ type: 'story', id: 'east_weasel' });
+  });
+
+  it('fight him off, deliver it warm; 朱老大 drinks it and 老三 pays 15', () => {
+    const r = route(accepted(), roadTo(17, 4), [0]);
     expect(r.cold).toBe(false);
-    expect(r.fx).not.toContainEqual({ type: 'story', id: 'east_weasel' });
     expect(r.fx).toContainEqual({ type: 'story', id: 'thatched_medicine' });
     let s = r.s;
     expect(s.flags['job.errand_01']).toBe('delivered');
@@ -492,13 +492,13 @@ describe('谁的地盘', () => {
     expect(currentHint(base('accepted'))).toBe('hint.clear');
   });
 
-  it('after clearing the bridge the police pay 25 and the weasel is gone from the 朱家宅地', () => {
+  it('after clearing the bridge the police pay 25; the weasel still waylays the soup errand', () => {
     const cleared = { ...base('cleared'), scene: 'alley' as const, pos: { x: 2, y: 3 } };
     expect(currentHint(cleared)).toBe('hint.clear_return');
     const paid = act(cleared, { type: 'interact', target: 'badger_1' }).s;
     expect(paid.flags['job.clear_01']).toBe('done');
     expect(paid.acorns).toBe(5 + 25);
     const errand: Ch1State = { ...paid, scene: 'thatched', pos: { x: 13, y: 4 }, flags: { ...paid.flags, 'job.errand_01': 'accepted' }, items: ['medicine'], heat: 10 };
-    expect(act(errand, { type: 'step', dir: 'left' }).fx).not.toContainEqual({ type: 'story', id: 'east_weasel' });
+    expect(act(errand, { type: 'step', dir: 'left' }).fx).toContainEqual({ type: 'story', id: 'east_weasel' });
   });
 });
