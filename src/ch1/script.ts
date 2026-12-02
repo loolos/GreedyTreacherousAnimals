@@ -71,6 +71,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     mate('confused', 'home.intro.7'),
     duck('smug', 'home.intro.8'),
     mate('happy', 'home.intro.9'),
+    duck('annoyed', 'home.intro.10'),
+    mate('confused', 'home.intro.11'),
   ],
   home_bills: [duck('worried', 'home.bills')],
   home_fridge: [nar('home.fridge')],
