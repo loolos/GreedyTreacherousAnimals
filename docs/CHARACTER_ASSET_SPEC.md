@@ -48,6 +48,14 @@ public/assets/characters/<character_id>/
 5. 打包并提交素材，更新索引；不因新增角色自动扩大游戏范围。
 目前已设计头像的上传和解压状态未独立核验。最近的小兔子行走示意不是兔妈妈正式素材，且带背景，仅供风格参考。
 
+## 素材统一化流程（头像）
+新一批头像尺寸、边框或构图不一致时，用脚本统一导出，不手工逐张修改。需要 Python 3 与 Pillow（`pip install Pillow`）。
+1. 原图放入 `art_source/portraits/<character_id>/`，文件名即最终表情名（如 `neutral.webp`）。该目录在 `public/` 之外，原图保留但不随游戏发布；替换原图前先确认不覆盖已验收素材。
+2. 在 `tools/art/portrait_config.json` 的 `characters` 下为新角色添加条目（不加则用默认：去边框后居中裁成最大正方形）。可调 `focus`（裁切中心，0–1）、`scale`（正方形占短边比例）、`inset`（去边框后再内缩，去掉圆角）；个别图片可在 `files.<文件名>` 下单独覆盖。
+3. 先预览：`python3 tools/art/normalize_portraits.py --character <character_id> --dry-run --contact-sheet /tmp/portraits.png`，查看前后对照图，确认眼睛、嘴部及缺口兔耳等外貌锚点未被裁掉，且与已有角色头部比例接近。
+4. 正式导出：去掉 `--dry-run` 再运行。脚本自动去除外圈纯色/纸张边框，裁成正方形，LANCZOS 缩放为 512×512，导出 WebP（quality 90）到 `public/assets/characters/<character_id>/portraits/`，文件名不变。报告中标注 `UPSCALE` 的图片为放大导出，清晰度有限，应在索引中注明，并优先向作者索取更大原图。
+5. 在 [ASSET_INDEX.md](ASSET_INDEX.md) 更新尺寸、原图尺寸及导入记录；状态仍为 Draft，待作者验收后再标 Ready。
+
 ## 特殊剧情插画（Story CG）
 独立于角色素材，按剧情事件组织，用于关键情节和多个角色互动。普通对话仍使用立绘，地图仍使用四方向小人。CG保持角色外貌、服装及水彩墨线风格一致；建议16:9横图，无内嵌对白文字，可在同一张图上播放多轮对白。建议路径 public/assets/story/<chapter_id>/<scene_id>.webp。剧情触发时显示，结束后返回地图。首版建议1–3张，非每角色必备资源。兔妈妈威胁狼为候选场景，尚未生成正式CG。
 

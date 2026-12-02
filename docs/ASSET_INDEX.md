@@ -6,8 +6,8 @@
 
 | 资源ID（组） | 目标路径（相对 public/assets/） | 数量 | 状态 | 优先级 | 用途 |
 |---|---|---:|---|---|---|
-| rabbit_mother.portraits | characters/rabbit_mother/portraits/ | 13 | Draft（已导入，待作者验收） | P0 | 对话 |
-| wolf.portraits | characters/wolf/portraits/ | 3 | Draft（已导入，待作者验收） | P0 | 对话 |
+| rabbit_mother.portraits | characters/rabbit_mother/portraits/ | 13 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
+| wolf.portraits | characters/wolf/portraits/ | 3 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
 | rabbit_mother.sprites.idle | characters/rabbit_mother/sprites/ | 4 | Missing | P0 | 四方向站立 |
 | wolf.sprites.idle | characters/wolf/sprites/ | 4 | Missing | P0 | 四方向站立 |
 | rabbit_mother.sprites.walk | characters/rabbit_mother/sprites/ | 8 | Missing | P1 | 每方向两张迈步帧 |
@@ -24,30 +24,36 @@
 使用 Python PIL 逐一打开 `public/assets/` 下全部 WebP 文件，均可正常解码；全部为 RGB 模式（无 Alpha 通道）。
 
 ### rabbit_mother.portraits（13 张，Draft）
-| 文件 | 尺寸 | 模式 |
-|---|---|---|
-| portraits/neutral.webp | 384×341 | RGB |
-| portraits/happy.webp | 384×341 | RGB |
-| portraits/smug.webp | 384×341 | RGB |
-| portraits/suspicious.webp | 384×341 | RGB |
-| portraits/surprised.webp | 384×341 | RGB |
-| portraits/thinking.webp | 384×341 | RGB |
-| portraits/worried.webp | 384×341 | RGB |
-| portraits/dismissive.webp | 384×341 | RGB |
-| portraits/snarl.webp | 384×341 | RGB |
-| portraits/furious.webp | 384×342 | RGB |
-| portraits/intimidating.webp | 384×342 | RGB |
-| portraits/scolding.webp | 384×342 | RGB |
-| portraits/sinister.webp | 384×342 | RGB |
+2026-12-01 已按规范统一为 512×512 WebP（见“导入记录”）；原图移至 `art_source/portraits/rabbit_mother/`，不随 `public/` 发布。
+
+| 文件 | 当前尺寸 | 原图尺寸 | 模式 |
+|---|---|---|---|
+| portraits/neutral.webp | 512×512 | 384×341 | RGB |
+| portraits/happy.webp | 512×512 | 384×341 | RGB |
+| portraits/smug.webp | 512×512 | 384×341 | RGB |
+| portraits/suspicious.webp | 512×512 | 384×341 | RGB |
+| portraits/surprised.webp | 512×512 | 384×341 | RGB |
+| portraits/thinking.webp | 512×512 | 384×341 | RGB |
+| portraits/worried.webp | 512×512 | 384×341 | RGB |
+| portraits/dismissive.webp | 512×512 | 384×341 | RGB |
+| portraits/snarl.webp | 512×512 | 384×341 | RGB |
+| portraits/furious.webp | 512×512 | 384×342 | RGB |
+| portraits/intimidating.webp | 512×512 | 384×342 | RGB |
+| portraits/scolding.webp | 512×512 | 384×342 | RGB |
+| portraits/sinister.webp | 512×512 | 384×342 | RGB |
+
+兔妈妈原图仅 384×341/342，去边框后有效画面约 314–318 px，统一时放大约 1.6 倍（LANCZOS，无 AI 超分），细节较原生 512 图偏软；如需更清晰，可待作者提供更高分辨率原图后重新导出。
 
 文件名与 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 所列 13 种表情一致。
 
 ### wolf.portraits（3 张，Draft）
-| 文件 | 尺寸 | 模式 |
-|---|---|---|
-| portraits/menacing.webp | 724×724 | RGB |
-| portraits/fearful.webp | 724×724 | RGB |
-| portraits/wary.webp | 724×724 | RGB |
+2026-12-01 已按规范统一为 512×512 WebP；原图移至 `art_source/portraits/wolf/`。
+
+| 文件 | 当前尺寸 | 原图尺寸 | 模式 |
+|---|---|---|---|
+| portraits/menacing.webp | 512×512 | 724×724 | RGB |
+| portraits/fearful.webp | 512×512 | 724×724 | RGB |
+| portraits/wary.webp | 512×512 | 724×724 | RGB |
 
 文件名与规范一致（v2 素材包已将旧名 afraid→fearful、nervous→wary）。
 
@@ -67,8 +73,8 @@
 | characters/wolf/reference/a_horizontal_triptych_illustration_in_the_same_det.webp | 2172×724 | RGB | 三联表情原图 |
 | reference/sprites/rabbit_walk_concept.webp | 1536×1024 | RGB | 小兔子行走示意；背景不透明、服装与兔妈妈不同，不可作为 sprite 使用 |
 
-### 已知问题（未修改图片）
-- 头像尺寸与规范不一致：规范建议统一 512×512 WebP；兔妈妈头像为 384×341/342（非正方形，且高度存在 1px 差异），狼头像为 724×724。两角色头像尺寸互不统一，最终导出时需按规范统一，本次未缩放或修改任何图片。
+### 已知问题
+- 头像尺寸（已解决）：已于 2026-12-01 统一为 512×512 WebP（见“导入记录”）。原兔妈妈头像为 384×341/342、狼头像为 724×724；兔妈妈一组为放大导出，清晰度略低于狼。
 - 所有文件均为 RGB，无透明通道；对头像与 CG 不构成问题，但说明目前仓库中没有任何可用的透明地图小人。
 - 两张小人/行走概念图均为不透明背景，行走示意的服装与兔妈妈设定不同，仅供风格参考。
 - 参考图文件名为生成工具的截断描述（如 `a_detailed_illustration_sheet_a_3x4_grid_of_12_cl.webp`），可待作者决定是否重命名。
@@ -87,3 +93,11 @@
 - 与旧包差异：狼头像 afraid→fearful、nervous→wary（与规范命名一致）；新增 `story/prologue/rabbit_wolf_confrontation.webp` 与 `reference/sprites/rabbit_walk_concept.webp`。
 - 素材包附带说明要点（原 ASSET_IMPORT_README.md，未保留在仓库根目录）：解压至仓库根目录并保留 `public/assets` 路径；覆盖前先检查现有文件；行走概念仅为参考，不是正式 sprite sheet（服装不同、背景不透明）；两角色最终透明四方向小人仍待制作；本包不含应用代码或部署改动。
 - 核验：见上文“核验结果”。状态均为 Draft 或仅参考，待作者验收；未标记任何 Ready。
+
+### 2026-12-01 — 头像统一化（512×512）
+- 原图：`public/assets/characters/{rabbit_mother,wolf}/portraits/*.webp` 原样移至 `art_source/portraits/<character_id>/`（不在 `public/` 下，不随游戏发布），文件名不变。
+- 处理：运行 `python3 tools/art/normalize_portraits.py`（参数见 `tools/art/portrait_config.json`）。自动去除外圈暖色纸张边框并略微内缩以去掉圆角，按角色焦点裁成正方形，LANCZOS 缩放至 512×512，导出 WebP（quality 90），写回原路径、原文件名，资源ID不变。
+- 裁切：兔妈妈取去边框后整幅高度、水平居中（focus 0.5/0.5，scale 1.0）；狼取去边框后短边的 90%、焦点略偏上（focus 0.5/0.45，scale 0.9），使两角色头部在画面中的比例接近。兔耳尖可能被略裁，缺口兔耳、眼睛、嘴部均保留。
+- 质量：兔妈妈 13 张由约 314–318 px 有效画面放大约 1.6 倍，细节偏软；狼 3 张由 608 px 缩小。未使用任何 AI/联网超分。
+- 输出已不含纸张边框；对话框边框由游戏界面统一绘制（待实现时决定）。
+- 状态：仍为 Draft，待作者验收；未标记任何 Ready。

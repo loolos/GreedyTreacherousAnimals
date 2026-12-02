@@ -29,4 +29,5 @@ public/assets/
   reference/
     sprites/          # 行走概念参考图，非正式素材
 ```
+头像原图保存在 `art_source/portraits/<id>/`（不随游戏发布），统一导出脚本见 `tools/art/`（流程见 CHARACTER_ASSET_SPEC.md“素材统一化流程”）。
 四方向地图小人（`characters/<id>/sprites/`）尚未制作。素材状态以 [ASSET_INDEX.md](docs/ASSET_INDEX.md) 为准。
