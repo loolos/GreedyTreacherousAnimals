@@ -4,7 +4,7 @@
 
 | 角色 | 中文口吻 | English voice | 例句 |
 |---|---|---|---|
-| 兔妈妈 Judy | 平时很亲切，自称「阿姨」，爱用「呀、呢、哦、好不好」，像街坊阿姨哄小孩。只有目露凶光、威胁人的时候（sinister / intimidating / furious 表情）才一下子冷下来：短句、一字一顿、不带语气词。 | Sweet neighborhood auntie: “dear”, “sweetie”, calls herself “Auntie”, soft hedges. When she threatens, the warmth drops out: short clipped sentences, full stops between words. | 「帮阿姨跑趟腿好不好？」→「别、拆。」 / “Would you run a little errand for Auntie?” → “Don’t. Open. It.” |
+| 兔妈妈 Judy | 永远是最温柔的阿姨腔：自称「阿姨」，叫人「宝贝、乖」，爱用「呀、呢、哦、好不好」。目露凶光（sinister / intimidating / furious 表情）的时候语气一点都不变，还是那么甜，只是说出来的是最狠的话（拔牙、缝嘴、挖坑、让你去陪你哥）。反差就是她的可怕之处（作者 2026-12-02）。 | Always the sweetest auntie: “sweetie”, “dear”, “good boy”, calls herself “Auntie”. When her eyes go cold the tone never changes — same sugar, but the words turn vicious (pulling teeth, sewing beaks shut, digging holes). The contrast is the menace. | 「哪条做不到呀，阿姨就只好亲手把你的嘴巴缝起来了，好不好？」 / “Break one, and Auntie will have to sew that pretty beak shut herself. All right, dear?” |
 | 朱老大 Hector | 粗声粗气，自称「老子」，说「他娘的」「关你屁事」「死老头子」，句子短、爱骂人、爱吐口水「呸」，咳嗽不断。 | Gruff and crude: “hell”, “damn”, “kicked the bucket”, “croaked”, drops words, short angry sentences. | 「关你屁事！」 / “None of your damn business!” |
 | 朱老二 Barnaby | 精明生意人，三句不离买卖、账本、利息、赊账、价钱好商量，客气里透着算计，喜欢把事情说成「这笔买卖」「这账」。 | Smooth shopkeeper: “naturally”, “a modest rate of interest”, “the books balance”, “time is acorns”; polite on the surface, always pricing things. | 「这账，清清楚楚。」 / “The books balance.” |
 | 朱老三 Percy | 亲切、客气、像个老实孩子：「您」「您好您好」「快请进」「您慢点儿」「有空常来坐坐」。慌的时候结巴、重复，但从不粗鲁。 | Warm, polite, eager to please: “Oh, hello, hello!”, “please, come in”, “mind your step”. When rattled he repeats himself, never swears. | 「有空常来坐坐，我给您留碗汤。」 / “Drop by any time — I’ll save you a bowl of soup.” |
