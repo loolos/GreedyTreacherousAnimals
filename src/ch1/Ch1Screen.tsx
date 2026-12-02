@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PLACEHOLDER_GLYPH, resolveAsset } from '../assets/resolver';
-import { AssetImage } from '../ui/AssetImage';
 import { CgImage } from '../ui/CgImage';
 import type { Dir } from '../domain/types';
 import type { KeyValueStorage } from '../persistence/save';
