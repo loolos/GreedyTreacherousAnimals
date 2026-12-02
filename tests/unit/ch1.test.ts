@@ -31,6 +31,9 @@ function play(s: Ch1State, seq: Sequence, choices: number[]): Ch1State {
       case 'choice':
         step.options[choices.shift() ?? 0]!.then.forEach(exec);
         return;
+      case 'chance': // tests pick the outcome like a choice: 0 = it works, 1 = it doesn't
+        ((choices.shift() ?? 0) === 0 ? step.then : step.else).forEach(exec);
+        return;
       case 'ifFlag':
         (cur.flags[step.flag] === step.eq ? step.then : (step.else ?? [])).forEach(exec);
         return;
@@ -141,6 +144,9 @@ describe('chapter 1 opening', () => {
     expect(r.effects).toEqual([{ type: 'story', id: 'street_alley_blocked' }]);
     s = walk(s, { x: 20, y: 8 });
     expect(s.scene).toBe('thatched');
+    expect(s.flags['ch1.case_accepted']).toBeUndefined(); // 朱老大 has to be talked to
+    expect(applyCh1(walk(s, { x: 10, y: 3 }, true), { type: 'interact', target: 'pig_second' }).effects).toEqual([{ type: 'story', id: 'east_second_before' }]);
+    s = brief(s);
     expect(s.flags['ch1.case_accepted']).toBe('yes');
     expect(currentHint(s)).toBe('hint.go_brothers');
   });
@@ -188,6 +194,7 @@ describe('老主顾的货', () => {
       expect(delivered.flags['job.goods_01']).toBe('delivered');
       expect(delivered.flags['job.goods_01.collect']).toBe(flag);
       expect(delivered.items).toEqual(['payment']);
+      expect(npcsIn(delivered).map((n) => n.id)).not.toContain('wolf'); // off to smoke it with the weasel
       expect(stealthActive(delivered)).toBe(false);
       // Back to the rabbit.
       let b = walk(delivered, { x: 5, y: 0 });
@@ -197,7 +204,7 @@ describe('老主顾的货', () => {
       expect(b.flags['job.goods_01']).toBe('done');
       expect(b.acorns).toBe(25);
       expect(b.items).toEqual([]);
-      b = walk(b, { x: 20, y: 8 });
+      b = brief(walk(b, { x: 20, y: 8 }));
       expect(b.flags['ch1.case_accepted']).toBe('yes');
       expect(b.ended).toBe(false); // the day only ends in bed
     }
@@ -256,10 +263,15 @@ describe('badger police after the delivery', () => {
   });
 });
 
+/** Walk up to 朱老大 and take the case (it no longer starts by itself). */
+function brief(s: Ch1State): Ch1State {
+  return act(walk(s, { x: 4, y: 5 }, true), { type: 'interact', target: 'pig_eldest' }).s;
+}
+
 /** From the start into the 朱家宅地 with the case taken. */
 const toEastRoad = (): Ch1State => {
   const s = walk(start(), { x: 4, y: 7 });
-  return walk(s, { x: 20, y: 8 });
+  return brief(walk(s, { x: 20, y: 8 }));
 };
 
 describe('day 1: the brothers and going to bed', () => {
@@ -378,11 +390,11 @@ describe('汤要凉了', () => {
   };
 
   /** Walks a list of tiles one step at a time, collecting effects. */
-  const route = (s: Ch1State, tiles: Pos[]) => {
+  const route = (s: Ch1State, tiles: Pos[], choices: number[] = []) => {
     let cur = s;
     const fx: Ch1Effect[] = [];
     for (const p of tiles) {
-      const r = act(cur, { type: 'step', dir: dirBetween(cur.pos, p) });
+      const r = act(cur, { type: 'step', dir: dirBetween(cur.pos, p) }, choices);
       cur = r.s;
       fx.push(...r.fx);
       if (r.fx.some((e) => e.type === 'cooled') || medicineCold(cur)) return { s: cur, fx, cold: true };
@@ -392,16 +404,29 @@ describe('汤要凉了', () => {
   const roadTo = (fromX: number, toX: number) =>
     Array.from({ length: fromX - toX }, (_, i) => ({ x: fromX - 1 - i, y: 4 }));
 
-  it('the budget is the shortest route plus the slack, and the weasel costs more than the slack', () => {
+  it('the budget is the shortest route plus the slack; one slip-up with the weasel fits in it, two do not', () => {
     const s = accepted();
     expect(s.heat).toBe(13 + ERRAND_SLACK);
-    expect(WEASEL_DELAY).toBeGreaterThan(ERRAND_SLACK);
+    expect(WEASEL_DELAY).toBeLessThan(ERRAND_SLACK);
+    expect(2 * WEASEL_DELAY).toBeGreaterThan(ERRAND_SLACK);
   });
 
-  it('straight down the road the weasel holds the duck up and the medicine goes cold', () => {
-    const r = route(accepted(), roadTo(17, 4));
+  it('fighting the weasel off costs a little warmth, and he is gone', () => {
+    const r = route(accepted(), roadTo(17, 4), [0]);
     expect(r.fx).toContainEqual({ type: 'story', id: 'east_weasel' });
+    expect(r.cold).toBe(false);
+    expect(r.fx).toContainEqual({ type: 'story', id: 'thatched_medicine' });
+  });
+
+  it('slipping away can fail; each failure costs warmth and he keeps hold', () => {
+    // dodge → fails, dodge → fails, dodge → works: two failures and the soup goes cold on the way.
+    const r = route(accepted(), roadTo(17, 4), [1, 1, 1, 1, 1, 0]);
+    expect(r.fx).toContainEqual({ type: 'story', id: 'east_weasel_cling' });
     expect(r.cold).toBe(true);
+    // One failure is fine.
+    const ok = route(accepted(), roadTo(17, 4), [1, 1, 1, 0]);
+    expect(ok.cold).toBe(false);
+    expect(ok.fx).toContainEqual({ type: 'story', id: 'thatched_medicine' });
   });
 
   it('going round the weasel gets it there warm; 朱老大 drinks it and 老三 pays 15', () => {

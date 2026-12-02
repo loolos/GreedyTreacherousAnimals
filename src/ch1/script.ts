@@ -22,6 +22,9 @@ export type FlagKey =
   | 'ch1.met_second'
   | 'ch1.met_third'
   | 'ch1.weasel_stopped'
+  /** The weasel has hold of the duck on the errand ('yes' until fought off or slipped). */
+  | 'ch1.weasel_cling'
+  | 'ch1.weasel_beaten'
   | 'job.errand_01'
   | 'job.clear_01'
   | 'job.goods_01'
@@ -58,6 +61,8 @@ export type Step =
   | { readonly k: 'brawl'; readonly id: BrawlId }
   /** Changes the medicine's remaining warmth (steps left) during 「汤要凉了」. */
   | { readonly k: 'heat'; readonly delta: number }
+  /** A coin toss: `then` with probability `p`, otherwise `else`. */
+  | { readonly k: 'chance'; readonly p: number; readonly then: Sequence; readonly else: Sequence }
   /** A short one-shot music cue (the scene music steps aside while it plays). */
   | { readonly k: 'sting'; readonly id: StingId }
   /** Moves the duck to another place (behind a fade): a new day starts at home. */
@@ -72,7 +77,8 @@ export type Ch1EventId =
   | 'home_bed_case' | 'home_sleep'
   | 'thatched_brief' | 'thatched_pig' | 'thatched_cracks' | 'thatched_medicine'
   | 'east_second' | 'east_second_again' | 'east_third' | 'east_third_again' | 'east_third_waiting'
-  | 'east_third_pay' | 'east_third_done' | 'east_weasel' | 'east_weasel_again'
+  | 'east_third_pay' | 'east_third_done' | 'east_weasel' | 'east_weasel_again' | 'east_weasel_cling'
+  | 'east_second_before' | 'east_third_before'
   | 'alley_enter' | 'alley_deliver' | 'alley_wolf_threat' | 'alley_wolf_beat'
   | 'alley_police' | 'alley_police_beat' | 'alley_police_again'
   | 'alley_police_offer' | 'alley_police_go' | 'alley_police_pay'
@@ -95,8 +101,50 @@ const third = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_th
 const weasel = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'weasel', expr, text });
 const TALKED: Step = { k: 'set', flag: 'ch1.police_talked', value: 'yes' };
 
-/** Steps of warmth the weasel costs when he catches the duck carrying the medicine. */
-export const WEASEL_DELAY = 4;
+/** Steps of warmth lost each time the duck fails to slip away from the weasel, and for fighting him. */
+export const WEASEL_DELAY = 2;
+/** Chance that trying to slip past the weasel works (作者 2026-12-02：躲开有 60% 会失败). */
+export const DODGE_CHANCE = 0.4;
+
+/** The weasel has the duck by the sleeve: fight him off, or try to slip away. */
+const WEASEL_CHOICE: Sequence = [
+  {
+    k: 'choice',
+    options: [
+      {
+        text: 'east.weasel.choice.fight',
+        then: [
+          duck('annoyed', 'east.weasel.fight.1'),
+          { k: 'brawl', id: 'weasel_yard' },
+          weasel('fearful', 'east.weasel.fight.2'),
+          nar('east.weasel.fight.3'),
+          { k: 'set', flag: 'ch1.weasel_cling', value: 'no' },
+          { k: 'set', flag: 'ch1.weasel_beaten', value: 'yes' },
+          { k: 'heat', delta: -WEASEL_DELAY },
+          { k: 'toast', text: 'ui.toast.heat_lost' },
+        ],
+      },
+      {
+        text: 'east.weasel.choice.dodge',
+        then: [
+          nar('east.weasel.dodge.try'),
+          {
+            k: 'chance',
+            p: DODGE_CHANCE,
+            then: [nar('east.weasel.dodge.ok'), weasel('angry', 'east.weasel.5'), { k: 'set', flag: 'ch1.weasel_cling', value: 'no' }],
+            // Still caught: the trigger fires again right after, with the same choice.
+            else: [
+              weasel('angry', 'east.weasel.dodge.fail'),
+              nar('east.weasel.dodge.fail.2'),
+              { k: 'heat', delta: -WEASEL_DELAY },
+              { k: 'toast', text: 'ui.toast.heat_lost' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
 
 /** Going to bed at the end of day 2: the playable part of chapter 1 ends here for now. */
 const ENDING: Sequence = [nar('d2.end'), { k: 'fade', on: true }, { k: 'end' }];
@@ -348,12 +396,13 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('annoyed', 'east.weasel.2'),
     weasel('neutral', 'east.weasel.3'),
     duck('annoyed', 'east.weasel.4'),
-    weasel('angry', 'east.weasel.5'),
-    nar('east.weasel.6'),
-    { k: 'heat', delta: -WEASEL_DELAY },
-    { k: 'toast', text: 'ui.toast.heat_lost' },
+    { k: 'set', flag: 'ch1.weasel_cling', value: 'yes' },
+    ...WEASEL_CHOICE,
   ],
+  east_weasel_cling: [weasel('neutral', 'east.weasel.cling'), ...WEASEL_CHOICE],
   east_weasel_again: [weasel('angry', 'east.weasel.again')],
+  east_second_before: [second('sly', 'east.second.before')],
+  east_third_before: [third('neutral', 'east.third.before')],
 
   // —— 4. 小巷 ——
   alley_enter: [nar('alley.enter.1'), duck('worried', 'alley.enter.2')],

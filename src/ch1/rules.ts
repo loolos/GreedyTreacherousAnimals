@@ -129,6 +129,16 @@ export function brawlSetup(s: Ch1State, id: BrawlId): BrawlSetup {
       items,
     };
   }
+  if (id === 'weasel_yard') {
+    const w = npcPos('weasel');
+    return {
+      id,
+      duck: s.pos,
+      facing: dirBetween(s.pos, w),
+      foes: [{ id: 'weasel', kind: 'weasel', pos: w, facing: dirBetween(w, s.pos), nerve: 2 }],
+      items,
+    };
+  }
   const collect = s.flags['job.goods_01.collect'];
   const wolfNerve = collect === 'threat' ? 3 : collect === 'beat' ? 1 : 2;
   return {
@@ -146,9 +156,10 @@ export function brawlSetup(s: Ch1State, id: BrawlId): BrawlSetup {
 // —— NPCs & patrols ——
 
 export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
-  if (npc.id === 'wolf') return job(s) === 'accepted' || job(s) === 'delivered';
+  // 货一送到，狼就揣着货去找黄鼠狼了（之后在桥洞）。
+  if (npc.id === 'wolf') return job(s) === 'accepted';
   // After 「谁的地盘」 the weasel has left this part of town.
-  if (npc.id === 'weasel') return carryingMedicine(s) && !bridgeCleared(s);
+  if (npc.id === 'weasel') return carryingMedicine(s) && !bridgeCleared(s) && !s.flags['ch1.weasel_beaten'];
   // 第 2 天：狼在朱家院里闹完，被轰到镇子西头（他在别处有事时不在）。
   if (npc.id === 'wolf_yard') return day(s) === 2 && !s.flags['ch1.d2.wolf_scene'];
   if (npc.id === 'wolf_town') {
@@ -288,9 +299,12 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
     case 'roommate': return day(s) === 2 ? 'd2_roommate' : 'home_roommate';
     case 'rabbit': return rabbitEvent(s);
     case 'pig_eldest':
+      // 委托要跟朱老大说话才开始，进院子不会自动开聊。
+      if (!caseAccepted(s)) return 'thatched_brief';
       if (carryingMedicine(s)) return 'thatched_medicine';
       return day(s) === 2 ? 'd2_eldest' : 'thatched_pig';
     case 'pig_second':
+      if (!caseAccepted(s)) return 'east_second_before';
       if (!s.flags['ch1.met_second']) return 'east_second';
       return day(s) === 2 ? 'd2_second' : 'east_second_again';
     case 'pig_third': return thirdEvent(s);
@@ -314,6 +328,7 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
 }
 
 function thirdEvent(s: Ch1State): Ch1EventId {
+  if (!caseAccepted(s)) return 'east_third_before';
   if (!s.flags['ch1.met_third']) return 'east_third';
   if (day(s) === 2 && !carryingMedicine(s) && errand(s) !== 'delivered') {
     if (s.flags['ch1.d2.third_confronted']) return 'd2_third_again';
@@ -342,7 +357,6 @@ function policeEvent(s: Ch1State): Ch1EventId {
 function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   if (s.scene === 'duck_home' && !s.flags['ch1.intro_seen']) return { id: 'home_intro', set: 'ch1.intro_seen' };
   if (s.scene === 'street' && !s.flags['ch1.debt_seen']) return { id: 'street_debt', set: 'ch1.debt_seen' };
-  if (s.scene === 'thatched' && !caseAccepted(s)) return { id: 'thatched_brief' };
   // 第 2 天一进朱家院子，就撞上狼在闹事（旗标在演出里、狼被轰走时才设）。
   if (s.scene === 'thatched' && day(s) === 2 && !s.flags['ch1.d2.wolf_scene']) return { id: 'd2_wolf_scene' };
   if (s.scene === 'alley' && carryingGoods(s)) {
@@ -357,6 +371,8 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
     if (s.scene === 'thatched' && !s.flags['ch1.weasel_stopped'] && npcVisible(weasel, s) && isAdjacent(s.pos, weasel.pos)) {
       return { id: 'east_weasel', set: 'ch1.weasel_stopped' };
     }
+    // A failed dodge: he still has hold of the duck, so the choice comes back.
+    if (s.flags['ch1.weasel_cling'] === 'yes' && npcVisible(weasel, s) && (s.heat ?? 0) > 0) return { id: 'east_weasel_cling' };
   }
   return null;
 }

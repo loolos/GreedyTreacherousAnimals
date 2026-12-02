@@ -149,9 +149,11 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             camera={view.camera}
             stepMs={view.stepMs}
             tapMarker={view.tapMarker}
+            tapFlash={view.tapFlash}
             onTap={(p) => ctrl.tapTile(p)}
             brawl={brawl}
             brawlBeat={view.brawlBeat}
+            brawlEvents={view.brawlEvents}
           />
         )}
         {brawl && !view.failed && brawl.items.length > 0 && (
