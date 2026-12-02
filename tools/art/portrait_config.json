@@ -7,17 +7,33 @@
     "trim_threshold": 60,
     "trim_coverage": 0.5,
     "inset": 0.02,
-    "focus": [0.5, 0.5],
+    "focus": [
+      0.5,
+      0.5
+    ],
     "scale": 1.0
   },
   "characters": {
     "rabbit_mother": {
-      "focus": [0.5, 0.5],
+      "focus": [
+        0.5,
+        0.5
+      ],
       "scale": 1.0
     },
     "wolf": {
-      "focus": [0.5, 0.45],
+      "focus": [
+        0.5,
+        0.45
+      ],
       "scale": 0.9
+    },
+    "duck_detective": {
+      "focus": [
+        0.5,
+        0.42
+      ],
+      "scale": 1.0
     }
   }
 }

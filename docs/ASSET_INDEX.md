@@ -26,8 +26,8 @@
 | rabbit_mother.reference | characters/rabbit_mother/reference/ | 3 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
 | wolf.reference | characters/wolf/reference/ | 1 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
 | reference.sprites.rabbit_walk_concept | reference/sprites/rabbit_walk_concept.webp | 1 | 仅参考（非正式素材） | — | 行走风格参考 |
-| duck_detective.portraits | characters/duck_detective/portraits/ | 8 | Missing | P0 | 第一章主角对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| duck_detective.sprites | characters/duck_detective/sprites/ | 12 | Missing | P0 | 四方向 idle + step；idle 优先（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_detective.portraits | characters/duck_detective/portraits/ | 8 | Draft（2026-12-02 导入，512×512，自 2×4 拼图切出并放大约 1.44 倍，待作者验收） | P0 | 第一章主角对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| duck_detective.sprites | characters/duck_detective/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step；idle 优先（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | duck_roommate.portraits | characters/duck_roommate/portraits/ | 3 | Missing | P1 | 开场对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | duck_roommate.sprites | characters/duck_roommate/sprites/ | 12 | Missing | P1 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_eldest.portraits | characters/pig_eldest/portraits/ | 5 | Missing | P0 | 委托人对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
@@ -148,3 +148,8 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 - 作者提供的两张封面原图（PNG）存于 `art_source/covers/`，不随 `public/` 发布；游戏用 WebP（quality 84，原尺寸）：`cover_fairytale.webp` 1672×941（约 270 KB），`cover_gta_grid.webp` 1086×1448（约 520 KB）。
 - 开始画面：全屏铺满（cover）。横屏时标题与按钮放在右上方空白天空；竖屏时裁切偏左（object-position 22%），保留小屋与兔妈妈，标题在上、按钮在下。
 - 序章结尾：黑底渐显海报，再出现「GTA → Greedy Treacherous Animals」。竖屏为上图下字；横屏为左图右字，背后铺一层模糊放大的同图作衬底，避免左右黑边。
+
+## 导入记录：鸭子侦探（2026-12-02）
+- **头像**：作者提供 2×4 拼图（1536×1024），按格切成 8 张，原图存 `art_source/portraits/duck_detective/<表情>.webp`（无损）。对应关系：上排 neutral、smug、thinking、suspicious；下排 surprised、annoyed、worried、happy。用 `tools/art/normalize_portraits.py`（配置 focus 0.5/0.42）导出 512×512 WebP。每格约 357 px，导出时放大约 1.44 倍（UPSCALE），清晰度略低；如有更大原图可直接替换。
+- **行走图**：作者提供 3 列 × 4 行纯黑底拼图（1086×1448，第二版，四方向齐全；第一版缺朝左的一行，已弃用），原图存 `art_source/sprites/duck_detective/sprite_sheet.png`。用新脚本 `tools/art/extract_sprites_black.py` 从格子边缘泛洪去黑底（内部深色描边保留），统一缩放为 128×128 透明 PNG，脚底居中。列：idle、step_left、step_right；行：south、north、west、east。
+- 已在解析层登记（头像 + 12 帧），第一章实现时直接可用；序章不受影响。
