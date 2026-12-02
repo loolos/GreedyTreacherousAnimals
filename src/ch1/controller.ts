@@ -53,6 +53,8 @@ export class Ch1Controller {
   private disposed = false;
   private path: Pos[] = [];
   private pendingInteract: string | null = null;
+  /** Where a tap-walk is heading, so it can re-route around police that step into the way. */
+  private goal: { pos: Pos; adjacent: boolean } | null = null;
   private heldDir: Dir | null = null;
   private ticker: ReturnType<typeof setTimeout> | null = null;
   private typer: ReturnType<typeof setInterval> | null = null;
@@ -162,16 +164,19 @@ export class Ch1Controller {
     const g = this.view.game;
     if (posEq(p, g.pos) && stealthActive(g)) return this.waitTurn();
     const npc = npcsIn(g).find((n) => posEq(n.pos, p));
+    const cop = patrolsAt(g.scene, g.tick).find((c) => posEq(c.pos, p));
     const obj = CH1_MAPS[g.scene].objects.find((o) => posEq(o.pos, p));
-    const target = npc?.id ?? obj?.id ?? null;
+    const target = npc?.id ?? cop?.id ?? obj?.id ?? null;
     let path: Pos[] | null;
     this.pendingInteract = null;
     if (target) {
       const at = approachPos(g, target)!;
       path = findCh1Path(g, at, true);
       if (path) this.pendingInteract = target;
+      this.goal = { pos: at, adjacent: true };
     } else {
       path = findCh1Path(g, p);
+      this.goal = { pos: p, adjacent: false };
     }
     if (!path) return;
     this.set({ tapMarker: path.length ? p : null });
@@ -250,6 +255,17 @@ export class Ch1Controller {
     const dir = next ? dirBetween(g.pos, next) : this.heldDir;
     if (!dir) return this.flushInteract();
     const r = this.dispatch({ type: 'step', dir });
+    const bumped = r.effects.length === 1 && r.effects[0]!.type === 'bumped';
+    if (bumped && next && this.goal && patrolsAt(this.view.game.scene, this.view.game.tick).some((c) => posEq(c.pos, next))) {
+      // A policeman stepped into the way: wait a turn and re-route.
+      this.dispatch({ type: 'wait' });
+      const again = this.view.failed || this.view.busy ? null : findCh1Path(this.view.game, this.goal.pos, this.goal.adjacent);
+      if (again) {
+        this.path = again;
+        this.ticker = setTimeout(this.tick, STEP_MS);
+        return;
+      }
+    }
     if (r.effects.some((e) => e.type !== 'moved')) {
       this.path = [];
       this.pendingInteract = null;
