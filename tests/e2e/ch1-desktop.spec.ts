@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './fixtures';
 import { applyBrawl, startBrawl, type BrawlCommand } from '../../src/ch1/brawl';
-import { applyCh1, brawlSetup, newCh1Game, type Ch1State } from '../../src/ch1/rules';
+import { applyCh1, brawlSetup, newCh1Game, patrolsOf, type Ch1State } from '../../src/ch1/rules';
 import { solveBrawl, stallBrawl } from '../unit/brawlSolver';
 import { shot } from './helpers';
 
@@ -70,8 +70,29 @@ function alleySolution(): ('up' | 'down' | 'left' | 'right' | 'wait')[] {
   throw new Error('no solution');
 }
 
-/** Moves from the 猪家 gate on the night of day 2 to the North Street window, unseen. */
-function nightSolution(): ('up' | 'down' | 'left' | 'right' | 'wait')[] {
+type Move = 'up' | 'down' | 'left' | 'right' | 'wait';
+
+/** Moves through a stealth area unseen until `done` holds (BFS over position × time). */
+function stealthMoves(s0: Ch1State, done: (s: Ch1State) => boolean): Move[] {
+  const key = (s: Ch1State) => `${s.pos.x},${s.pos.y},${s.tick % 60}`;
+  const seen = new Set([key(s0)]);
+  const queue: { s: Ch1State; moves: Move[] }[] = [{ s: s0, moves: [] }];
+  while (queue.length) {
+    const { s, moves } = queue.shift()!;
+    for (const m of ['wait', 'up', 'down', 'left', 'right'] as const) {
+      const r = applyCh1(s, m === 'wait' ? { type: 'wait' } : { type: 'step', dir: m });
+      if (r.effects.some((e) => e.type === 'caught' || e.type === 'sceneChanged' || e.type === 'bumped' || e.type === 'story')) continue;
+      if (done(r.state)) return [...moves, m];
+      if (seen.has(key(r.state))) continue;
+      seen.add(key(r.state));
+      queue.push({ s: r.state, moves: [...moves, m] });
+    }
+  }
+  throw new Error('no solution');
+}
+
+/** Tails 老三 from the 猪家 gate on the night of day 2 to the North Street window, after he has gone in. */
+function nightSolution(): Move[] {
   const s0: Ch1State = {
     ...newCh1Game(),
     scene: 'street',
@@ -82,21 +103,22 @@ function nightSolution(): ('up' | 'down' | 'left' | 'right' | 'wait')[] {
       'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes',
     },
   };
-  const key = (s: Ch1State) => `${s.pos.x},${s.pos.y},${s.tick % 60}`;
-  const seen = new Set([key(s0)]);
-  const queue: { s: Ch1State; moves: ('up' | 'down' | 'left' | 'right' | 'wait')[] }[] = [{ s: s0, moves: [] }];
-  while (queue.length) {
-    const { s, moves } = queue.shift()!;
-    for (const m of ['wait', 'up', 'down', 'left', 'right'] as const) {
-      const r = applyCh1(s, m === 'wait' ? { type: 'wait' } : { type: 'step', dir: m });
-      if (r.effects.some((e) => e.type === 'caught' || e.type === 'sceneChanged' || e.type === 'bumped' || e.type === 'story')) continue;
-      if (r.state.pos.x === 21 && r.state.pos.y === 2) return [...moves, m];
-      if (seen.has(key(r.state))) continue;
-      seen.add(key(r.state));
-      queue.push({ s: r.state, moves: [...moves, m] });
-    }
+  return stealthMoves(s0, (s) => s.pos.x === 21 && s.pos.y === 2 && patrolsOf(s).length === 0);
+}
+
+/** The saved game (in the yard the save is the retry checkpoint, which the break-ins move forward). */
+async function savedGame(page: Page): Promise<Ch1State> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('gta.ch1.save')!).state as Ch1State);
+}
+
+async function playMoves(page: Page, moves: Move[]) {
+  for (const m of moves) {
+    const before = await page.getByTestId('map').getAttribute('data-tick');
+    await page.keyboard.press(KEYS[m]);
+    await expect(page.getByTestId('map')).not.toHaveAttribute('data-tick', before ?? '', { timeout: 3000 });
+    await page.waitForTimeout(200);
   }
-  throw new Error('no solution');
+  await expect(page.getByTestId('fail')).toBeHidden();
 }
 
 const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', wait: 'q' } as const;
@@ -275,7 +297,7 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await walkTo(page, 17, 6);
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'pigeon', { timeout: 8000 });
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('老三说没人来往，可那位小姐去过砖头屋。镇上还有谁见过她？问问修屋顶的野猪。');
+  await expect(page.getByTestId('hint')).toHaveText('问问修屋顶的野猪。他走街串巷，镇上的事知道得多。');
   // The boar saw her heading to the North Street house the nights after the old man died.
   await walkTo(page, 14, 6);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
@@ -295,7 +317,7 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
   // Night falls: back to the North Street house, past the night watch.
-  await expect(page.getByTestId('hint')).toHaveText('天黑了。去北街小楼，绕到东边窗下听听。');
+  await expect(page.getByTestId('hint')).toHaveText('天黑了。老三溜出了院子：跟上他，别被他发现。');
   await expect(page.getByTestId('tint')).toHaveAttribute('data-night', 'yes');
   await walkTo(page, 9, 8);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
@@ -303,28 +325,14 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await skip(page);
   await expect(page.getByTestId('vision').first()).toBeVisible();
   await shot(page, 'ch1-12-night');
-  for (const m of nightSolution()) {
-    const before = await page.getByTestId('map').getAttribute('data-tick');
-    await page.keyboard.press(KEYS[m]);
-    await expect(page.getByTestId('map')).not.toHaveAttribute('data-tick', before ?? '', { timeout: 3000 });
-    await page.waitForTimeout(200);
-  }
-  await expect(page.getByTestId('fail')).toBeHidden();
+  await playMoves(page, nightSolution());
   await expectAt(page, 21, 2);
   await page.keyboard.press('Enter');
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await advanceTo(page, 'woman');
   await shot(page, 'ch1-13-window');
-  // She recalls the night the old man brought her the jewelry box.
-  for (let i = 0; i < 60 && !(await page.getByTestId('cg').isVisible()); i++) {
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(120);
-  }
-  await expect(page.getByTestId('cg')).toHaveAttribute('data-asset', 'ch1.flashback_jewelry');
-  await expect(dialogue(page)).toBeVisible();
-  await shot(page, 'ch1-14-jewelry');
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('今天查到的够多了。回家睡觉。');
+  await expect(page.getByTestId('hint')).toHaveText('还早。可以趁老二睡着，摸进木头屋把首饰拿回来；不然就回家睡觉，明天再想办法。');
 
   // The case notes in the menu collect every clue so far.
   await page.getByTestId('menu-button').click();
@@ -336,7 +344,7 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await page.getByTestId('notes-back').click();
   await page.getByTestId('menu-resume').click();
 
-  // Home to bed: the playable part ends here for now.
+  // Home to bed without the jewelry: day 3 starts, and it has to be bought from 老二.
   await walkTo(page, 3, 3);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 15000 });
   await walkTo(page, 1, 1);
@@ -344,7 +352,109 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await skip(page);
   await page.getByTestId('choice-0').click();
   await skip(page);
-  await expect(page.getByTestId('ch1-end')).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId('hint')).toHaveText('去猪家宅地的木头屋，找老二把首饰要回来。');
+  await expect(page.getByTestId('ch1-end')).toBeHidden();
+});
+
+test('night of day 2 and day 3: steal the jewelry, the study, hand it over, report, the wolf and the IOU', async ({ page }) => {
+  await page.goto('./?chapter=1');
+  const state: Ch1State = {
+    ...newCh1Game(),
+    scene: 'thatched',
+    pos: { x: 9, y: 7 },
+    facing: 'up',
+    flags: {
+      'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.case_accepted': 'yes',
+      'ch1.met_second': 'yes', 'ch1.met_third': 'yes', 'job.errand_01': 'offered', 'ch1.day': '2',
+      'job.goods_01': 'done', 'job.goods_01.collect': 'threat',
+      'ch1.d2.wolf_scene': 'yes', 'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.clue.will_forced': 'yes',
+      'ch1.clue.death_mistake': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes', 'ch1.d2.overheard': 'yes',
+      'ch1.d2.lady_deal': 'offered', 'ch1.d2.yard_seen': 'yes',
+    },
+  };
+  await page.evaluate((s) => {
+    localStorage.clear();
+    localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 2, savedAt: new Date().toISOString(), state: s }));
+  }, state);
+  await page.reload();
+  await expect(page.getByTestId('tint')).toHaveAttribute('data-night', 'yes');
+
+  // 老三 is pacing the yard: sneak to 老二's wood house; the shoebox under the bed.
+  await expect(page.getByTestId('vision').first()).toBeVisible();
+  await shot(page, 'ch1-18-yard');
+  await playMoves(page, stealthMoves(state, (s) => s.pos.x === 11 && s.pos.y === 3));
+  await expectAt(page, 11, 3);
+  await page.keyboard.press('Enter');
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await page.getByTestId('choice-2').click();
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('今天做了这么多事，累了。最好回家睡觉。');
+
+  // 老三's study: the family photo, and what is written on its back.
+  await playMoves(page, stealthMoves(await savedGame(page), (s) => s.pos.x === 15 && s.pos.y === 3));
+  await expectAt(page, 15, 3);
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 40 && !(await page.getByTestId('cg').isVisible()); i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(120);
+  }
+  await expect(page.getByTestId('cg')).toHaveAttribute('data-asset', 'ch1.pig_family_photo');
+  await shot(page, 'ch1-15-photo');
+  await skip(page);
+
+  // Out of the yard, bed, then day 3.
+  await playMoves(page, stealthMoves(await savedGame(page), (s) => s.pos.x === 9 && s.pos.y === 7));
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
+  await walkTo(page, 3, 3);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 15000 });
+  await walkTo(page, 1, 1);
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await page.getByTestId('choice-0').click();
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('把首饰送到北街小楼，交给那位小姐。');
+  await expect(page.getByTestId('tint')).not.toHaveAttribute('data-night', 'yes');
+
+  // The lady takes the jewelry, tells two secrets and leaves.
+  await walkTo(page, 4, 7);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
+  await walkTo(page, 18, 4);
+  await expectAt(page, 18, 4);
+  await page.keyboard.press('Enter');
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  // Only a silhouette until the jewelry is in her hands; then she opens the door and shows herself.
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'woman');
+  await advanceTo(page, 'cat_lady');
+  await expect(dialogue(page).locator('img')).toBeVisible();
+  await page.waitForTimeout(700);
+  await shot(page, 'ch1-17-cat-lady');
+  // Handing it over, she recalls the night the old man brought her the jewelry box.
+  for (let i = 0; i < 40 && !(await page.getByTestId('cg').isVisible()); i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(120);
+  }
+  await expect(page.getByTestId('cg')).toHaveAttribute('data-asset', 'ch1.flashback_jewelry');
+  await expect(dialogue(page)).toBeVisible();
+  await shot(page, 'ch1-14-jewelry');
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('去茅草屋，向猪老大汇报。');
+
+  // The report, then the wolf.
+  await walkTo(page, 20, 8);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await walkTo(page, 4, 4);
+  await expectAt(page, 4, 4);
+  await page.keyboard.press('Enter');
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await expect(page.getByTestId('choices')).toBeVisible();
+  await page.getByTestId('choice-0').click();
+  await advanceTo(page, 'wolf');
+  await shot(page, 'ch1-16-wolf');
+  await skip(page);
+  await expect(page.getByTestId('ch1-end')).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId('ch1-tbc')).toHaveText('未完待续');
   await shot(page, 'ch1-05-end');
 });

@@ -18,7 +18,10 @@ export const CH1_WALKABLE: Readonly<Record<Ch1Tile, boolean>> = {
   woodhouse: false, brickhouse: false, townhouse: false, oldhouse: false, lamp: false,
 };
 
-export type Ch1ObjectKind = 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks' | 'olddoor' | 'window';
+export type Ch1ObjectKind =
+  | 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks' | 'olddoor' | 'window'
+  /** 老二木头屋的门、老三砖头屋书房的窗（第 2 天夜里潜入），镇上树梢的风筝（JOB_KITE_01）。 */
+  | 'wooddoor' | 'studywindow' | 'kite';
 
 export interface Ch1Object {
   readonly id: string;
@@ -46,7 +49,7 @@ export interface Ch1Map {
 export type CharacterId =
   | 'duck_detective' | 'duck_roommate' | 'rabbit_mother' | 'pig_eldest' | 'pig_second' | 'pig_third'
   | 'wolf' | 'weasel' | 'badger_police'
-  | 'mouse_townsfolk_m' | 'mouse_townsfolk_f' | 'boar_worker' | 'pigeon';
+  | 'mouse_townsfolk_m' | 'mouse_townsfolk_f' | 'boar_worker' | 'pigeon' | 'cat_lady';
 
 export interface NpcPlacement {
   readonly id:
@@ -65,6 +68,10 @@ export interface PatrolDef {
   readonly id: string;
   /** Ping-pong route between consecutive waypoints (straight lines). */
   readonly waypoints: readonly Pos[];
+  /** Who walks it (default: a badger policeman). */
+  readonly character?: CharacterId;
+  /** Walked once, start to end; at the end the walker goes indoors and is gone. */
+  readonly once?: true;
 }
 
 const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: true }> = {
@@ -87,6 +94,9 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   G: { tile: 'oldhouse' },
   P: { tile: 'oldhouse', object: 'olddoor' },
   V: { tile: 'oldhouse', object: 'window' },
+  w: { tile: 'woodhouse', object: 'wooddoor' },
+  z: { tile: 'brickhouse', object: 'studywindow' },
+  k: { tile: 'tree', object: 'kite' },
   l: { tile: 'lamp' },
   B: { tile: 'floor', object: 'bed' },
   K: { tile: 'floor', object: 'desk' },
@@ -142,7 +152,7 @@ const DUCK_HOME = [
 
 /*
  * 镇子（大地图）。H 鸭子家（D 家门），S 兔妈妈的店（C 柜台，中间是兔妈妈），G 北街小楼（猪老爷子租的，P 门，V 东侧的窗），
- * Y 别人家，l 路灯。西 E 去桥洞，南 E 去小巷，东边树篱围着的是猪家宅地（E 院门），进去才是三兄弟的小地图。
+ * Y 别人家，l 路灯，k 树梢挂着小兔子的风筝。西 E 去桥洞，南 E 去小巷，东边树篱围着的是猪家宅地（E 院门），进去才是三兄弟的小地图。
  *   x 0123456789ABCDEFGHIJKLMNOPQR
  */
 const STREET = [
@@ -153,7 +163,7 @@ const STREET = [
   'T,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 4
   'E,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 5
   'T...l....,,....l....,...*.bT', // 6
-  'T.T..*...,,.........,......T', // 7
+  'T.k..*...,,.........,......T', // 7
   'T..b.....,,..bbbbbbbEbbbbbbT', // 8
   'T*...T...,,..bQQQ*OOOO*ZZZbT', // 9
   'T.T......,,..bQQQ.OOOO.ZZZbT', // 10
@@ -167,14 +177,14 @@ const STREET = [
 ];
 
 /*
- * 猪家宅地。西头 Q 猪老大的茅草屋（X 墙缝），中间 O 猪老二的木头屋，东头 Z 猪老三的砖头屋；南 E 回镇上。
+ * 猪家宅地。西头 Q 猪老大的茅草屋（X 墙缝），中间 O 猪老二的木头屋（w 门），东头 Z 猪老三的砖头屋（z 书房的窗）；南 E 回镇上。
  * 「汤要凉了」时黄鼠狼蹲在 (12,5)，大路上离他一格就会被缠住；从北边绕开多走 2 步。
  *   x 0123456789ABCDEFGHIJ
  */
 const THATCHED = [
   'TTTTTTTTTTTTTTTTTTTT', // 0
   'TTQQQQQTTOOOOTTZZZZT', // 1
-  'T.QQQQQ.TOOOO..ZZZZT', // 2
+  'T.QQQQQ.TOOwO..zZZZT', // 2
   'T.QXQQQ...........*T', // 3
   'T==================T', // 4
   'T.*..b.............T', // 5
@@ -260,10 +270,29 @@ export const ALLEY_PATROLS: readonly PatrolDef[] = [
   { id: 'badger_2', waypoints: [{ x: 10, y: 5 }, { x: 1, y: 5 }] },
 ];
 
-/** 第 2 天晚上北街巡夜的獾（作者 2026-12-02：晚上去小楼窗下偷听是潜行）。第 4、6 行来回走。 */
+/**
+ * 第 2 天晚上：鸭子跟踪老三去北街小楼（作者 2026-12-02 选「跟踪老三」，换掉巡夜的獾）。
+ * 老三从院门口出来，疑神疑鬼地绕一大圈，最后在小楼门口进屋。被他看见就重来。
+ */
 export const NIGHT_PATROLS: readonly PatrolDef[] = [
-  { id: 'badger_n1', waypoints: [{ x: 13, y: 4 }, { x: 26, y: 4 }] },
-  { id: 'badger_n2', waypoints: [{ x: 16, y: 6 }, { x: 25, y: 6 }] },
+  {
+    id: 'pig_third_tail',
+    character: 'pig_third',
+    once: true,
+    waypoints: [{ x: 20, y: 6 }, { x: 20, y: 5 }, { x: 12, y: 5 }, { x: 12, y: 4 }, { x: 18, y: 4 }],
+  },
+];
+
+/**
+ * 第 2 天夜里偷听完回到猪家院子：老三结完账回家，睡不着，在院子里来回踱步（作者 2026-12-02）。
+ * 木头屋门口 (11,3) 正好在他的路上，要趁他走远或背对着时摸过去。
+ */
+export const YARD_PATROLS: readonly PatrolDef[] = [
+  {
+    id: 'pig_third_yard',
+    character: 'pig_third',
+    waypoints: [{ x: 16, y: 5 }, { x: 16, y: 3 }, { x: 8, y: 3 }, { x: 8, y: 5 }],
+  },
 ];
 
 /** How many tiles ahead a patrol sees (blocked by anything not walkable). */

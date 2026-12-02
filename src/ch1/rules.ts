@@ -9,6 +9,7 @@ import { BRAWL_ITEMS, type BrawlId, type BrawlItem, type BrawlSetup } from './br
 import {
   ALLEY_PATROLS,
   NIGHT_PATROLS,
+  YARD_PATROLS,
   CH1_MAPS,
   CH1_START,
   CH1_WALKABLE,
@@ -17,6 +18,7 @@ import {
   type Ch1Map,
   type Ch1Object,
   type Ch1SceneId,
+  type CharacterId,
   type NpcPlacement,
   type PatrolDef,
 } from './world';
@@ -88,6 +90,13 @@ export const nightStealth = (s: Ch1State): boolean => isNight(s) && s.flags['ch1
 /** Day 2 can end once the lady has been met, 老三 has been asked about her, and the night visit is done. */
 export const day2Done = (s: Ch1State): boolean =>
   s.flags['ch1.d2.met_lady'] === 'yes' && s.flags['ch1.d2.third_confronted'] === 'yes' && s.flags['ch1.d2.overheard'] === 'yes';
+/** JOB_KITE_01「风筝挂树上了」. */
+export const kiteJob = (s: Ch1State): JobState | undefined => s.flags['job.kite_01'] as JobState | undefined;
+/** 第 2 天夜里，偷听完以后（可以去偷首饰、摸进书房）。 */
+export const nightFree = (s: Ch1State): boolean => isNight(s) && s.flags['ch1.d2.overheard'] === 'yes';
+/** 死因隐藏分支的四条线索：老三送的药、猫小姐的老三秘密、书房的空油纸、兔妈妈的话。 */
+export const deathCluesFound = (s: Ch1State): boolean =>
+  !!s.flags['ch1.clue.death_mistake'] && !!s.flags['ch1.clue.brothers_deal'] && !!s.flags['ch1.clue.wrappers'] && !!s.flags['ch1.clue.rabbit_carrots'];
 /** CH1_SIDE_02「叫老头子回家吃饭」. */
 export const dinner = (s: Ch1State): string | undefined => s.flags['side.dinner'];
 /** Day 1 can end (go to bed) once both younger brothers have been visited. */
@@ -204,32 +213,46 @@ export function patrolRoute(def: PatrolDef): Pos[] {
     for (let k = 0; k < n; k++) out.push({ x: a.x + sx * k, y: a.y + sy * k });
   }
   out.push(pts[pts.length - 1]!);
+  if (def.once) return out;
   const back = out.slice(1, -1).reverse();
   return [...out, ...back];
 }
 
-const ROUTES = new Map([...ALLEY_PATROLS, ...NIGHT_PATROLS].map((p) => [p.id, patrolRoute(p)]));
+const ROUTES = new Map([...ALLEY_PATROLS, ...NIGHT_PATROLS, ...YARD_PATROLS].map((p) => [p.id, patrolRoute(p)]));
 
 export interface PatrolView {
   readonly id: string;
   readonly pos: Pos;
   readonly facing: Dir;
+  readonly character: CharacterId;
 }
 
-/** Patrols in a scene at a turn. The street only has them on the night of day 2 (`night`). */
+/**
+ * Patrols in a scene at a turn. The street (老三 tailed to the rental) and the pigs' yard (老三 pacing,
+ * after the eavesdrop) only have them on the night of day 2 (`night`).
+ */
 export function patrolsAt(scene: Ch1SceneId, tick: number, night = false): PatrolView[] {
-  const defs = scene === 'alley' ? ALLEY_PATROLS : scene === 'street' && night ? NIGHT_PATROLS : [];
-  return defs.map((def) => {
+  const defs =
+    scene === 'alley' ? ALLEY_PATROLS : !night ? [] : scene === 'street' ? NIGHT_PATROLS : scene === 'thatched' ? YARD_PATROLS : [];
+  return defs.flatMap((def) => {
     const route = ROUTES.get(def.id)!;
+    const character = def.character ?? 'badger_police';
+    if (def.once) {
+      // Gone indoors once the end of the route is reached.
+      if (tick >= route.length - 1) return [];
+      const pos = route[tick]!;
+      return [{ id: def.id, pos, facing: dirBetween(pos, route[tick + 1]!), character }];
+    }
     const i = ((tick % route.length) + route.length) % route.length;
     const pos = route[i]!;
     const next = route[(i + 1) % route.length]!;
-    return { id: def.id, pos, facing: dirBetween(pos, next) };
+    return [{ id: def.id, pos, facing: dirBetween(pos, next), character }];
   });
 }
 
 /** The patrols around the player right now. */
-export const patrolsOf = (s: Ch1State): PatrolView[] => patrolsAt(s.scene, s.tick, nightStealth(s));
+export const patrolsOf = (s: Ch1State): PatrolView[] =>
+  patrolsAt(s.scene, s.tick, s.scene === 'thatched' ? nightFree(s) : nightStealth(s));
 
 /** Tiles a patrol can see: straight ahead, up to VISION_RANGE, stopped by anything not walkable. */
 export function visionTiles(map: Ch1Map, p: PatrolView): Pos[] {
@@ -244,7 +267,7 @@ export function visionTiles(map: Ch1Map, p: PatrolView): Pos[] {
 }
 
 export const stealthActive = (s: Ch1State): boolean =>
-  (s.scene === 'alley' && carryingGoods(s)) || (s.scene === 'street' && nightStealth(s));
+  (s.scene === 'alley' && carryingGoods(s)) || (s.scene === 'street' && nightStealth(s)) || (s.scene === 'thatched' && nightFree(s));
 
 export function isCaught(s: Ch1State): boolean {
   if (!stealthActive(s)) return false;
@@ -294,6 +317,7 @@ export function approachPos(s: Ch1State, target: string): Pos | null {
 function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
   switch (o.kind) {
     case 'bed':
+      if (day(s) === 3) return 'd3_bed';
       if (day(s) === 2) return day2Done(s) ? 'd2_sleep' : 'd2_bed';
       return day1Done(s) ? 'home_sleep' : caseAccepted(s) ? 'home_bed_case' : 'home_bed';
     case 'desk': return 'home_bills';
@@ -302,40 +326,74 @@ function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
     case 'counter': return rabbitEvent(s);
     case 'cracks': return 'thatched_cracks';
     case 'olddoor':
+      if (day(s) === 3) {
+        if (s.flags['ch1.d3.lady_gone']) return 'd3_olddoor_gone';
+        return s.items.includes('jewelry') ? 'd3_lady_give' : 'd3_lady_wait';
+      }
       if (nightStealth(s)) return 'd2_olddoor_night';
       if (s.flags['ch1.d2.met_lady']) return 'd2_olddoor_after';
       return day(s) === 2 && s.flags['ch1.d2.lady_house'] ? 'd2_lady' : 'd2_olddoor_locked';
-    case 'window': return nightStealth(s) ? 'd2_night_window' : 'd2_window';
+    case 'window':
+      if (!nightStealth(s)) return 'd2_window';
+      // 老三还在外头转悠时，窗里没什么可听的。
+      return patrolsOf(s).length > 0 ? 'd2_window_wait' : 'd2_night_window';
+    case 'wooddoor':
+      if (!nightFree(s)) return 'wooddoor_day';
+      return s.flags['ch1.d3.jewelry'] ? 'd2_wooddoor_done' : 'd2_steal';
+    case 'studywindow':
+      if (!nightFree(s)) return 'studywindow_day';
+      return s.flags['ch1.d2.study'] ? 'd2_study_again' : 'd2_study';
+    case 'kite':
+      if (kiteJob(s) !== 'accepted') return 'kite_look';
+      return s.items.includes('ladder') ? 'kite_get' : 'kite_no_ladder';
   }
 }
 
+/** 风筝取下来之前一直挂在树梢上。 */
+export const objectShown = (s: Ch1State, o: Ch1Object): boolean =>
+  o.kind !== 'kite' || (kiteJob(s) !== 'delivered' && kiteJob(s) !== 'done');
+
 function rabbitEvent(s: Ch1State): Ch1EventId {
-  switch (job(s)) {
-    case 'accepted': return 'street_carrying';
-    case 'delivered': return 'street_pay';
-    case 'done': return 'street_done';
-    default: return 'street_offer';
+  if (job(s) === 'accepted') return 'street_carrying';
+  if (job(s) === 'delivered') return 'street_pay';
+  if (kiteJob(s) === 'delivered') return 'kite_return';
+  // 拿书房的空油纸来问：先取风筝才说，做过的话直接说（作者 2026-12-02）。
+  if (s.flags['ch1.clue.wrappers'] && !s.flags['ch1.clue.rabbit_carrots']) {
+    if (kiteJob(s) === 'done') return 'rabbit_wrappers_tell';
+    return s.flags['ch1.d3.rabbit_asked'] ? 'rabbit_wrappers_wait' : 'rabbit_wrappers_ask';
   }
+  if (job(s) !== 'done') return 'street_offer';
+  if (day(s) >= 2 && (kiteJob(s) === undefined || kiteJob(s) === 'offered')) return 'kite_offer';
+  return 'street_done';
 }
 
 function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
   switch (id) {
-    case 'roommate': return day(s) === 2 ? 'd2_roommate' : 'home_roommate';
+    case 'roommate': return day(s) === 3 ? 'd3_roommate' : day(s) === 2 ? 'd2_roommate' : 'home_roommate';
     case 'rabbit': return rabbitEvent(s);
     case 'pig_eldest':
       // 委托要跟猪老大说话才开始，进院子不会自动开聊。
       if (!caseAccepted(s)) return 'thatched_brief';
       if (carryingMedicine(s)) return 'thatched_medicine';
+      if (day(s) === 3) return s.flags['ch1.clue.brothers_deal'] ? 'd3_report' : 'd3_eldest_wait';
       return day(s) === 2 ? 'd2_eldest' : 'thatched_pig';
     case 'pig_second':
       if (!caseAccepted(s)) return 'east_second_before';
       if (!s.flags['ch1.met_second']) return 'east_second';
+      if (day(s) === 3) {
+        const got = s.flags['ch1.d3.jewelry'];
+        if (got === 'stolen') return 'd3_second_stolen';
+        if (got === 'bought') return 'd3_second_after';
+        return s.flags['ch1.d3.price'] ? 'd3_second_pay' : 'd3_second_buy';
+      }
       return day(s) === 2 ? 'd2_second' : 'east_second_again';
     case 'pig_third': return thirdEvent(s);
     case 'wolf_yard': return 'd2_wolf_scene';
     case 'wolf_town': return s.flags['ch1.d2.wolf_talked'] ? 'd2_wolf_again' : 'd2_wolf_talk';
     case 'pigeon': return s.flags['ch1.d2.rumor'] ? 'd2_pigeon_again' : 'd2_pigeon';
-    case 'boar': return s.flags['ch1.d2.rumor'] && !s.flags['ch1.d2.lady_house'] ? 'd2_boar_lady' : 'd2_boar';
+    case 'boar':
+      if (kiteJob(s) === 'accepted' && !s.items.includes('ladder')) return 'boar_ladder';
+      return (s.flags['ch1.d2.rumor'] || s.flags['ch1.clue.lady_detail']) && !s.flags['ch1.d2.lady_house'] ? 'd2_boar_lady' : 'd2_boar';
     case 'mouse_m': return dinner(s) === 'accepted' ? 'd2_mouse_m_fetch' : 'd2_mouse_m';
     case 'mouse_f':
       switch (dinner(s)) {
@@ -356,6 +414,10 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
 function thirdEvent(s: Ch1State): Ch1EventId {
   if (!caseAccepted(s)) return 'east_third_before';
   if (!s.flags['ch1.met_third']) return 'east_third';
+  if (day(s) === 3 && !carryingMedicine(s) && errand(s) !== 'delivered') {
+    if (deathCluesFound(s) && !s.flags['ch1.d3.confronted']) return 'd3_third_confront';
+    if (errand(s) === 'done') return 'd3_third';
+  }
   if (day(s) === 2 && !carryingMedicine(s) && errand(s) !== 'delivered') {
     if (s.flags['ch1.d2.third_confronted']) return 'd2_third_again';
     if (s.flags['ch1.d2.met_lady']) return 'd2_third';
@@ -372,9 +434,9 @@ function thirdEvent(s: Ch1State): Ch1EventId {
 /** 头顶的任务标记：「!」有活可接，「?」活干完了回来交（作者 2026-12-02：全游戏统一用这个）。 */
 export type QuestMark = '!' | '?';
 const OFFER_EVENTS: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>([
-  'street_offer', 'thatched_brief', 'east_third', 'east_third_again', 'alley_police', 'alley_police_beat', 'alley_police_offer', 'side_dinner_offer',
+  'street_offer', 'kite_offer', 'thatched_brief', 'east_third', 'east_third_again', 'alley_police', 'alley_police_beat', 'alley_police_offer', 'side_dinner_offer',
 ]);
-const TURN_IN_EVENTS: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['street_pay', 'east_third_pay', 'alley_police_pay', 'side_dinner_done']);
+const TURN_IN_EVENTS: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['street_pay', 'kite_return', 'east_third_pay', 'alley_police_pay', 'side_dinner_done']);
 
 export function questMark(s: Ch1State, id: string): QuestMark | null {
   let ev: Ch1EventId | null;
@@ -410,6 +472,7 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   // 第 2 天一进猪家院子，就撞上狼在闹事（旗标在演出里、狼被轰走时才设）。
   if (s.scene === 'thatched' && day(s) === 2 && !s.flags['ch1.d2.wolf_scene']) return { id: 'd2_wolf_scene' };
   if (s.scene === 'street' && nightStealth(s) && !s.flags['ch1.d2.night_seen']) return { id: 'd2_night_street', set: 'ch1.d2.night_seen' };
+  if (s.scene === 'thatched' && nightFree(s) && !s.flags['ch1.d2.yard_seen']) return { id: 'd2_night_yard', set: 'ch1.d2.yard_seen' };
   if (s.scene === 'alley' && carryingGoods(s)) {
     if (!s.flags['ch1.alley_seen']) return { id: 'alley_enter', set: 'ch1.alley_seen' };
     const wolf = NPCS.find((n) => n.id === 'wolf')!;
@@ -513,6 +576,8 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
         if (stealthActive(s)) return { state: faced, effects: [{ type: 'caught' }] };
         return { state: faced, effects: [{ type: 'story', id: policeEvent(s) }] };
       }
+      // 晚上店关门了：柜台空着，兔妈妈回家了（作者 2026-12-02）。
+      if (obj?.kind === 'counter' && isNight(s)) return { state: faced, effects: [{ type: 'story', id: 'shop_closed' }] };
       // The counters either side of the rabbit are her shelves: browse the shop.
       if (obj?.kind === 'counter' && obj.id !== 'counter_2') return { state: faced, effects: [{ type: 'shop' }] };
       const id = npc ? npcEvent(s, npc.id) : obj ? objectEvent(s, obj) : null;
@@ -562,7 +627,9 @@ export function adjacentTargets(s: Ch1State): string[] {
 export type Ch1HintId =
   | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return'
   | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return'
-  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.night' | 'hint.d2.sleep';
+  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.night' | 'hint.d2.tail' | 'hint.d2.yard' | 'hint.d2.steal' | 'hint.d2.sleep'
+  | 'hint.kite.ladder' | 'hint.kite.tree' | 'hint.kite.return'
+  | 'hint.d3.buy' | 'hint.d3.give' | 'hint.d3.report';
 
 export function currentHint(s: Ch1State): Ch1HintId | null {
   if (s.ended) return null;
@@ -572,16 +639,24 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
   if (errand(s) === 'delivered') return 'hint.errand_return';
   if (clearJob(s) === 'accepted') return 'hint.clear';
   if (clearJob(s) === 'cleared') return 'hint.clear_return';
+  if (kiteJob(s) === 'accepted') return s.items.includes('ladder') ? 'hint.kite.tree' : 'hint.kite.ladder';
+  if (kiteJob(s) === 'delivered') return 'hint.kite.return';
   if (!caseAccepted(s)) return s.scene === 'duck_home' ? 'hint.leave_home' : 'hint.go_thatched';
   if (day(s) === 2) {
     if (!s.flags['ch1.d2.wolf_scene']) return 'hint.d2.start';
     if (!s.flags['ch1.d2.met_lady']) {
       if (s.flags['ch1.d2.lady_house']) return 'hint.d2.oldhouse';
-      return s.flags['ch1.d2.rumor'] ? 'hint.d2.boar' : 'hint.d2.ask';
+      return s.flags['ch1.d2.rumor'] || s.flags['ch1.clue.lady_detail'] ? 'hint.d2.boar' : 'hint.d2.ask';
     }
     if (!s.flags['ch1.d2.third_confronted']) return 'hint.d2.third';
-    if (nightStealth(s)) return s.scene === 'street' ? 'hint.stealth' : 'hint.d2.night';
+    if (nightStealth(s)) return s.scene === 'street' ? 'hint.d2.tail' : 'hint.d2.night';
+    // 偷听完：首饰还没拿到就提示可以去偷；能做的都做完了，就提示累了、回家睡觉（作者 2026-12-02）。
+    if (!s.flags['ch1.d3.jewelry']) return s.scene === 'thatched' ? 'hint.d2.yard' : 'hint.d2.steal';
     return 'hint.d2.sleep';
+  }
+  if (day(s) === 3) {
+    if (!s.flags['ch1.d3.lady_gone']) return s.items.includes('jewelry') ? 'hint.d3.give' : 'hint.d3.buy';
+    return 'hint.d3.report';
   }
   if (!day1Done(s)) return 'hint.go_brothers';
   return 'hint.sleep';
@@ -634,6 +709,13 @@ const NOTES: readonly (readonly [FlagKey, Ch1TextId])[] = [
   ['ch1.d2.met_lady', 'note.lady'],
   ['ch1.d2.third_confronted', 'note.third_confronted'],
   ['ch1.d2.overheard', 'note.night'],
+  ['ch1.clue.will_draft', 'note.will_draft'],
+  ['ch1.clue.eldest_origin', 'note.origin'],
+  ['ch1.clue.wrappers', 'note.wrappers'],
+  ['ch1.d3.jewelry', 'note.jewelry'],
+  ['ch1.clue.brothers_deal', 'note.brothers'],
+  ['ch1.clue.rabbit_carrots', 'note.rabbit'],
+  ['ch1.d3.confronted', 'note.confront'],
 ];
 
 export const caseNotes = (s: Ch1State): Ch1TextId[] => NOTES.filter(([f]) => !!s.flags[f]).map(([, id]) => id);

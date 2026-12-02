@@ -178,6 +178,9 @@ export class Ch1Controller {
       patch.sceneKey = this.view.sceneKey + 1;
       // A stealth area restarts at its entrance; the errand restarts where the medicine was handed over.
       if (stealthActive(game)) this.checkpoint = game;
+    } else if (stealthActive(game) && prev.flags !== game.flags && !this.view.failed) {
+      // Something was done mid-stealth (the night break-ins): a retry must not undo it.
+      this.checkpoint = game;
     }
     if (!trialActive(game)) this.checkpoint = null;
     else if (!this.checkpoint) this.checkpoint = game;
@@ -516,6 +519,8 @@ export class Ch1Controller {
       }
       case 'chance':
         return this.run(Math.random() < step.p ? step.then : step.else);
+      case 'ifAcorns':
+        return this.run(this.view.game.acorns >= step.min ? step.then : (step.else ?? []));
       case 'ifFlag':
         return this.run(this.view.game.flags[step.flag] === step.eq ? step.then : (step.else ?? []));
       case 'toast':

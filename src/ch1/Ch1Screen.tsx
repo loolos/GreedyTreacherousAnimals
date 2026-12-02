@@ -8,7 +8,7 @@ import { prefersReducedMotion, useElementSize } from '../ui/useElementSize';
 import { Ch1Controller, type Ch1Dialogue } from './controller';
 import { Ch1MapView } from './Ch1Map';
 import { canUse, type BrawlItem } from './brawl';
-import { canBuy, caseNotes, currentHint, SHOP_PRICES, stealthActive, type Ch1State } from './rules';
+import { canBuy, caseNotes, currentHint, isNight, SHOP_PRICES, stealthActive, type Ch1State } from './rules';
 import { t1, type Ch1TextId } from './text';
 import { t } from '../content/text';
 import { LangToggle } from '../ui/LangToggle';
@@ -282,7 +282,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
         {view.failed && (
           <div className="c1-fail" data-testid="fail" role="alertdialog">
             <h2>{t1('ui.fail.title')}</h2>
-            <p>{t1(view.failReason === 'cold' ? 'ui.fail.cold' : view.failReason === 'beaten' ? 'ui.fail.beaten' : 'ui.fail.caught')}</p>
+            <p>{t1(view.failReason === 'cold' ? 'ui.fail.cold' : view.failReason === 'beaten' ? 'ui.fail.beaten' : isNight(view.game) ? 'ui.fail.caught_third' : 'ui.fail.caught')}</p>
             <button className="btn" data-testid="retry" onClick={() => ctrl.retry()}>
               {t1('ui.fail.retry')}
             </button>

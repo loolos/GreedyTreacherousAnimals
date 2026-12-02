@@ -226,3 +226,8 @@
 .c1-tutorial-list { margin: 0; padding: 0 4px 0 1.2em; text-align: left; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
 .c1-tutorial-list li::marker { color: #8b6a43; }
 .c1-tutorial-warn { color: #9a3a2a; font-weight: 600; }
+
+/* The kite stuck in the tree (JOB_KITE_01) stays visible on the painted map until it is taken down. */
+.has-scenery .c1-obj-kite { display: block; font-size: calc(var(--t) * 0.62); transform: rotate(-18deg) translate(10%, -20%); position: relative; z-index: 3; }
+/* At night the shop is shut: no carrots on the counter (作者 2026-12-02). */
+.world.c1-is-night .c1-obj-counter { visibility: hidden; }

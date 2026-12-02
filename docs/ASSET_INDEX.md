@@ -36,17 +36,17 @@
 | pig_second.sprites | characters/pig_second/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.portraits | characters/pig_third/portraits/ | 5 | Draft（2026-12-02 导入，512×512，部分放大约 1.1 倍，待作者验收） | P0 | 对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | pig_third.sprites | characters/pig_third/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P0 | 四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
-| wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous；furious 仍缺） | 3 | Draft（2026-12-02 导入，512×512，放大约 1.08 倍，待作者验收）；furious 仍 Missing | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
+| wolf.portraits.ch1 | characters/wolf/portraits/（stunned、gleeful、nervous、furious） | 4 | Draft（2026-12-02 导入，512×512，待作者验收） | P1 | 第一章章末补充表情（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | badger_police.portraits | characters/badger_police/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P1 | 獾警察对话（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | badger_police.sprites | characters/badger_police/sprites/ | 12 | Draft（2026-12-02 导入，已接入小巷巡逻；提灯未画出，待作者验收） | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | weasel.portraits | characters/weasel/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P1 | 黄鼠狼（流浪汉）对话：差事「谁的地盘」「汤要凉了」（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
 | weasel.sprites | characters/weasel/sprites/ | 12 | Draft（2026-12-02 导入，腰间罐头未画出，待作者验收） | P1 | 黄鼠狼四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
-| cat_lady.portraits | characters/cat_lady/portraits/ | 5 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 神秘小姐（猫）：第一章只显示黑影，暂不调用（需求见 [CH1_ART_DONE.md](CH1_ART_DONE.md) §4.10） |
+| cat_lady.portraits | characters/cat_lady/portraits/ | 5 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 神秘小姐（猫）：第 3 天交首饰露面后对话里使用（需求见 [CH1_ART_DONE.md](CH1_ART_DONE.md) §4.10） |
 | cat_lady.sprites | characters/cat_lady/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P2 | 四方向 idle + step；第一章暂不调用 |
 | pig_father.portraits | characters/pig_father/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 猪老爷子（已故）回忆段对话头像：neutral、smitten、uneasy；无地图小人 |
 | ch1.pig_family_photo | story/ch1/pig_family_photo.webp | 1 | Draft（2026-12-02 导入，1086×1448，待作者验收） | P2 | 旧全家福（3:4）：老大站在左边，不像父亲；背面亲笔字用游戏文字显示，不另出图；等砖头屋书房潜入做好后调用 |
 | ch1.flashback_will | story/ch1/flashback_will.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：拿「药」换遗嘱，父亲抖着手写，老三捧着一大堆油纸包，小姐在阴影里；会透露死因线索，留给对质老三（隐藏分支）或章末揭晓时用，剧情暂未调用 |
-| ch1.flashback_jewelry | story/ch1/flashback_jewelry.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：大半夜在北街小楼门前，老爷子捧着猪妈妈的首饰盒送给猫小姐（阴影）；第 2 天夜里猫小姐提起首饰时出现 |
+| ch1.flashback_jewelry | story/ch1/flashback_jewelry.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：大半夜在北街小楼门前，老爷子捧着猪妈妈的首饰盒送给猫小姐（阴影）；第 3 天交首饰时猫小姐回忆起来 |
 | ch1.ending_blow | story/ch1/ending_blow.webp | 1 | Missing | P1 | 章末插画（16:9）：狼一口气吹散茅草屋，纸片飞散，角落灌木挂着带红印章的纸；剧情暂未调用 |
 | ch1.ending_smash | story/ch1/ending_smash.webp | 1 | Missing | P1 | 章末插画（16:9）：狼气急败坏砸烂木头屋，老大老二逃向砖屋；剧情暂未调用 |
 | ch1.ending_brick | story/ch1/ending_brick.webp | 1 | Missing | P1 | 章末插画（16:9）：三只小猪在砖屋窗后嘲笑，狼瘫坐，借条被风糊到脸上；剧情暂未调用 |
@@ -210,6 +210,7 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 鸭子室友头像：8 格切出放在 `art_source/portraits/duck_roommate/`，按 `portrait_config.json` 取上部头像裁成正方形，统一为 512×512 WebP。原格子约 235px 宽，为放大导出。表情命名：neutral（默认）、happy、confused（需求要求的 3 张），另有 surprised、suspicious、crying、nervous、laughing。
 - 状态：Draft，待作者验收。
 - 狼第一章补充表情：作者上传 `art_source/sheets/wolf_expressions_ch1.png`（三格），切出放 `art_source/portraits/wolf/`：左 gleeful（坏笑得意）、中 stunned（愣住）、右 nervous（冒汗心虚，需求外新增）。按 `portrait_config.json` 中 wolf 的单张覆盖参数导出 512×512 WebP，并登记解析层。需求中的 furious（暴怒）这批没有，仍缺。
+- 狼 furious（暴怒）：作者 2026-12-02 单独上传 1254×1254 原图，存为 `art_source/portraits/wolf/furious.png`，导出 512×512 WebP 并登记解析层；章末狼讨债被拒（end3.4）时使用。
 
 ### 2026-12-02 — 猪老大头像与行走图
 - 头像：作者上传 `art_source/sheets/pig_eldest_expressions.png`（上 3 下 2 共 5 格），按需求顺序切为 neutral（无精打采）、angry（愤愤不平）、sad（委屈垂头）、suspicious（狐疑）、shocked（震惊），存 `art_source/portraits/pig_eldest/`，用 `normalize_portraits.py` 导出 512×512 WebP（每格约 440–480 px，放大约 1.1 倍）。
