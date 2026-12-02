@@ -48,6 +48,7 @@ export interface Ch1View {
   readonly dialogue: Ch1Dialogue | null;
   /** Story illustration shown full screen (resolver asset id). */
   readonly cg: string | null;
+  readonly titleCard: boolean;
   readonly choice: readonly string[] | null;
   readonly toast: Ch1TextId | null;
   readonly fade: boolean;
@@ -106,6 +107,7 @@ export class Ch1Controller {
       story: null,
       dialogue: null,
       cg: null,
+      titleCard: false,
       choice: null,
       toast: null,
       fade: initial.ended,
@@ -499,6 +501,11 @@ export class Ch1Controller {
       case 'sting':
         music.playSting(step.id);
         return;
+      case 'title':
+        this.set({ titleCard: true, dialogue: null });
+        await this.wait(2800);
+        this.set({ titleCard: false });
+        return this.wait(400);
       case 'cg':
         this.set({ cg: step.asset, dialogue: null });
         return this.wait(step.asset && !this.reduced ? 450 : 0);

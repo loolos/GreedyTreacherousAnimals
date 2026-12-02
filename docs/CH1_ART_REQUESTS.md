@@ -3,7 +3,7 @@
 版本：0.1（2026-12-01）
 状态：只列**还没做的**素材；已经交付的见 [CH1_ART_DONE.md](CH1_ART_DONE.md)（2026-12-02 拆分）。本文供美术生成方（人或 AI）直接阅读并生成素材；生成后由作者上传，再按「交付与验收」导入。外貌锚点为建议值，作者可直接改本文后再交给生成方。
 
-剧情背景见 [GAME_DESIGN.md §17](GAME_DESIGN.md#17-第一章三只小猪的遗产剧情方案)。通用规格以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准，本文只列出本章各角色的具体需求。
+剧情背景见 [GAME_DESIGN.md §17](GAME_DESIGN.md#17-第一章谁怕大坏狼剧情方案)。通用规格以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准，本文只列出本章各角色的具体需求。
 
 ## 1. 通用规格（所有角色相同）
 

@@ -90,6 +90,10 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 
+  // 0. The chapter's title card on black.
+  await expect(page.getByTestId('ch1-title-card')).toContainText('谁怕大坏狼');
+  await page.waitForTimeout(900);
+  await shot(page, 'ch1-00-title');
   // 1. Home: intro, roommate relays the message.
   await expect(dialogue(page).getByTestId('dialogue-text')).toHaveText('镇子北街上，一间兼作侦探事务所的出租屋。上午十点，侦探还没起床。');
   await skip(page);

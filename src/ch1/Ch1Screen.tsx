@@ -248,6 +248,12 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
           </div>
         )}
         <div className={`fade-black${view.fade ? ' on' : ''}`} />
+        {view.titleCard && (
+          <div className="c1-title-card" data-testid="ch1-title-card">
+            <p className="c1-title-chapter">{t1('ui.chapter.label')}</p>
+            <h1 className="c1-title-name">{t1('ui.chapter.title')}</h1>
+          </div>
+        )}
         {view.cg && (
           <div className="cg" data-testid="cg" data-asset={view.cg} onClick={() => ctrl.advance()}>
             {resolveAsset(view.cg) && <div className="cg-backdrop" style={{ backgroundImage: `url("${resolveAsset(view.cg)}")` }} />}

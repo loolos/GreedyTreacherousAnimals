@@ -69,6 +69,8 @@ export type Step =
   | { readonly k: 'warp'; readonly scene: Ch1SceneId; readonly pos: Pos; readonly facing: Dir }
   /** Full-screen story illustration behind the dialogue; null takes it down. */
   | { readonly k: 'cg'; readonly asset: string | null }
+  /** The chapter's title card on black (shown once, before the opening). */
+  | { readonly k: 'title' }
   | { readonly k: 'end' };
 
 export type Sequence = readonly Step[];
@@ -223,6 +225,7 @@ const ERRAND_OFFER: Sequence = [
 export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   // —— 1. 鸭子家 ——
   home_intro: [
+    { k: 'title' },
     nar('home.intro.1'),
     duck('annoyed', 'home.intro.2'),
     mate('happy', 'home.intro.3'),

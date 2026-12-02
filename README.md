@@ -6,7 +6,7 @@
 
 A single-player, top-down, grid-based story RPG about forest animals: a cozy watercolor fairy tale on the outside, greed, betrayal and dark comedy on the inside. In the prologue, the seemingly loving Judy (Mama Rabbit) comes home from the carrot harvest to find a wolf at her front door…
 
-**Status:** the prologue “Little Bunnies, Open the Door” and the first two days of Chapter 1, “The Three Little Pigs’ Inheritance”, are playable on phones and desktop browsers. Progress saves automatically.
+**Status:** the prologue “Little Bunnies, Open the Door” and the first two days of Chapter 1, “Who’s Afraid of the Big Bad Wolf?”, are playable on phones and desktop browsers. Progress saves automatically.
 
 **Languages:** English (default) and Simplified Chinese. Switch with the 🌐 button on the title screen or in the in-game menu; the choice is remembered.
 

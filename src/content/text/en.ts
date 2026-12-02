@@ -10,7 +10,7 @@ export const en: Record<TextId, string> = {
   'ui.start.title': 'Little Bunnies, Open the Door',
   'ui.start.new': 'Start',
   'ui.start.continue': 'Continue',
-  'ui.start.chapter1': 'Chapter 1',
+  'ui.start.chapter1': 'Chapter 1 · Who’s Afraid of the Big Bad Wolf?',
   'ui.start.chapter1_continue': 'Continue Chapter 1',
   'ui.start.chapter1_new': 'Chapter 1 from the start',
   'ui.start.corrupt': 'Your save is damaged and cannot be continued. Tap “Start” to begin again.',
