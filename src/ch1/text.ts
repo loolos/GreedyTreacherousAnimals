@@ -5,10 +5,9 @@
 export const ch1ZhCN = {
   // —— 界面 ——
   'ui.scene.duck_home': '鸭子家 · 上午',
-  'ui.scene.street': '镇上小街 · 上午',
-  'ui.scene.thatched': '茅草屋前',
+  'ui.scene.street': '镇上 · 上午',
+  'ui.scene.thatched': '朱家宅地',
   'ui.scene.alley': '南边小巷 · 老地方',
-  'ui.scene.east_road': '东边路 · 木头屋与砖头屋',
   'ui.acorns': '橡果',
   'ui.pocket': '口袋',
   'ui.pocket.empty': '口袋里空空的。',
@@ -46,15 +45,15 @@ export const ch1ZhCN = {
   'ui.toast.heat_lost': '汤凉了一点',
 
   'hint.leave_home': '出门，去茅草屋找朱老大。',
-  'hint.go_thatched': '往东走，去茅草屋找朱老大。',
+  'hint.go_thatched': '去镇子东南边的朱家宅地，找茅草屋的朱老大。',
   'hint.job_deliver': '把货送到南边小巷尽头的「老地方」。',
   'hint.stealth': '别走进獾面前的黄色格子。点自己或按 Q 原地等一步。',
   'hint.job_return': '把货款交给兔妈妈。',
   'hint.try_job': '去兔妈妈的店看看，她好像有活儿。',
-  'hint.go_brothers': '往东走，去木头屋见朱老二，砖头屋见朱老三。',
+  'hint.go_brothers': '朱家宅地里，木头屋找朱老二，砖头屋找朱老三。',
   'hint.errand': '趁热把食盒送到茅草屋给朱老大。路上别耽搁，离黄鼠狼远点。',
   'hint.errand_return': '回砖头屋找朱老三领报酬。',
-  'hint.clear': '去小街西头的桥洞，把狼和黄鼠狼赶走。',
+  'hint.clear': '去镇子西头的桥洞，把狼和黄鼠狼赶走。',
   'hint.clear_return': '回小巷找獾警察领钱。',
   'hint.sleep': '该见的都见了。回家睡觉，或者先去接点活儿。',
 
@@ -86,7 +85,7 @@ export const ch1ZhCN = {
   'item.medicine.desc': '一锅热乎乎的萝卜汤，外加一包止咳药粉。朱老三说汤要趁热喝。',
 
   // —— 1. 鸭子家 ——
-  'home.intro.1': '镇子东头，一间兼作侦探事务所的出租屋。上午十点，侦探还没起床。',
+  'home.intro.1': '镇子北街上，一间兼作侦探事务所的出租屋。上午十点，侦探还没起床。',
   'home.intro.2': '……谁把太阳挂得这么高。',
   'home.intro.3': '你醒啦！早饭我吃掉了，你一直不醒。',
   'home.intro.4': '冰箱里本来就只有一个蛋。',
@@ -261,7 +260,7 @@ export const ch1ZhCN = {
   'alley.police.job.accept.1': '劝人，我在行。',
   'alley.police.job.decline.1': '随你。反正嚎的又不是我家门口。',
   'alley.police.job.again': '想好了？桥洞那俩还在嚎呢。',
-  'alley.police.job.go': '桥洞在小街西头。去吧，我们什么都没看见。',
+  'alley.police.job.go': '桥洞在镇子西头。去吧，我们什么都没看见。',
   'alley.police.pay.1': '桥洞那边消停了？',
   'alley.police.pay.2': '他们自己搬的家。',
   'alley.police.pay.3': '干净。二十五个，拿好。明天要是有人问，就说他们自己搬的家。',

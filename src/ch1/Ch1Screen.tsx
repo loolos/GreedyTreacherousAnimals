@@ -171,7 +171,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
           </div>
         )}
         {view.shopOpen && (
-          <div className="c1-shop" data-testid="shop" role="dialog" aria-label={t1('ui.shop.title')}>
+          <div className="c1-shop-panel" data-testid="shop" role="dialog" aria-label={t1('ui.shop.title')}>
             <h2>{t1('ui.shop.title')}</h2>
             <p className="c1-shop-note">{t1('ui.shop.note')}</p>
             {SHOP_ITEMS.map((id) => {

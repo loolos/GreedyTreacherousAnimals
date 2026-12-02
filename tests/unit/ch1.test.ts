@@ -133,16 +133,14 @@ describe('chapter 1 opening', () => {
     expect(out.flags['ch1.debt_seen']).toBe('yes');
   });
 
-  it('blocks the alley without goods; past the thatched house the road leads east', () => {
+  it('blocks the alley without goods; the 朱家 gate leads into their own small map', () => {
     let s = walk(start(), { x: 4, y: 7 });
-    s = walk(s, { x: 1, y: 6 });
+    s = walk(s, { x: 9, y: 16 });
     const r = applyCh1(s, { type: 'step', dir: 'down' });
     expect(r.effects).toEqual([{ type: 'story', id: 'street_alley_blocked' }]);
-    s = walk(s, { x: 11, y: 3 });
+    s = walk(s, { x: 20, y: 8 });
     expect(s.scene).toBe('thatched');
     expect(s.flags['ch1.case_accepted']).toBe('yes');
-    s = walk(s, { x: 9, y: 4 });
-    expect(s.scene).toBe('east_road');
     expect(currentHint(s)).toBe('hint.go_brothers');
   });
 });
@@ -150,13 +148,13 @@ describe('chapter 1 opening', () => {
 describe('老主顾的货', () => {
   const acceptJob = (): Ch1State => {
     let s = walk(start(), { x: 4, y: 7 });
-    s = walk(s, { x: 6, y: 3 });
+    s = walk(s, { x: 9, y: 4 });
     s = act(s, { type: 'interact', target: 'counter_2' }, [0]).s;
     return s;
   };
 
   it('declining keeps the job open; accepting gives the goods', () => {
-    let s = walk(walk(start(), { x: 4, y: 7 }), { x: 6, y: 3 });
+    let s = walk(walk(start(), { x: 4, y: 7 }), { x: 9, y: 4 });
     s = act(s, { type: 'interact', target: 'rabbit' }, [1]).s;
     expect(s.flags['job.goods_01']).toBe('offered');
     expect(s.items).toEqual([]);
@@ -167,7 +165,7 @@ describe('老主顾的货', () => {
   });
 
   it('being seen by a badger fails; standing in the open at the right moment is caught', () => {
-    let s = walk(acceptJob(), { x: 1, y: 6 });
+    let s = walk(acceptJob(), { x: 9, y: 16 });
     s = act(s, { type: 'step', dir: 'down' }).s;
     expect(s.scene).toBe('alley');
     expect(stealthActive(s)).toBe(true);
@@ -180,7 +178,7 @@ describe('老主顾的货', () => {
 
   it('the alley can be crossed unseen, and both ways of collecting pay out', () => {
     for (const [choice, flag] of [[0, 'threat'], [1, 'beat']] as const) {
-      let s = walk(acceptJob(), { x: 1, y: 6 });
+      let s = walk(acceptJob(), { x: 9, y: 16 });
       s = act(s, { type: 'step', dir: 'down' }).s;
       const { prev, cmd } = solveAlley(s);
       const r = act(prev, cmd, [choice]);
@@ -193,12 +191,12 @@ describe('老主顾的货', () => {
       // Back to the rabbit.
       let b = walk(delivered, { x: 5, y: 0 });
       expect(b.scene).toBe('street');
-      b = walk(b, { x: 6, y: 3 });
+      b = walk(b, { x: 9, y: 4 });
       b = act(b, { type: 'interact', target: 'counter_2' }).s;
       expect(b.flags['job.goods_01']).toBe('done');
       expect(b.acorns).toBe(25);
       expect(b.items).toEqual([]);
-      b = walk(b, { x: 11, y: 3 });
+      b = walk(b, { x: 20, y: 8 });
       expect(b.flags['ch1.case_accepted']).toBe('yes');
       expect(b.ended).toBe(false); // the day only ends in bed
     }
@@ -255,32 +253,31 @@ describe('badger police after the delivery', () => {
   });
 });
 
-/** From the start to the east road with the case taken. */
+/** From the start into the 朱家宅地 with the case taken. */
 const toEastRoad = (): Ch1State => {
-  let s = walk(start(), { x: 4, y: 7 });
-  s = walk(s, { x: 11, y: 3 });
-  return walk(s, { x: 9, y: 4 });
+  const s = walk(start(), { x: 4, y: 7 });
+  return walk(s, { x: 20, y: 8 });
 };
 
 describe('day 1: the brothers and going to bed', () => {
   it('bed refuses until both brothers are met, then sleeping ends the day', () => {
     let s = toEastRoad();
-    s = walk(s, { x: 3, y: 3 }, true);
+    s = walk(s, { x: 10, y: 3 }, true);
     s = act(s, { type: 'interact', target: 'pig_second' }).s;
     expect(s.flags['ch1.met_second']).toBe('yes');
     expect(applyCh1(s, { type: 'interact', target: 'pig_second' }).effects).toEqual([{ type: 'story', id: 'east_second_again' }]);
     // Home before meeting 老三: bed says not yet.
-    let h = walk(walk(walk(s, { x: 0, y: 4 }), { x: 0, y: 4 }), { x: 2, y: 1 });
+    let h = walk(walk(s, { x: 9, y: 8 }), { x: 3, y: 3 });
     expect(h.scene).toBe('duck_home');
     h = walk(h, { x: 1, y: 1 }, true);
     expect(applyCh1(h, { type: 'interact', target: 'bed_1' }).effects).toEqual([{ type: 'story', id: 'home_bed_case' }]);
     // Meet 老三 (decline the errand), then sleep.
-    s = walk(s, { x: 10, y: 3 }, true);
+    s = walk(s, { x: 17, y: 3 }, true);
     s = act(s, { type: 'interact', target: 'pig_third' }, [1]).s;
     expect(s.flags['ch1.met_third']).toBe('yes');
     expect(s.flags['job.errand_01']).toBe('offered');
     expect(currentHint(s)).toBe('hint.sleep');
-    h = walk(walk(walk(s, { x: 0, y: 4 }), { x: 0, y: 4 }), { x: 2, y: 1 });
+    h = walk(walk(s, { x: 9, y: 8 }), { x: 3, y: 3 });
     h = walk(h, { x: 1, y: 1 }, true);
     const stay = act(h, { type: 'interact', target: 'bed_1' }, [1]).s;
     expect(stay.ended).toBe(false);
@@ -291,7 +288,7 @@ describe('day 1: the brothers and going to bed', () => {
 
 describe('汤要凉了', () => {
   const accepted = (): Ch1State => {
-    let s = walk(toEastRoad(), { x: 10, y: 4 });
+    let s = walk(toEastRoad(), { x: 17, y: 4 });
     s = act(s, { type: 'interact', target: 'pig_third' }, [0]).s;
     expect(s.items).toEqual(['medicine']);
     expect(currentHint(s)).toBe('hint.errand');
@@ -312,27 +309,26 @@ describe('汤要凉了', () => {
   };
   const roadTo = (fromX: number, toX: number) =>
     Array.from({ length: fromX - toX }, (_, i) => ({ x: fromX - 1 - i, y: 4 }));
-  const thatchedLeg = [{ x: 7, y: 4 }, { x: 6, y: 4 }, { x: 5, y: 4 }, { x: 4, y: 4 }];
 
   it('the budget is the shortest route plus the slack, and the weasel costs more than the slack', () => {
     const s = accepted();
-    expect(s.heat).toBe(10 + 4 + ERRAND_SLACK);
+    expect(s.heat).toBe(13 + ERRAND_SLACK);
     expect(WEASEL_DELAY).toBeGreaterThan(ERRAND_SLACK);
   });
 
   it('straight down the road the weasel holds the duck up and the medicine goes cold', () => {
-    const r = route(accepted(), [...roadTo(10, 0), ...thatchedLeg]);
+    const r = route(accepted(), roadTo(17, 4));
     expect(r.fx).toContainEqual({ type: 'story', id: 'east_weasel' });
     expect(r.cold).toBe(true);
   });
 
   it('going round the weasel gets it there warm; 朱老大 drinks it and 老三 pays 15', () => {
     const detour = [
-      ...roadTo(10, 7),
-      { x: 7, y: 5 }, { x: 6, y: 5 }, { x: 5, y: 5 }, { x: 5, y: 4 },
-      ...roadTo(5, 0),
+      ...roadTo(17, 13),
+      { x: 13, y: 3 }, { x: 12, y: 3 }, { x: 11, y: 3 }, { x: 11, y: 4 },
+      ...roadTo(11, 4),
     ];
-    const r = route(accepted(), [...detour, ...thatchedLeg]);
+    const r = route(accepted(), detour);
     expect(r.cold).toBe(false);
     expect(r.fx).not.toContainEqual({ type: 'story', id: 'east_weasel' });
     expect(r.fx).toContainEqual({ type: 'story', id: 'thatched_medicine' });
@@ -341,7 +337,7 @@ describe('汤要凉了', () => {
     expect(s.items).toEqual([]);
     expect(s.heat).toBeNull();
     expect(currentHint(s)).toBe('hint.errand_return');
-    s = walk(walk(s, { x: 9, y: 4 }), { x: 10, y: 3 }, true);
+    s = walk(s, { x: 17, y: 3 }, true);
     s = act(s, { type: 'interact', target: 'pig_third' }).s;
     expect(s.flags['job.errand_01']).toBe('done');
     expect(s.acorns).toBe(5 + 15);
@@ -355,7 +351,7 @@ describe('汤要凉了', () => {
 
 describe('兔妈妈杂货店', () => {
   it('the shelves either side of the rabbit open the shop; buying costs acorns, one of each', () => {
-    let s = walk(walk(start(), { x: 4, y: 7 }), { x: 5, y: 3 });
+    let s = walk(walk(start(), { x: 4, y: 7 }), { x: 8, y: 4 });
     expect(applyCh1(s, { type: 'interact', target: 'counter_1' }).effects).toEqual([{ type: 'shop' }]);
     s = applyCh1(s, { type: 'buy', item: 'cake' }).state;
     expect(s.acorns).toBe(0);
@@ -369,7 +365,7 @@ describe('谁的地盘', () => {
   const base = (clear?: string): Ch1State => ({
     ...newCh1Game(),
     scene: 'street',
-    pos: { x: 1, y: 3 },
+    pos: { x: 1, y: 5 },
     facing: 'left',
     flags: {
       'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.police_talked': 'yes',
@@ -386,13 +382,13 @@ describe('谁的地盘', () => {
     expect(currentHint(base('accepted'))).toBe('hint.clear');
   });
 
-  it('after clearing the bridge the police pay 25 and the weasel is gone from the east road', () => {
+  it('after clearing the bridge the police pay 25 and the weasel is gone from the 朱家宅地', () => {
     const cleared = { ...base('cleared'), scene: 'alley' as const, pos: { x: 2, y: 3 } };
     expect(currentHint(cleared)).toBe('hint.clear_return');
     const paid = act(cleared, { type: 'interact', target: 'badger_1' }).s;
     expect(paid.flags['job.clear_01']).toBe('done');
     expect(paid.acorns).toBe(5 + 25);
-    const errand: Ch1State = { ...paid, scene: 'east_road', pos: { x: 7, y: 4 }, flags: { ...paid.flags, 'job.errand_01': 'accepted' }, items: ['medicine'], heat: 10 };
+    const errand: Ch1State = { ...paid, scene: 'thatched', pos: { x: 13, y: 4 }, flags: { ...paid.flags, 'job.errand_01': 'accepted' }, items: ['medicine'], heat: 10 };
     expect(act(errand, { type: 'step', dir: 'left' }).fx).not.toContainEqual({ type: 'story', id: 'east_weasel' });
   });
 });

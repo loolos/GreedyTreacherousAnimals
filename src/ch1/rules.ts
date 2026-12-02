@@ -89,14 +89,10 @@ export const ERRAND_SLACK = 3;
 
 const npcPos = (id: NpcPlacement['id']): Pos => NPCS.find((n) => n.id === id)!.pos;
 
-/** Shortest walk from here (on the east road) to standing next to 朱老大, plus the slack. */
+/** Shortest walk from here (in the 朱家宅地) to standing next to 朱老大, plus the slack. */
 export function errandBudget(s: Ch1State): number {
-  const east = CH1_MAPS.east_road;
-  const exit = east.exits.find((e) => e.to === 'thatched')!;
-  const toExit = findCh1Path({ ...s, scene: 'east_road' }, exit.pos)?.length ?? 0;
-  const there: Ch1State = { ...s, scene: 'thatched', pos: exit.arrive };
-  const toPig = findCh1Path(there, npcPos('pig_eldest'), true)?.length ?? 0;
-  return toExit + toPig + ERRAND_SLACK;
+  const toPig = findCh1Path({ ...s, scene: 'thatched' }, npcPos('pig_eldest'), true)?.length ?? 0;
+  return toPig + ERRAND_SLACK;
 }
 
 // —— shop & fights ——
@@ -316,7 +312,7 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   if (carryingMedicine(s)) {
     if (s.scene === 'thatched' && isAdjacent(s.pos, npcPos('pig_eldest'))) return { id: 'thatched_medicine' };
     const weasel = NPCS.find((n) => n.id === 'weasel')!;
-    if (s.scene === 'east_road' && !s.flags['ch1.weasel_stopped'] && npcVisible(weasel, s) && isAdjacent(s.pos, weasel.pos)) {
+    if (s.scene === 'thatched' && !s.flags['ch1.weasel_stopped'] && npcVisible(weasel, s) && isAdjacent(s.pos, weasel.pos)) {
       return { id: 'east_weasel', set: 'ch1.weasel_stopped' };
     }
   }

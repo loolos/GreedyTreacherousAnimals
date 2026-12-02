@@ -20,8 +20,12 @@ async function skip(page: Page) {
   throw new Error('dialogue never finished');
 }
 
+/** Taps a tile like a player would; the town scrolls, so the tile may be off screen (the tap still lands on it). */
 async function walkTo(page: Page, x: number, y: number) {
-  await page.locator(`[data-tile="${x},${y}"]`).click();
+  const t = page.locator(`.tile[data-tile="${x},${y}"]`);
+  const box = await t.boundingBox();
+  if (!box) throw new Error(`no tile ${x},${y}`);
+  await t.dispatchEvent('click', { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 });
 }
 
 async function expectAt(page: Page, x: number, y: number) {
@@ -77,7 +81,7 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await page.reload();
 
   // 1. Home: intro, roommate relays the message.
-  await expect(dialogue(page).getByTestId('dialogue-text')).toHaveText('镇子东头，一间兼作侦探事务所的出租屋。上午十点，侦探还没起床。');
+  await expect(dialogue(page).getByTestId('dialogue-text')).toHaveText('镇子北街上，一间兼作侦探事务所的出租屋。上午十点，侦探还没起床。');
   await skip(page);
   await expect(page.getByTestId('hint')).toHaveText('出门，去茅草屋找朱老大。');
   await shot(page, 'ch1-01-home');
@@ -87,7 +91,7 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 8000 });
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'rabbit_mother');
   await skip(page);
-  await walkTo(page, 6, 1); // tap the rabbit: walk to her counter and talk
+  await walkTo(page, 9, 2); // tap the rabbit: walk to her counter and talk
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
   await expect(page.getByTestId('choices')).toBeVisible();
@@ -99,8 +103,8 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await page.getByTestId('pocket').click();
 
   // 3. Alley: walk straight into a badger's sight → task failed → retry.
-  await walkTo(page, 1, 6);
-  await expectAt(page, 1, 6);
+  await walkTo(page, 9, 16);
+  await expectAt(page, 9, 16);
   await page.keyboard.press('ArrowDown');
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'alley', { timeout: 8000 });
   await skip(page);
@@ -140,25 +144,23 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   // 5. Back to the rabbit: paid 20.
   await walkTo(page, 5, 0);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
-  await walkTo(page, 6, 2);
+  await walkTo(page, 9, 3);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
   await expect(page.getByTestId('acorns')).toContainText('25');
 
   // 6. Thatched house: the case.
-  await walkTo(page, 11, 3);
+  await walkTo(page, 20, 8);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
   await expect(dialogue(page)).toBeVisible();
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('往东走，去木头屋见朱老二，砖头屋见朱老三。');
+  await expect(page.getByTestId('hint')).toHaveText('朱家宅地里，木头屋找朱老二，砖头屋找朱老三。');
 
-  // 7. East road: 老二, then 老三 (decline the errand for now).
-  await walkTo(page, 9, 4);
-  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'east_road', { timeout: 15000 });
-  await walkTo(page, 3, 3);
+  // 7. Same yard: 老二, then 老三 (decline the errand for now).
+  await walkTo(page, 10, 3);
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'narration', { timeout: 8000 });
   await skip(page);
-  await walkTo(page, 10, 3);
+  await walkTo(page, 17, 3);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
   await expect(page.getByTestId('choices')).toBeVisible();
@@ -168,11 +170,9 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await expect(page.getByTestId('hint')).toHaveText('该见的都见了。回家睡觉，或者先去接点活儿。');
 
   // 8. Home to bed: day 1 ends.
-  await walkTo(page, 0, 4);
-  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
-  await walkTo(page, 0, 4);
+  await walkTo(page, 9, 8);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
-  await walkTo(page, 2, 1);
+  await walkTo(page, 3, 3);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 15000 });
   await walkTo(page, 1, 1);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
@@ -188,8 +188,8 @@ test('汤要凉了: the weasel makes the medicine go cold; retry and go round hi
   await page.goto('./?chapter=1');
   const state: Ch1State = {
     ...newCh1Game(),
-    scene: 'east_road',
-    pos: { x: 10, y: 4 },
+    scene: 'thatched',
+    pos: { x: 17, y: 4 },
     facing: 'up',
     flags: { 'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.case_accepted': 'yes', 'ch1.met_second': 'yes' },
   };
@@ -198,38 +198,34 @@ test('汤要凉了: the weasel makes the medicine go cold; retry and go round hi
     localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 1, savedAt: new Date().toISOString(), state: s }));
   }, state);
   await page.reload();
-  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'east_road');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched');
 
   // Accept the errand from 老三.
   await page.keyboard.press('e');
   await skip(page);
   await page.getByTestId('choice-0').click();
   await skip(page);
-  await expect(page.getByTestId('heat')).toContainText('17');
+  await expect(page.getByTestId('heat')).toContainText('16');
 
   // Straight down the road: the weasel stops the duck, then the medicine goes cold.
-  await walkTo(page, 0, 4);
+  await walkTo(page, 4, 4);
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'weasel', { timeout: 8000 });
   await skip(page);
-  await walkTo(page, 0, 4);
-  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
   await walkTo(page, 4, 4);
   await expect(page.getByTestId('fail')).toBeVisible({ timeout: 8000 });
   await expect(page.getByTestId('fail')).toContainText('汤凉了');
   await shot(page, 'ch1-06-cold');
   await page.getByTestId('retry').click();
-  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'east_road');
-  await expect(page.getByTestId('heat')).toContainText('17');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched');
+  await expect(page.getByTestId('heat')).toContainText('16');
 
-  // Round the weasel to the south.
-  const keys = ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowUp'];
+  // Round the weasel to the north, past 老二's door.
+  const keys = ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowDown'];
   for (const k of keys) {
     await page.keyboard.press(k);
     await page.waitForTimeout(260);
   }
-  await expectAt(page, 5, 4);
-  await walkTo(page, 0, 4);
-  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await expectAt(page, 11, 4);
   await walkTo(page, 4, 4);
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'duck_detective', { timeout: 8000 });
   await skip(page);
@@ -242,7 +238,7 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   const state: Ch1State = {
     ...newCh1Game(),
     scene: 'street',
-    pos: { x: 5, y: 3 },
+    pos: { x: 8, y: 4 },
     facing: 'up',
     acorns: 30,
     flags: {
@@ -257,7 +253,7 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   await page.reload();
 
   // The shelf next to the rabbit is the shop.
-  await walkTo(page, 5, 2);
+  await walkTo(page, 8, 3);
   await expect(page.getByTestId('shop')).toBeVisible({ timeout: 8000 });
   await page.getByTestId('buy-cake').click();
   await page.getByTestId('buy-slingshot').click();
@@ -267,7 +263,7 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   await page.getByTestId('shop-close').click();
 
   // West to the bridge: the fight starts; the item buttons are there.
-  await walkTo(page, 0, 3);
+  await walkTo(page, 0, 5);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'bridge', { timeout: 15000 });
   await skip(page);
   await expect(page.getByTestId('use-slingshot')).toBeVisible({ timeout: 8000 });

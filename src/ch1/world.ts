@@ -4,16 +4,18 @@
  */
 import type { Dir, Pos } from '../domain/types';
 
-export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'east_road' | 'bridge';
+/** `street` is the whole town (the hub); `thatched` is the 朱家宅地 with all three brothers' houses. */
+export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'bridge';
 
 export type Ch1Tile =
   | 'floor' | 'wall' | 'grass' | 'flowers' | 'path' | 'cobble' | 'tree' | 'bush'
-  | 'crate' | 'house' | 'shop' | 'thatch' | 'mill' | 'woodhouse' | 'brickhouse';
+  | 'crate' | 'house' | 'shop' | 'thatch' | 'mill' | 'woodhouse' | 'brickhouse'
+  | 'townhouse' | 'oldhouse' | 'lamp';
 
 export const CH1_WALKABLE: Readonly<Record<Ch1Tile, boolean>> = {
   floor: true, grass: true, flowers: true, path: true, cobble: true,
   wall: false, tree: false, bush: false, crate: false, house: false, shop: false, thatch: false, mill: false,
-  woodhouse: false, brickhouse: false,
+  woodhouse: false, brickhouse: false, townhouse: false, oldhouse: false, lamp: false,
 };
 
 export type Ch1ObjectKind = 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks';
@@ -75,6 +77,9 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   M: { tile: 'mill' },
   O: { tile: 'woodhouse' },
   Z: { tile: 'brickhouse' },
+  Y: { tile: 'townhouse' },
+  G: { tile: 'oldhouse' },
+  l: { tile: 'lamp' },
   B: { tile: 'floor', object: 'bed' },
   K: { tile: 'floor', object: 'desk' },
   R: { tile: 'floor', object: 'fridge' },
@@ -128,49 +133,46 @@ const DUCK_HOME = [
 ];
 
 /*
- * 镇上小街。H 鸭子家外墙（D 家门），S 兔妈妈的店，C 柜台（中间是兔妈妈，两边是货架），东 E 去茅草屋，南 E 去小巷，西 E 去桥洞。
- *   x 0123456789AB
+ * 镇子（大地图）。H 鸭子家（D 家门），S 兔妈妈的店（C 柜台，中间是兔妈妈），G 猪爸爸的旧宅，
+ * Y 别人家，l 路灯。西 E 去桥洞，南 E 去小巷，东边树篱围着的是朱家宅地（E 院门），进去才是三兄弟的小地图。
+ *   x 0123456789ABCDEFGHIJKLMNOPQR
  */
 const STREET = [
-  'HHHHSSSSSTTT', // 0
-  'HHDHS___SbTT', // 1
-  'b,,,,CCC,,.T', // 2
-  'E,,,,,,,,,,E', // 3
-  '.,.........T', // 4
-  'b=.*..b..*.T', // 5
-  'T=TTTTTTTTTT', // 6
-  'TETTTTTTTTTT', // 7
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTT', // 0
+  'THHHH..SSSSS....GGGGG.YYYY.T', // 1
+  'THHHH..S___S....GGGGG.YYYY.T', // 2
+  'THHDH.*.CCC.*.b.GGGGG*.....T', // 3
+  'T,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 4
+  'E,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 5
+  'T...l....,,....l....,...*.bT', // 6
+  'T.T..*...,,.........,......T', // 7
+  'T..b.....,,..bbbbbbbEbbbbbbT', // 8
+  'T*...T...,,..bQQQ*OOOO*ZZZbT', // 9
+  'T.T......,,..bQQQ.OOOO.ZZZbT', // 10
+  'T..*.b...,,..bQQQ.OOOO.ZZZbT', // 11
+  'TT.......,,#.b*.*......*..bT', // 12
+  'T.b..*...,,#.bbbbbbbbbbbbbbT', // 13
+  'T..T.....,,....*..T...b...TT', // 14
+  'TT..*....,,..T.....b...*..TT', // 15
+  'T........,,....T....T....TTT', // 16
+  'TTTTTTTTTETTTTTTTTTTTTTTTTTT', // 17
 ];
 
 /*
- * 茅草屋前。Q 茅草屋，X 墙缝（塞满废纸），西 E 回小街，东 E 去木头屋、砖头屋。
- *   x 0123456789
+ * 朱家宅地。西头 Q 朱老大的茅草屋（X 墙缝），中间 O 朱老二的木头屋，东头 Z 朱老三的砖头屋；南 E 回镇上。
+ * 「汤要凉了」时黄鼠狼蹲在 (12,5)，大路上离他一格就会被缠住；从北边绕开多走 2 步。
+ *   x 0123456789ABCDEFGHIJ
  */
 const THATCHED = [
-  'TTTTTTTTTT', // 0
-  'TTQQQQQTTT', // 1
-  'T.QQQQQ.bT', // 2
-  'T.QXQQQ..T', // 3
-  'E========E', // 4
-  'T.*..b..*T', // 5
-  'Tb..*...bT', // 6
-  'TTTTTTTTTT', // 7
-];
-
-/*
- * 东边路：O 朱老二的木头屋，Z 朱老三的砖头屋，西 E 回茅草屋。
- * 「汤要凉了」时黄鼠狼蹲在 (6,3)，大路上离他一格就会被缠住；从南边绕开多走 2 步。
- *   x 0123456789ABCD
- */
-const EAST_ROAD = [
-  'TTTTTTTTTTTTTT', // 0
-  'TOOOOTTTZZZZTT', // 1
-  'TOOOO...ZZZZbT', // 2
-  'T.......*....T', // 3
-  'E============T', // 4
-  'T.b..........T', // 5
-  'Tb..*.bb.*..bT', // 6
-  'TTTTTTTTTTTTTT', // 7
+  'TTTTTTTTTTTTTTTTTTTT', // 0
+  'TTQQQQQTTOOOOTTZZZZT', // 1
+  'T.QQQQQ.TOOOO..ZZZZT', // 2
+  'T.QXQQQ...........*T', // 3
+  'T==================T', // 4
+  'T.*..b.............T', // 5
+  'Tb..*....b....b.*..T', // 6
+  'T........=.........T', // 7
+  'TTTTTTTTTETTTTTTTTTT', // 8
 ];
 
 /*
@@ -206,26 +208,22 @@ const ALLEY = [
 
 export const CH1_MAPS: Readonly<Record<Ch1SceneId, Ch1Map>> = {
   duck_home: parse('duck_home', DUCK_HOME, [
-    { id: 'home_door', pos: { x: 4, y: 7 }, to: 'street', arrive: { x: 2, y: 2 }, arriveFacing: 'down' },
+    { id: 'home_door', pos: { x: 4, y: 7 }, to: 'street', arrive: { x: 3, y: 4 }, arriveFacing: 'down' },
   ]),
   street: parse('street', STREET, [
-    { id: 'street_home', pos: { x: 2, y: 1 }, to: 'duck_home', arrive: { x: 4, y: 6 }, arriveFacing: 'up' },
-    { id: 'street_east', pos: { x: 11, y: 3 }, to: 'thatched', arrive: { x: 1, y: 4 }, arriveFacing: 'right' },
-    { id: 'street_alley', pos: { x: 1, y: 7 }, to: 'alley', arrive: { x: 5, y: 1 }, arriveFacing: 'down' },
-    { id: 'street_bridge', pos: { x: 0, y: 3 }, to: 'bridge', arrive: { x: 4, y: 1 }, arriveFacing: 'down' },
+    { id: 'street_home', pos: { x: 3, y: 3 }, to: 'duck_home', arrive: { x: 4, y: 6 }, arriveFacing: 'up' },
+    { id: 'street_east', pos: { x: 20, y: 8 }, to: 'thatched', arrive: { x: 9, y: 7 }, arriveFacing: 'up' },
+    { id: 'street_alley', pos: { x: 9, y: 17 }, to: 'alley', arrive: { x: 5, y: 1 }, arriveFacing: 'down' },
+    { id: 'street_bridge', pos: { x: 0, y: 5 }, to: 'bridge', arrive: { x: 4, y: 1 }, arriveFacing: 'down' },
   ]),
   thatched: parse('thatched', THATCHED, [
-    { id: 'thatched_west', pos: { x: 0, y: 4 }, to: 'street', arrive: { x: 10, y: 3 }, arriveFacing: 'left' },
-    { id: 'thatched_east', pos: { x: 9, y: 4 }, to: 'east_road', arrive: { x: 1, y: 4 }, arriveFacing: 'right' },
-  ]),
-  east_road: parse('east_road', EAST_ROAD, [
-    { id: 'east_west', pos: { x: 0, y: 4 }, to: 'thatched', arrive: { x: 8, y: 4 }, arriveFacing: 'left' },
+    { id: 'thatched_gate', pos: { x: 9, y: 8 }, to: 'street', arrive: { x: 20, y: 7 }, arriveFacing: 'up' },
   ]),
   bridge: parse('bridge', BRIDGE, [
-    { id: 'bridge_north', pos: { x: 4, y: 0 }, to: 'street', arrive: { x: 1, y: 3 }, arriveFacing: 'right' },
+    { id: 'bridge_north', pos: { x: 4, y: 0 }, to: 'street', arrive: { x: 1, y: 5 }, arriveFacing: 'right' },
   ]),
   alley: parse('alley', ALLEY, [
-    { id: 'alley_north', pos: { x: 5, y: 0 }, to: 'street', arrive: { x: 1, y: 6 }, arriveFacing: 'up' },
+    { id: 'alley_north', pos: { x: 5, y: 0 }, to: 'street', arrive: { x: 9, y: 16 }, arriveFacing: 'up' },
   ]),
 };
 
@@ -233,11 +231,11 @@ export const CH1_START = { scene: 'duck_home' as Ch1SceneId, pos: { x: 2, y: 2 }
 
 export const NPCS: readonly NpcPlacement[] = [
   { id: 'roommate', character: 'duck_roommate', scene: 'duck_home', pos: { x: 6, y: 4 }, facing: 'left' },
-  { id: 'rabbit', character: 'rabbit_mother', scene: 'street', pos: { x: 6, y: 1 }, facing: 'down' },
+  { id: 'rabbit', character: 'rabbit_mother', scene: 'street', pos: { x: 9, y: 2 }, facing: 'down' },
   { id: 'pig_eldest', character: 'pig_eldest', scene: 'thatched', pos: { x: 4, y: 5 }, facing: 'up' },
-  { id: 'pig_second', character: 'pig_second', scene: 'east_road', pos: { x: 3, y: 3 }, facing: 'down' },
-  { id: 'pig_third', character: 'pig_third', scene: 'east_road', pos: { x: 10, y: 3 }, facing: 'down' },
-  { id: 'weasel', character: 'weasel', scene: 'east_road', pos: { x: 6, y: 3 }, facing: 'down' },
+  { id: 'pig_second', character: 'pig_second', scene: 'thatched', pos: { x: 10, y: 3 }, facing: 'down' },
+  { id: 'pig_third', character: 'pig_third', scene: 'thatched', pos: { x: 17, y: 3 }, facing: 'down' },
+  { id: 'weasel', character: 'weasel', scene: 'thatched', pos: { x: 12, y: 5 }, facing: 'up' },
   { id: 'wolf', character: 'wolf', scene: 'alley', pos: { x: 10, y: 8 }, facing: 'up' },
 ];
 
