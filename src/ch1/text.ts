@@ -44,7 +44,7 @@ export const ch1ZhCN = {
   'ui.toast.medicine': '获得：食盒（趁热送到）',
   'ui.toast.bought': '买下了',
   'ui.toast.clear': '接下差事：谁的地盘',
-  'ui.toast.cleared': '桥洞清干净了',
+  'ui.toast.cleared': '桥洞清干净了：回南边小巷找獾警察领钱',
   'ui.toast.paid25': '获得 25 橡果',
   'ui.toast.medicine_done': '食盒送到了',
   'ui.toast.paid15': '获得 15 橡果',
@@ -296,6 +296,7 @@ export const ch1ZhCN = {
   'bridge.wolf.flee': '你给我等着！',
   'bridge.wolf.flee.beat': '别打脸！别打脸！',
   'bridge.5': '两个流浪汉连滚带爬地跑了，只剩一地空瓶子。',
+  'bridge.6': '活儿干完了。回南边小巷，找那两只獾警察结账。',
   'alley.badger': '（獾警察提着灯走远了，没往这边看。）',
 
   // —— 6. 第 2 天 ——

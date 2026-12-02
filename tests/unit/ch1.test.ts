@@ -486,6 +486,9 @@ describe('谁的地盘', () => {
     const r = applyCh1(base('accepted'), { type: 'step', dir: 'left' });
     expect(r.state.scene).toBe('bridge');
     expect(r.effects).toContainEqual({ type: 'story', id: 'bridge_fight' });
+    // 两个人一进桥洞就已经站在那儿，不是开打才冒出来。
+    expect(npcsIn(r.state).map((n) => n.id).sort()).toEqual(['weasel_bridge', 'wolf_bridge']);
+    expect(npcsIn({ ...r.state, flags: { ...r.state.flags, 'job.clear_01': 'cleared' } })).toEqual([]);
     expect(currentHint(base('accepted'))).toBe('hint.clear');
   });
 

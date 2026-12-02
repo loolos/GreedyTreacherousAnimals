@@ -501,6 +501,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
       else: [wolf('menacing', 'bridge.wolf.flee')],
     },
     nar('bridge.5'),
+    duck('smug', 'bridge.6'),
     { k: 'set', flag: 'job.clear_01', value: 'cleared' },
     { k: 'toast', text: 'ui.toast.cleared' },
   ],
