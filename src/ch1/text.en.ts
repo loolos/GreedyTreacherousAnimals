@@ -370,10 +370,10 @@ export const ch1En: Record<Ch1TextId, string> = {
   'd2.third.again': 'I’ve said all I have to say.',
 
   'd2.olddoor.locked': 'Old Mr. Hogg’s house. The door is locked and the curtains are drawn tight.',
-  'd2.olddoor.after': 'The door is locked again. Not a sound inside.',
-  'd2.lady.1': 'The door of the old house stands ajar. Just as Drake is about to knock, it opens from inside.',
-  'd2.lady.2': 'A young lady steps out, hat brim pulled low, clutching a handkerchief.',
-  'd2.lady.3': '…Who are you?',
+  'd2.olddoor.after': 'The door is still shut. No one answers the knock; not a sound from inside.',
+  'd2.lady.1': 'The door of the old house is shut, the curtains drawn tight. Just as Drake raises a wing to knock, a woman’s voice comes from behind the door.',
+  'd2.lady.2': 'It’s a lazy voice, drifting out as if from the darkest corner of the house. The door never opens.',
+  'd2.lady.3': '…Who’s out there?',
   'd2.lady.4': 'A detective. Hector Hogg hired me to look into the will.',
   'd2.lady.5': 'The will. Those brothers certainly do care about that piece of paper.',
   'd2.lady.6': 'What was your relationship with old Mr. Hogg?',
@@ -382,7 +382,7 @@ export const ch1En: Record<Ch1TextId, string> = {
   'd2.lady.9': 'That will was written in front of me. His hand was shaking the whole time he wrote.',
   'd2.lady.10': 'Who made him write it?',
   'd2.lady.11': 'You should ask Percy who brought the medicine that night.',
-  'd2.lady.12': 'She walks past Drake and doesn’t look back.',
+  'd2.lady.12': 'The voice goes quiet. Drake knocks twice more. Silence, as if no one had ever been inside.',
   'd2.lady.13': '(Percy said his father didn’t see anyone.)',
   'd2.lady.toast': 'Clue: the will was written in front of the young lady',
 
