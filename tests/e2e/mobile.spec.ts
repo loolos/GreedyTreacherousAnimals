@@ -104,7 +104,7 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
 
   // Act 3: walk towards the wolf.
   await tap(page, 4, 4);
-  await readLine(page, '哟，大、大姐，您可算回来了。', 'tap', { speaker: 'wolf', portrait: 'right' });
+  await readLine(page, '哟，阿、阿姨，您可算回来了。', 'tap', { speaker: 'wolf', portrait: 'right' });
   await expect(game(page)).toHaveAttribute('data-act', '3');
   await readLine(page, '哎呀，是狼先生吧？这么晚了还过来呀。有什么阿姨可以帮你的吗？', 'tap', { portrait: 'left' });
   await readLine(page, /上回的货早没了/, 'tap');
