@@ -288,10 +288,13 @@ const CHAPTER_END: Sequence = [
   wolf('menacing', 'end3.2'),
   eldest('angry', 'end3.3'),
   wolf('furious', 'end3.4'),
+  { k: 'cg', asset: 'ch1.ending_blow' },
   nar('end3.5'),
+  { k: 'cg', asset: 'ch1.ending_smash' },
   nar('end3.6'),
   second('shocked', 'end3.7'),
   third('panicked', 'end3.8'),
+  { k: 'cg', asset: null },
   nar('end3.9'),
   // 呼应原版童话：狼从烟囱进来就掉进开水锅（作者 2026-12-02）。
   third('smug', 'end3.9b'),
