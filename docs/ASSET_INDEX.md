@@ -199,4 +199,5 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 头像：作者上传 `art_source/sheets/pig_third_expressions.png`（上 2 下 3 共 5 格），切为 neutral（温和微笑）、smug（得意斜眼）、angry（恼怒）、panicked（慌张冒汗）、shocked（震惊），存 `art_source/portraits/pig_third/`，用 `normalize_portraits.py` 导出 512×512 WebP（上排两格较宽，按脸的位置取正方形）。
 - 行走图：原图存 `art_source/sprites/pig_third/sprite_sheet.png`（3 列 × 4 行纯黑底，行：south、north、west、east），用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
 - 已在解析层登记，第一章实现时直接可用；状态 Draft，待作者验收。
+- 2026-12-02 更新：作者提供水彩版表情图 `art_source/sheets/pig_second_expressions_v2.png`（同样 5 个表情、同顺序），已替换 `art_source/portraits/pig_second/` 与 `characters/pig_second/portraits/` 中的同名文件；旧版 `pig_second_expressions.png` 保留在 `art_source/sheets/` 备查。
 
