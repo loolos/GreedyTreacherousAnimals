@@ -114,8 +114,10 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   // CG with the normal dialogue box overlaid, no portrait.
   await expect(page.getByTestId('cg')).toBeVisible();
   await expect(dialogue(page)).toHaveAttribute('data-portrait', 'none');
-  await expect(page.getByTestId('speaker-name')).toHaveText('兔妈妈');
+  await expect(page.getByTestId('speaker-name')).toHaveText('狼');
   await shot(page, 'mobile-07-cg');
+  await readLine(page, /里头该、该不会藏着刀吧/, 'tap', { speaker: 'wolf', portrait: 'none' });
+  await readLine(page, '你可以猜猜看。', 'tap', { portrait: 'none' });
   await readLine(page, '听好了。这批胡萝卜我还要加工很久，才能给你们这些垃圾用上。', 'tap', { portrait: 'none' });
   await readLine(page, '到了时候，老地方，自然有人去找你。', 'tap');
   await readLine(page, '是、是……', 'tap', { speaker: 'wolf', portrait: 'none' });
@@ -137,7 +139,8 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   // Ending
   const ending = page.getByTestId('ending');
   await expect(ending).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('ending-title')).toHaveText('GTA — 贪婪而狡诈的动物');
+  await expect(page.getByTestId('ending-title')).toHaveAttribute('aria-label', 'Greedy Treacherous Animals');
+  await expect(ending).toContainText('贪婪而狡诈的动物');
   await expect(ending).toContainText('Small animals. Big crimes.');
   await expect(page.getByTestId('ending-tbc')).toHaveText('未完待续');
   await expect(page.getByTestId('ending-restart')).toBeVisible();

@@ -8,9 +8,9 @@
 |---|---|---:|---|---|---|
 | rabbit_mother.portraits | characters/rabbit_mother/portraits/ | 13 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
 | wolf.portraits | characters/wolf/portraits/ | 3 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
-| rabbit_mother.sprites.idle | `characters/rabbit_mother/sprites/<direction>_idle.png` | 4 | Placeholder（正式图仍缺） | P0 | 四方向站立（north/south/west/east） |
+| rabbit_mother.sprites.idle | `characters/rabbit_mother/sprites/<direction>_idle.png` | 4 | Draft（由 sprite_concept 自动抠图，待作者验收） | P0 | 四方向站立（north/south/west/east） |
 | wolf.sprites.idle | `characters/wolf/sprites/<direction>_idle.png` | 4 | Placeholder（正式图仍缺） | P0 | 四方向站立（north/south/west/east） |
-| rabbit_mother.sprites.walk | `characters/rabbit_mother/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
+| rabbit_mother.sprites.walk | `characters/rabbit_mother/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Draft（由 sprite_concept 自动抠图，待作者验收） | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft（已导入，待作者验收） | P0 | 家门口对峙 |
 | prologue.tiles.field | tiles/prologue/（暂定） | 待定 | Placeholder（正式图仍缺） | P0 | 田地格子图块，傍晚色调：草地、泥土、菜垄（未熟）、小路、篱笆、稻草人、出口标记 |
@@ -43,8 +43,8 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 
 | 资源ID | 游戏中的占位 |
 |---|---|
-| rabbit_mother.sprites.idle / wolf.sprites.idle | 圆形棋子：裁切头像（neutral / wary）＋朝向小三角；格间平滑移动；头像缺失时显示 🐰 / 🐺 |
-| rabbit_mother.sprites.walk / wolf.sprites.walk | 未使用（仍为 Missing）；按 §10A 用站立图平滑移动代替 |
+| wolf.sprites.idle | 圆形棋子：裁切头像（wary）＋朝向小三角；格间平滑移动；头像缺失时显示 🐺 |
+| wolf.sprites.walk | 未使用（仍为 Missing）；按 §10A 用站立图平滑移动代替 |
 | prologue.tiles.field / prologue.tiles.home | CSS 色块＋Emoji：草地、小路、树（🌳/🌲）、花（🌼/🌸）、灌木（🌿）、菜垄（🌱）、CSS 稻草人、灯笼 🏮、CSS 绘制的兔子屋；田地叠加傍晚色调，家门前叠加夜晚色调与灯笼光 |
 | prologue.obj.carrot_plot | 可收获：泥土垄＋🥕；已收获：泥土垄上的小坑 |
 | prologue.obj.door | CSS 绘制的木门，关 / 开两种状态 |
@@ -111,7 +111,7 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 - 所有文件均为 RGB，无透明通道；对头像与 CG 不构成问题，但说明目前仓库中没有任何可用的透明地图小人。
 - 两张小人/行走概念图均为不透明背景，行走示意的服装与兔妈妈设定不同，仅供风格参考。
 - 参考图文件名为生成工具的截断描述（如 `a_detailed_illustration_sheet_a_3x4_grid_of_12_cl.webp`），可待作者决定是否重命名。
-- 兔妈妈与狼的四方向透明站立图（共 8 张）及行走帧仍为 Missing。
+- 狼的四方向透明站立图（4 张）及行走帧仍为 Missing。兔妈妈 12 帧为自动抠图（Draft，见导入记录），个别帧脚下残留少量阴影。
 
 ## 下一批建议
 先制作兔妈妈与狼的四方向站立图（`<direction>_idle.png`），共8张；如能保持一致性，再一次补齐8张迈步图（`<direction>_step_left.png`、`<direction>_step_right.png`）。序章地图采用格子拼图块（作者 2026-12-01 确认，`prologue.tiles.*`），会变化的物件（胡萝卜垄、门）单独做透明图；正式图块到位前实现用占位色块。狼的站立图至少需要背面（朝门）和侧面（离开），完整四方向更好。小兔子无需素材。序章之外的地图资源待首版地图设计后登记。缺失表情及CG随剧本新增。
@@ -134,3 +134,10 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 - 质量：兔妈妈 13 张由约 314–318 px 有效画面放大约 1.6 倍，细节偏软；狼 3 张由 608 px 缩小。未使用任何 AI/联网超分。
 - 输出已不含纸张边框；对话框边框由游戏界面统一绘制（待实现时决定）。
 - 状态：仍为 Draft，待作者验收；未标记任何 Ready。
+
+### 2026-12-02 — 兔妈妈四方向行走帧（12 张）
+- 来源：`characters/rabbit_mother/reference/sprite_concept.webp`（4 行：下/上/左/右；4 列：站、迈步、站、迈步）。
+- 处理：`tools/art/extract_sprites.py` 切格 → rembg（isnet-general-use）去背景 → 统一缩放 → 128×128 透明 PNG，脚底居中锚点。取第 1 列为 idle、第 2 列为 step_left、第 4 列为 step_right（第 3 列为重复站姿，未用）。
+- 输出：`characters/rabbit_mother/sprites/{north,south,west,east}_{idle,step_left,step_right}.png`，已在解析层登记，地图上按朝向显示并按 idle、step_left、idle、step_right 播放。
+- 状态：Draft。自动抠图，边缘略硬、个别帧脚下有残影；作者若有无背景的原图，可直接替换同名文件。
+
