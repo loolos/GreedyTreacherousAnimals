@@ -284,14 +284,23 @@ const JEWELRY_PAY: Sequence = [
 
 /** 章末：狼吹散茅草屋、砸烂木头屋，三兄弟躲进砖屋；借条落到狼脸上；鸭子的旁白揭晓（GAME_DESIGN §17.4）。 */
 const CHAPTER_END: Sequence = [
+  // 契机：老大赌气要卖地，狼在院门外听见。那块地是抵给狼家的，一卖就永远讨不回了（作者 2026-12-02 采纳）。
+  eldest('angry', 'end3.0a'),
+  // 鸭子拿了报酬正要走，在院门口被狼挤开，靠在门柱上看完全程（三张章末插画里都没有他）。
+  nar('end3.0b'),
+  wolf('menacing', 'end3.0c'),
   nar('end3.1'),
   wolf('menacing', 'end3.2'),
   eldest('angry', 'end3.3'),
   wolf('furious', 'end3.4'),
+  nar('end3.4b'),
+  { k: 'cg', asset: 'ch1.ending_blow' },
   nar('end3.5'),
+  { k: 'cg', asset: 'ch1.ending_smash' },
   nar('end3.6'),
   second('shocked', 'end3.7'),
   third('panicked', 'end3.8'),
+  { k: 'cg', asset: null },
   nar('end3.9'),
   // 呼应原版童话：狼从烟囱进来就掉进开水锅（作者 2026-12-02）。
   third('smug', 'end3.9b'),
@@ -304,10 +313,15 @@ const CHAPTER_END: Sequence = [
     then: [eldest('angry', 'end3.12b')],
     else: [eldest('angry', 'end3.12')],
   },
+  duck('thinking', 'end3.12c'),
+  { k: 'cg', asset: 'ch1.ending_brick' },
   nar('end3.13'),
   wolf('nervous', 'end3.14'),
+  { k: 'cg', asset: null },
   wolf('stunned', 'end3.15'),
   wolf('gleeful', 'end3.16'),
+  // 借据一式两份：狼家那份早丢了；这份是老爷子自己收着、塞在茅草屋墙缝里的（作者 2026-12-02）。
+  wolf('gleeful', 'end3.16b'),
   wolf('gleeful', 'end3.17'),
   nar('end3.18'),
   { k: 'fade', on: true },

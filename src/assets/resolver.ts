@@ -109,6 +109,12 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
   'ch1.flashback_will': 'assets/story/ch1/flashback_will.webp',
   /** 第一章回忆：大半夜在出租屋门前，老爷子把猪妈妈的首饰盒送给猫小姐（16:9）。第 3 天交首饰时猫小姐回忆起来。 */
   'ch1.flashback_jewelry': 'assets/story/ch1/flashback_jewelry.webp',
+  /** 第一章章末：狼一口气吹散茅草屋，灌木上挂着带红印的借条（16:9，伏笔）。 */
+  'ch1.ending_blow': 'assets/story/ch1/ending_blow.webp',
+  /** 第一章章末：狼暴怒砸烂木头屋，老大老二逃向砖屋，老三在门口招手（16:9）。 */
+  'ch1.ending_smash': 'assets/story/ch1/ending_smash.webp',
+  /** 第一章章末：狼瘫坐在砖屋前，老爷子那份借据糊在他脸上，三兄弟在窗后大笑（16:9）。 */
+  'ch1.ending_brick': 'assets/story/ch1/ending_brick.webp',
   /** Start screen art (16:9 storybook watercolor). */
   'cover.fairytale': 'assets/story/covers/cover_fairytale.webp',
   /** Prologue ending reveal (3:4 noir poster grid of the cast). */

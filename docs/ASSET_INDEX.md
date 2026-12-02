@@ -45,11 +45,11 @@
 | cat_lady.sprites | characters/cat_lady/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P2 | 四方向 idle + step；第一章暂不调用 |
 | pig_father.portraits | characters/pig_father/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 猪老爷子（已故）回忆段对话头像：neutral、smitten、uneasy；无地图小人 |
 | ch1.pig_family_photo | story/ch1/pig_family_photo.webp | 1 | Draft（2026-12-02 导入，1086×1448，待作者验收） | P2 | 旧全家福（3:4）：老大站在左边，不像父亲；背面亲笔字用游戏文字显示，不另出图；等砖头屋书房潜入做好后调用 |
-| ch1.flashback_will | story/ch1/flashback_will.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：拿「药」换遗嘱，父亲抖着手写，老三捧着一大堆油纸包，小姐在阴影里；会透露死因线索，留给对质老三（隐藏分支）或章末揭晓时用，剧情暂未调用 |
+| ch1.flashback_will | story/ch1/flashback_will.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：拿「药」换遗嘱，父亲抖着手写，老三捧着一大堆油纸包，小姐在阴影里；会透露死因线索，只在隐藏分支单独对质老三时显示 |
 | ch1.flashback_jewelry | story/ch1/flashback_jewelry.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P2 | 回忆插画（16:9）：大半夜在北街小楼门前，老爷子捧着猪妈妈的首饰盒送给猫小姐（阴影）；第 3 天交首饰时猫小姐回忆起来 |
-| ch1.ending_blow | story/ch1/ending_blow.webp | 1 | Missing | P1 | 章末插画（16:9）：狼一口气吹散茅草屋，纸片飞散，角落灌木挂着带红印章的纸；剧情暂未调用 |
-| ch1.ending_smash | story/ch1/ending_smash.webp | 1 | Missing | P1 | 章末插画（16:9）：狼气急败坏砸烂木头屋，老大老二逃向砖屋；剧情暂未调用 |
-| ch1.ending_brick | story/ch1/ending_brick.webp | 1 | Missing | P1 | 章末插画（16:9）：三只小猪在砖屋窗后嘲笑，狼瘫坐，借条被风糊到脸上；剧情暂未调用 |
+| ch1.ending_blow | story/ch1/ending_blow.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P1 | 章末插画（16:9）：狼一口气吹散茅草屋，纸片飞散，角落灌木挂着带红印的信封；章末吹房子时显示 |
+| ch1.ending_smash | story/ch1/ending_smash.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P1 | 章末插画（16:9）：狼气急败坏砸烂木头屋，老大老二逃向砖屋，老三在门口招手；章末砸房子时显示 |
+| ch1.ending_brick | story/ch1/ending_brick.webp | 1 | Draft（2026-12-02 导入，1672×941，待作者验收） | P1 | 章末插画（16:9）：三只小猪在砖屋窗后大笑，狼瘫坐，老爷子那份借据（红火漆印）被风糊到脸上；章末狼认出借据前显示 |
 | mouse_townsfolk_m / _f.portraits | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ portraits/ | 6+6 | Draft（2026-12-02 导入，512×512，每人 6 个表情，待作者验收） | P2 | 群演田鼠居民对话；衣服用换色键平涂（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.9） |
 | mouse_townsfolk_m / _f.sprites | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ sprites/ | 12+12 | Draft（2026-12-02 导入，待作者验收） | P2 | 群演田鼠居民四方向 idle + step（§2.9） |
 | boar_worker.portraits | characters/boar_worker/portraits/ | 6 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 群演野猪工人对话（§2.9） |
