@@ -26,7 +26,8 @@ export const zhCN = {
   'ui.sound_from_inside': '屋里传来声音',
 
   // —— 结尾 ——
-  'ui.ending.title': 'GTA — 贪婪而狡诈的动物',
+  'ui.ending.title': 'Greedy Treacherous Animals',
+  'ui.ending.title_zh': '贪婪而狡诈的动物',
   'ui.ending.subtitle': 'Small animals. Big crimes.',
   'ui.ending.tbc': '未完待续',
   'ui.ending.restart': '重新开始',
@@ -88,6 +89,8 @@ export const zhCN = {
   'act3.3': '我知道，我知道……可上回的货早就没了，我这两天手抖得厉害，晚上也睡不着——',
   'act3.4': '所以你就跑到我家门口，对着我的孩子唱儿歌？',
   'act3.5': '我、我就是想快点……',
+  'act3.cg.knife.1': '大、大姐……您顶着我的这根胡萝卜……里头该、该不会藏着刀吧？',
+  'act3.cg.knife.2': '你可以猜猜看。',
   'act3.cg.1': '听好了。这批胡萝卜我还要加工很久，才能给你们这些垃圾用上。',
   'act3.cg.2': '到了时候，老地方，自然有人去找你。',
   'act3.cg.3': '是、是……',

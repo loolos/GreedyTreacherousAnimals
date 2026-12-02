@@ -9,6 +9,11 @@ const RABBIT_EXPRESSIONS = [
   'dismissive', 'snarl', 'furious', 'intimidating', 'scolding', 'sinister',
 ] as const;
 const WOLF_EXPRESSIONS = ['menacing', 'fearful', 'wary'] as const;
+const SPRITE_DIRECTIONS = ['north', 'south', 'west', 'east'] as const;
+export const SPRITE_FRAMES = ['idle', 'step_left', 'step_right'] as const;
+export type SpriteFrame = (typeof SPRITE_FRAMES)[number];
+/** Characters with 4-direction map sprites (docs/CHARACTER_ASSET_SPEC.md). Others fall back to a portrait token. */
+const SPRITE_CHARACTERS = ['rabbit_mother'] as const;
 
 /** Files that exist under public/ (status Draft in docs/ASSET_INDEX.md). Paths are relative to BASE_URL. */
 export const ASSET_FILES: Readonly<Record<string, string>> = {
@@ -18,7 +23,18 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
   ...Object.fromEntries(
     WOLF_EXPRESSIONS.map((e) => [`wolf.portraits.${e}`, `assets/characters/wolf/portraits/${e}.webp`]),
   ),
+  ...Object.fromEntries(
+    SPRITE_CHARACTERS.flatMap((c) =>
+      SPRITE_DIRECTIONS.flatMap((d) =>
+        SPRITE_FRAMES.map((f) => [`${c}.sprites.${d}_${f}`, `assets/characters/${c}/sprites/${d}_${f}.png`]),
+      ),
+    ),
+  ),
   'prologue.rabbit_wolf_confrontation': 'assets/story/prologue/rabbit_wolf_confrontation.webp',
+  /** Start screen art (16:9 storybook watercolor). */
+  'cover.fairytale': 'assets/story/covers/cover_fairytale.webp',
+  /** Prologue ending reveal (3:4 noir poster grid of the cast). */
+  'cover.gta_grid': 'assets/story/covers/cover_gta_grid.webp',
 };
 
 /** Default expression used when a requested one is missing. */
@@ -61,4 +77,29 @@ export function resolvePortrait(character: string, expression?: string): Resolve
   ];
   const urls = [...new Set(ids.map((id) => (id ? resolveAsset(id) : null)).filter((u): u is string => !!u))];
   return { urls, glyph: PLACEHOLDER_GLYPH[character] ?? '❔' };
+}
+
+/** Map facing (up/down/left/right) → sprite direction name (north/south/west/east). */
+const FACING_TO_DIRECTION: Readonly<Record<string, string>> = {
+  up: 'north',
+  down: 'south',
+  left: 'west',
+  right: 'east',
+};
+
+/**
+ * URL for a map sprite frame, or null if the character has no sprite for that facing.
+ * A missing walk frame falls back to the idle frame of the same direction.
+ */
+export function resolveSprite(character: string, facing: string, frame: SpriteFrame = 'idle'): string | null {
+  const dir = FACING_TO_DIRECTION[facing];
+  if (!dir) return null;
+  return resolveAsset(`${character}.sprites.${dir}_${frame}`) ?? resolveAsset(`${character}.sprites.${dir}_idle`);
+}
+
+/** Every sprite URL of a character, for preloading so frame swaps never flash. */
+export function spriteUrls(character: string): string[] {
+  return Object.keys(FACING_TO_DIRECTION).flatMap((f) =>
+    SPRITE_FRAMES.map((fr) => resolveSprite(character, f, fr)).filter((u): u is string => !!u),
+  );
 }
