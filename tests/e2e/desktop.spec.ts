@@ -49,7 +49,7 @@ test('desktop keyboard playthrough (WASD / arrows + E / Space / Enter)', async (
   // Input is unlocked again: walk right until act 3 fires (within 2 tiles of the wolf).
   await press(page, 'ArrowRight', 3);
   await expect(game(page)).toHaveAttribute('data-act', '3');
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const text = (await page.getByTestId('dialogue-text').textContent()) ?? '';
     await readLine(page, text, 'key');
   }
