@@ -493,6 +493,9 @@ describe('谁的地盘', () => {
   });
 
   it('after clearing the bridge the police pay 25; the weasel still waylays the soup errand', () => {
+    // 打完桥洞回来，小巷要进得去（作者 2026-12-02 报的 bug）。
+    const back = applyCh1({ ...base('cleared'), scene: 'street', pos: { x: 9, y: 16 } }, { type: 'step', dir: 'down' });
+    expect(back.state.scene).toBe('alley');
     const cleared = { ...base('cleared'), scene: 'alley' as const, pos: { x: 2, y: 3 } };
     expect(currentHint(cleared)).toBe('hint.clear_return');
     const paid = act(cleared, { type: 'interact', target: 'badger_1' }).s;

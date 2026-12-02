@@ -432,7 +432,7 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
       const target = addPos(s.pos, DIR_DELTA[cmd.dir]);
       const exit = map.exits.find((e) => posEq(e.pos, target));
       if (exit) {
-        if (exit.id === 'street_alley' && !carryingGoods(s)) {
+        if (exit.id === 'street_alley' && !carryingGoods(s) && clearJob(s) !== 'cleared') {
           return { state: faced, effects: [{ type: 'story', id: 'street_alley_blocked' }] };
         }
         if (exit.id === 'street_bridge' && (clearJob(s) === undefined || clearJob(s) === 'offered')) {

@@ -334,6 +334,14 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   }, state);
   await page.reload();
 
+  // 镇子地图能用加减号缩放；缩小后格子变小，放大回来恢复。
+  const tileW = async () => (await page.getByTestId('token-rabbit').boundingBox())!.width;
+  const w0 = await tileW();
+  await page.getByTestId('zoom-out').click();
+  await expect.poll(tileW).toBeLessThan(w0 * 0.85);
+  await shot(page, 'ch1-06-zoom-out');
+  await page.getByTestId('zoom-in').click();
+  await expect.poll(tileW).toBeCloseTo(w0, 0);
   // The shelf next to the rabbit is the shop.
   await walkTo(page, 8, 3);
   await expect(page.getByTestId('shop')).toBeVisible({ timeout: 8000 });

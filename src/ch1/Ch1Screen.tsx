@@ -24,6 +24,17 @@ const KEY_DIRS: Record<string, Dir> = {
 };
 const ACTION_KEYS = new Set(['e', 'E', ' ', 'Enter']);
 const MIN_TILE = 30;
+/** 镇子大地图的缩放档位（作者 2026-12-02：要加减号缩放）。 */
+const ZOOMS = [0.5, 0.7, 1, 1.4, 1.8] as const;
+const ZOOM_KEY = 'gta.ch1.zoom';
+function loadZoom(): number {
+  try {
+    const v = Number(localStorage.getItem(ZOOM_KEY));
+    return Number.isInteger(v) && v >= 0 && v < ZOOMS.length && localStorage.getItem(ZOOM_KEY) !== null ? v : 2;
+  } catch {
+    return 2;
+  }
+}
 const SHOP_ITEMS: readonly BrawlItem[] = ['cake', 'coffee', 'chili', 'slingshot'];
 const ITEM_GLYPH: Partial<Record<string, string>> = { cake: '🥮', coffee: '☕', chili: '🌶️', slingshot: '🪃', medicine: '🍲' };
 
@@ -40,6 +51,16 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [pocketOpen, setPocketOpen] = useState(false);
+  const [zoom, setZoomState] = useState(loadZoom);
+  const setZoom = (z: number) => {
+    const next = Math.max(0, Math.min(ZOOMS.length - 1, z));
+    setZoomState(next);
+    try {
+      localStorage.setItem(ZOOM_KEY, String(next));
+    } catch {
+      /* private mode: zoom just isn't remembered */
+    }
+  };
   const stageRef = useRef<HTMLDivElement>(null);
   const stage = useElementSize(stageRef);
 
@@ -86,11 +107,14 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   useMusicCue(ch1Cue({ scene: game.scene, ended: game.ended, story: view.story }));
   const map = CH1_MAPS[game.scene];
   const reserve = stage.height < 560 ? 150 : 190;
-  const tile = Math.max(
+  const fitTile = Math.max(
     MIN_TILE,
     Math.min(72, Math.floor(Math.min(stage.width / map.width, (stage.height - reserve) / map.height))),
   );
   const brawl = view.brawl;
+  // 只有镇子大地图能缩放；打架时不缩放。
+  const zoomable = game.scene === 'street' && !brawl;
+  const tile = zoomable ? Math.max(14, Math.min(120, Math.round(fitTile * ZOOMS[zoom]!))) : fitTile;
   const hint = brawl ? 'ui.brawl.hint' : view.busy ? null : currentHint(game);
   const stealth = (stealthActive(game) && !view.busy) || !!brawl;
 
@@ -158,6 +182,16 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             brawlBeat={view.brawlBeat}
             brawlEvents={view.brawlEvents}
           />
+        )}
+        {zoomable && (
+          <div className="c1-zoom" data-testid="zoom" data-zoom={zoom}>
+            <button className="menu-btn c1-zoom-btn" data-testid="zoom-in" aria-label="放大地图" disabled={zoom >= ZOOMS.length - 1} onClick={() => setZoom(zoom + 1)}>
+              +
+            </button>
+            <button className="menu-btn c1-zoom-btn" data-testid="zoom-out" aria-label="缩小地图" disabled={zoom <= 0} onClick={() => setZoom(zoom - 1)}>
+              −
+            </button>
+          </div>
         )}
         {brawl && !view.failed && brawl.items.length > 0 && (
           <div className="c1-brawl-items" data-testid="brawl-items">

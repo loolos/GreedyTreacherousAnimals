@@ -170,3 +170,13 @@
 /* 点了要走的格子：那一格闪一下白光。 */
 .c1-tap-flash { position: absolute; z-index: 6; pointer-events: none; background: #fff; border-radius: 6px; animation: c1-tap-flash 0.45s ease-out forwards; }
 @keyframes c1-tap-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+
+/* 镇子大地图的缩放按钮 */
+.c1-zoom {
+  position: absolute; z-index: 9; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px;
+}
+.c1-zoom-btn {
+  width: 44px; padding: 0; font-size: 1.5rem; font-weight: 700; line-height: 1; justify-content: center;
+  box-shadow: 0 2px 6px rgba(40, 25, 10, 0.25);
+}
+.c1-zoom-btn:disabled { opacity: 0.4; cursor: default; }
