@@ -1,4 +1,4 @@
-/** 第一章四张地图（鸭子家、小街、茅草屋前、小巷）的布景。 */
+/** 第一章地图（鸭子家、小街、茅草屋前、东边路、小巷）的布景。 */
 import type { Ch1Map } from '../ch1/world';
 import type { SpriteName } from './atlas.gen';
 import { BUSHES, detail, dirtTile, grass, hash, matcher, pick, sortProps, tree, type DrawOp, type Scenery } from './paint';
@@ -99,6 +99,13 @@ export function ch1Scenery(map: Ch1Map): Scenery {
   if (map.id === 'street') {
     buildings(map, props);
   }
+  if (map.id === 'east_road') {
+    // 朱老二的木头屋：木屋图块；朱老三的砖头屋：红瓦红墙，结实。
+    const w = bounds(map, 'woodhouse');
+    if (w) props.push({ s: 'cottage', x: w.x, y: w.y + w.h - 3 });
+    const b = bounds(map, 'brickhouse');
+    if (b) redHouse(map, 'brickhouse', b, props);
+  }
   if (map.id === 'thatched') {
     const q = bounds(map, 'thatch');
     if (q) {
@@ -123,14 +130,17 @@ function buildings(map: Ch1Map, props: DrawOp[]) {
     props.push({ s: 'cottage_b', x: h.x, y: h.y + h.h - 3 });
   }
   const s = bounds(map, 'shop');
-  if (s) {
-    for (let x = s.x; x < s.x + s.w; x++) {
-      const roof: SpriteName = x === s.x ? 'roof_red_w' : x === s.x + s.w - 1 ? 'roof_red_e' : 'roof_red';
-      props.push({ s: roof, x, y: s.y });
-      for (let y = s.y + 1; y < s.y + s.h; y++) {
-        if (map.tiles[y]?.[x] !== 'shop') continue;
-        props.push({ s: x === s.x ? 'wall_red_w' : 'wall_red_e', x, y });
-      }
+  if (s) redHouse(map, 'shop', s, props);
+}
+
+/** A red-roofed building: roof along the top row, red walls below (rabbit's shop, 老三's brick house). */
+function redHouse(map: Ch1Map, kind: string, r: { x: number; y: number; w: number; h: number }, props: DrawOp[]) {
+  for (let x = r.x; x < r.x + r.w; x++) {
+    const roof: SpriteName = x === r.x ? 'roof_red_w' : x === r.x + r.w - 1 ? 'roof_red_e' : 'roof_red';
+    props.push({ s: roof, x, y: r.y });
+    for (let y = r.y + 1; y < r.y + r.h; y++) {
+      if (map.tiles[y]?.[x] !== kind) continue;
+      props.push({ s: x === r.x ? 'wall_red_w' : 'wall_red_e', x, y });
     }
   }
 }

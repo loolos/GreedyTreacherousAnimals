@@ -93,6 +93,12 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
         <div className={`hint${hint ? '' : ' muted'}`} data-testid="hint" aria-live="polite">
           {t1(hint ?? (`ui.scene.${game.scene}` as Ch1TextId))}
         </div>
+        {game.heat !== null && (
+          <div className={`c1-heat${game.heat <= 3 ? ' low' : ''}`} data-testid="heat" aria-label={`${t1('ui.heat')} ${game.heat}`}>
+            <span aria-hidden="true">🍵</span>
+            <span>{Math.max(0, game.heat)}</span>
+          </div>
+        )}
         <div className="c1-acorns" data-testid="acorns" aria-label={`${t1('ui.acorns')} ${game.acorns}`}>
           <span aria-hidden="true">🌰</span>
           <span>{game.acorns}</span>
@@ -110,7 +116,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             {game.items.length === 0 && <p className="basket-empty">{t1('ui.pocket.empty')}</p>}
             {game.items.map((id) => (
               <div className="item-row" key={id} data-testid={`item-${id}`}>
-                <span className="item-icon">{id === 'goods' ? PLACEHOLDER_GLYPH['item.hallucinogenic_carrot'] : '💰'}</span>
+                <span className="item-icon">{id === 'goods' ? PLACEHOLDER_GLYPH['item.hallucinogenic_carrot'] : id === 'medicine' ? '🍵' : '💰'}</span>
                 <div>
                   <div className="item-name">{t1(`item.${id}.name`)}</div>
                   <p className="item-desc">{t1(`item.${id}.desc`)}</p>
@@ -164,7 +170,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
         {view.failed && (
           <div className="c1-fail" data-testid="fail" role="alertdialog">
             <h2>{t1('ui.fail.title')}</h2>
-            <p>{t1('ui.fail.caught')}</p>
+            <p>{t1(view.failReason === 'cold' ? 'ui.fail.cold' : 'ui.fail.caught')}</p>
             <button className="btn" data-testid="retry" onClick={() => ctrl.retry()}>
               {t1('ui.fail.retry')}
             </button>
