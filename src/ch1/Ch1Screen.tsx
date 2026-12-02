@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PLACEHOLDER_GLYPH, resolveAsset } from '../assets/resolver';
 import { AssetImage } from '../ui/AssetImage';
+import { CgImage } from '../ui/CgImage';
 import type { Dir } from '../domain/types';
 import type { KeyValueStorage } from '../persistence/save';
 import { Portrait } from '../ui/Portrait';
@@ -257,9 +258,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
         {view.cg && (
           <div className="cg" data-testid="cg" data-asset={view.cg} onClick={() => ctrl.advance()}>
             {resolveAsset(view.cg) && <div className="cg-backdrop" style={{ backgroundImage: `url("${resolveAsset(view.cg)}")` }} />}
-            <div className="cg-frame">
-              <AssetImage urls={resolveAsset(view.cg) ? [resolveAsset(view.cg)!] : []} alt="" fallback={<div className="cg-missing" />} className="cg-image" />
-            </div>
+            <CgImage url={resolveAsset(view.cg)} onTap={() => ctrl.advance()} />
             {view.dialogue && (
               <div className="cg-dialogue">
                 <Dialogue d={view.dialogue} onAdvance={() => ctrl.advance()} />

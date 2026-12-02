@@ -412,6 +412,19 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   await expect(page.getByTestId('cg')).toHaveAttribute('data-asset', 'ch1.bridge_beatdown', { timeout: 8000 });
   await expect(page.getByTestId('dialogue')).toBeVisible();
   await shot(page, 'ch1-09-bridge-cg');
+  // The picture can be zoomed (wheel / pinch) and dragged, and reset.
+  const frame = page.getByTestId('cg-frame');
+  await frame.hover();
+  await page.mouse.wheel(0, -300);
+  await expect(frame).not.toHaveAttribute('data-zoom', '1.00');
+  const box = await frame.boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2 + 80, box!.y + box!.height / 2 + 30, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByTestId('dialogue')).toBeVisible(); // a drag does not advance the story
+  await page.getByTestId('cg-reset').click();
+  await expect(frame).toHaveAttribute('data-zoom', '1.00');
   await skip(page);
   await expect(page.getByTestId('cg')).toBeHidden();
   await expect(page.getByTestId('hint')).toHaveText('回小巷找獾警察领钱。');

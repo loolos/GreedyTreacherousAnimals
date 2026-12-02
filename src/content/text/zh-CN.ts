@@ -11,6 +11,8 @@ export const zhCN = {
   'ui.start.chapter1_continue': '继续第一章',
   'ui.start.chapter1_new': '第一章从头开始',
   'ui.start.corrupt': '存档已损坏，无法继续。请点「开始」重新开始。',
+  'ui.cg.reset': '复原大图',
+  'ui.cg.hint': '双指缩放、拖动查看',
   'ui.menu.open': '菜单',
   'ui.menu.title': '菜单',
   'ui.menu.resume': '继续游戏',
