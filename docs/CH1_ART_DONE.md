@@ -32,6 +32,7 @@
 | `story/covers/cover_gta_grid.webp` | 序章片尾揭幕 |
 | `story/prologue/rabbit_wolf_confrontation.webp` | 序章：兔妈妈拿胡萝卜抵住狼 |
 | `story/ch1/bridge_beatdown.webp` | 第一章「谁的地盘」：桥洞里鸭子把狼和黄鼠狼揍趴 |
+| `story/ch1/flashback_will.webp` | 第一章回忆：拿「药」换遗嘱（老三捧着一大堆油纸包，猫小姐在背景阴影里）；留给对质老三或章末揭晓 |
 | `story/ch1/pig_family_photo.webp` | 第一章砖头屋书房的旧全家福：老大站在左边、不像父亲（背面亲笔字用游戏文字显示） |
 
 ## 3. 其他
