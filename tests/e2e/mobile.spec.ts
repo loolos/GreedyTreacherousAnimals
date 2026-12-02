@@ -104,11 +104,11 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
 
   // Act 3: walk towards the wolf.
   await tap(page, 4, 4);
-  await readLine(page, '哟，大姐，您可算回来了。', 'tap', { speaker: 'wolf', portrait: 'right' });
+  await readLine(page, '哟，大、大姐，您可算回来了。', 'tap', { speaker: 'wolf', portrait: 'right' });
   await expect(game(page)).toHaveAttribute('data-act', '3');
-  await readLine(page, '我说过多少次，不许到这儿来。', 'tap', { portrait: 'left' });
+  await readLine(page, '哎呀，又是你呀，小可怜。阿姨跟你说过多少回了，再到这儿来，阿姨就把你的牙一颗一颗拔下来，串成项链给孩子们玩。', 'tap', { portrait: 'left' });
   await readLine(page, /上回的货早没了/, 'tap');
-  await readLine(page, '所以你就跑到我家门口，对着我的孩子唱儿歌？', 'tap');
+  await readLine(page, /给我的宝贝们唱儿歌/, 'tap');
   await readLine(page, /唱儿歌怎么了/, 'tap');
   // The carrot comes out: only from here on is the wolf scared.
   await readLine(page, '兔妈妈从篮子里抽出一根胡萝卜，抵住了狼。', 'tap', { speaker: 'narration' });
@@ -120,16 +120,16 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   await shot(page, 'mobile-07-cg');
   await readLine(page, /里头该、该不会藏着刀吧/, 'tap', { speaker: 'wolf', portrait: 'right' });
   await expect(page.getByTestId('portrait')).toHaveAttribute('data-expr', 'sinister');
-  await readLine(page, '你可以猜猜看。', 'tap', { portrait: 'left' });
+  await readLine(page, '你猜呀，乖。猜错了也没关系，阿姨会帮你缝好的。', 'tap', { portrait: 'left' });
   await readLine(page, '听好了。这批胡萝卜我还要加工很久，才能给你们这些垃圾用上。', 'tap', { portrait: 'left' });
-  await readLine(page, '到了时候，老地方，自然有人去找你。', 'tap');
+  await readLine(page, /老地方，自然有人去找你/, 'tap');
   await readLine(page, '是、是……', 'tap', { speaker: 'wolf', portrait: 'right' });
   await expect(page.getByTestId('cg')).toHaveCount(0);
 
-  await readLine(page, '还有。你哥哥的事，你还记得吧？', 'tap', { portrait: 'left' });
+  await readLine(page, /你哥哥的事，还记得吧/, 'tap', { portrait: 'left' });
   await readLine(page, '……', 'tap');
-  await readLine(page, /那年冬天，下大雪/, 'tap');
-  await readLine(page, '你要是再敢靠近我家一步，就跟他一样。', 'tap');
+  await readLine(page, /那年冬天，雪下得好大呀/, 'tap');
+  await readLine(page, '你要是再敢往阿姨家多走一步呀，阿姨就让你去陪他，好不好？', 'tap');
   await readLine(page, '我这就走！再也不来了！', 'tap');
   await expect(page.getByTestId('token-wolf')).toHaveAttribute('data-hidden', 'true');
   await readLine(page, '（清了清嗓子）', 'tap');
