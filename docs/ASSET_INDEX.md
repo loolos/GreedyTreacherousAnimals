@@ -2,30 +2,45 @@
 
 本表为设计阶段的素材需求及制作状态清单。新增角色、地图、剧情时同步登记。正式素材不阻塞功能开发。仓库内实际文件已于 2026-12-01 核验（见下文“核验结果”与“导入记录”）。
 
-状态：Missing 未生成；Placeholder 已在游戏使用占位；Draft 已生成待导入/验收；Ready 已导入并验收。P0 尚未实现游戏，故不将计划使用的占位标为 Placeholder。
+状态：Missing 未生成；Placeholder 已在游戏使用占位；Draft 已生成待导入/验收；Ready 已导入并验收。P1 序章实现（2026-12-01）已在游戏中用占位替代下列缺图条目，相应标为 Placeholder；占位做法见“P1 占位记录”。
 
 | 资源ID（组） | 目标路径（相对 public/assets/） | 数量 | 状态 | 优先级 | 用途 |
 |---|---|---:|---|---|---|
 | rabbit_mother.portraits | characters/rabbit_mother/portraits/ | 13 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
 | wolf.portraits | characters/wolf/portraits/ | 3 | Draft（已统一为 512×512，待作者验收） | P0 | 对话 |
-| rabbit_mother.sprites.idle | `characters/rabbit_mother/sprites/<direction>_idle.png` | 4 | Missing | P0 | 四方向站立（north/south/west/east） |
-| wolf.sprites.idle | `characters/wolf/sprites/<direction>_idle.png` | 4 | Missing | P0 | 四方向站立（north/south/west/east） |
+| rabbit_mother.sprites.idle | `characters/rabbit_mother/sprites/<direction>_idle.png` | 4 | Placeholder（正式图仍缺） | P0 | 四方向站立（north/south/west/east） |
+| wolf.sprites.idle | `characters/wolf/sprites/<direction>_idle.png` | 4 | Placeholder（正式图仍缺） | P0 | 四方向站立（north/south/west/east） |
 | rabbit_mother.sprites.walk | `characters/rabbit_mother/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft（已导入，待作者验收） | P0 | 家门口对峙 |
-| prologue.tiles.field | tiles/prologue/（暂定） | 待定 | Missing | P0 | 田地格子图块，傍晚色调：草地、泥土、菜垄（未熟）、小路、篱笆、稻草人、出口标记 |
-| prologue.tiles.home | tiles/prologue/（暂定） | 待定 | Missing | P0 | 兔子家门前格子图块，夜晚色调：草地、小路、兔子屋（可拆成多格）、窗户、灯笼、树丛 |
-| prologue.obj.carrot_plot | story/prologue/objects/（暂定） | 2 | Missing | P0 | 胡萝卜垄两种状态：可收获、已收获（透明图） |
-| prologue.obj.door | story/prologue/objects/（暂定） | 2 | Missing | P0 | 家门两种状态：关、开（透明图） |
-| item.carrot | items/carrot.png（暂定） | 1 | Missing | P0 | 物品图标；致幻胡萝卜可共用，只改名称 |
-| ui.title_logo | ui/title_logo.png（暂定） | 1 | Missing | P1 | 结尾标题字；缺图时用文字 |
-| ui.dialogue_frame | ui/dialogue_frame.png（暂定） | 1 | Missing | P1 | 对话框纸张底纹（头像已去掉纸边）；缺图时用 CSS |
-| site.favicon / site.og_image | public/（暂定） | 2 | Missing | P1 | Pages 网站图标与分享预览图 |
+| prologue.tiles.field | tiles/prologue/（暂定） | 待定 | Placeholder（正式图仍缺） | P0 | 田地格子图块，傍晚色调：草地、泥土、菜垄（未熟）、小路、篱笆、稻草人、出口标记 |
+| prologue.tiles.home | tiles/prologue/（暂定） | 待定 | Placeholder（正式图仍缺） | P0 | 兔子家门前格子图块，夜晚色调：草地、小路、兔子屋（可拆成多格）、窗户、灯笼、树丛 |
+| prologue.obj.carrot_plot | story/prologue/objects/（暂定） | 2 | Placeholder（正式图仍缺） | P0 | 胡萝卜垄两种状态：可收获、已收获（透明图） |
+| prologue.obj.door | story/prologue/objects/（暂定） | 2 | Placeholder（正式图仍缺） | P0 | 家门两种状态：关、开（透明图） |
+| item.carrot | items/carrot.png（暂定） | 1 | Placeholder（正式图仍缺） | P0 | 物品图标；致幻胡萝卜可共用，只改名称 |
+| ui.title_logo | ui/title_logo.png（暂定） | 1 | Placeholder（正式图仍缺） | P1 | 结尾标题字；缺图时用文字 |
+| ui.dialogue_frame | ui/dialogue_frame.png（暂定） | 1 | Placeholder（正式图仍缺） | P1 | 对话框纸张底纹（头像已去掉纸边）；缺图时用 CSS |
+| site.favicon / site.og_image | public/（暂定） | 2 | favicon：Placeholder；og_image：Missing | P1 | Pages 网站图标与分享预览图 |
 | rabbit_mother.reference | characters/rabbit_mother/reference/ | 3 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
 | wolf.reference | characters/wolf/reference/ | 1 | 仅参考（非正式素材） | — | 生成辅助、风格参考 |
 | reference.sprites.rabbit_walk_concept | reference/sprites/rabbit_walk_concept.webp | 1 | 仅参考（非正式素材） | — | 行走风格参考 |
 
-优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
+Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
+
+## P1 占位记录（2026-12-01）
+序章实现中，缺图资源统一经资源解析层（`src/assets/resolver.ts`）处理：只有登记在其中、且实际存在于 `public/` 的文件（头像 16 张、CG 1 张）才按路径加载；其他逻辑 ID 一律视为缺图，渲染占位，不出现破图。图片加载失败时依次回退到默认表情（兔妈妈 neutral、狼 wary），再回退到 Emoji。正式图到位后，在解析层登记路径即可替换，无需改剧情或规则代码。
+
+| 资源ID | 游戏中的占位 |
+|---|---|
+| rabbit_mother.sprites.idle / wolf.sprites.idle | 圆形棋子：裁切头像（neutral / wary）＋朝向小三角；格间平滑移动；头像缺失时显示 🐰 / 🐺 |
+| rabbit_mother.sprites.walk / wolf.sprites.walk | 未使用（仍为 Missing）；按 §10A 用站立图平滑移动代替 |
+| prologue.tiles.field / prologue.tiles.home | CSS 色块＋Emoji：草地、小路、树（🌳/🌲）、花（🌼/🌸）、灌木（🌿）、菜垄（🌱）、CSS 稻草人、灯笼 🏮、CSS 绘制的兔子屋；田地叠加傍晚色调，家门前叠加夜晚色调与灯笼光 |
+| prologue.obj.carrot_plot | 可收获：泥土垄＋🥕；已收获：泥土垄上的小坑 |
+| prologue.obj.door | CSS 绘制的木门，关 / 开两种状态 |
+| item.carrot | 🥕（致幻胡萝卜共用，只改名称与说明） |
+| ui.title_logo | 纯文字 |
+| ui.dialogue_frame | CSS 纸张底纹与双线边框 |
+| site.favicon | 🥕 SVG（内嵌于 index.html） |
 
 ## 核验结果（2026-12-01）
 使用 Python PIL 逐一打开 `public/assets/` 下全部 WebP 文件，均可正常解码；全部为 RGB 模式（无 Alpha 通道）。
