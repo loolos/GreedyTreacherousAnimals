@@ -598,6 +598,9 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   d2_olddoor_after: [duck('thinking', 'd2.olddoor.after')],
   d2_lady: [
     nar('d2.lady.1'),
+    // 她本想装作屋里没人，鸭子要砸门了才出声。
+    duck('smug', 'd2.lady.1a'),
+    nar('d2.lady.1b'),
     nar('d2.lady.2'),
     woman('d2.lady.3'),
     duck('neutral', 'd2.lady.4'),
