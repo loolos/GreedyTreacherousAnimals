@@ -1,0 +1,35 @@
+import { t } from '../content/text';
+
+interface Props {
+  readonly canContinue: boolean;
+  readonly notice: boolean;
+  readonly onNew: () => void;
+  readonly onContinue: () => void;
+}
+
+/** Only 「小兔子乖乖」 and the buttons — the real title is revealed at the end of the prologue. */
+export function StartScreen({ canContinue, notice, onNew, onContinue }: Props) {
+  return (
+    <main className="start" data-testid="start-screen">
+      <div className="start-card">
+        <h1 className="start-title">{t('ui.start.title')}</h1>
+        <div className="start-rule" aria-hidden="true" />
+        <div className="start-buttons">
+          {canContinue && (
+            <button className="btn" data-testid="btn-continue" onClick={onContinue}>
+              {t('ui.start.continue')}
+            </button>
+          )}
+          <button className={`btn${canContinue ? ' btn-ghost' : ''}`} data-testid="btn-new" onClick={onNew}>
+            {t('ui.start.new')}
+          </button>
+        </div>
+        {notice && (
+          <p className="start-notice" role="status" data-testid="corrupt-notice">
+            {t('ui.start.corrupt')}
+          </p>
+        )}
+      </div>
+    </main>
+  );
+}

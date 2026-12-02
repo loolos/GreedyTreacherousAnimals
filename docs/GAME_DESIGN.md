@@ -186,6 +186,8 @@ GameState 包括 schemaVersion、seed、clock、activeCharacterId、characters�
 
 P1 不做：时间、精力、橡果、属性、商店、NPC 日程、任务系统、多存档槽、音效。是否及如何部署试玩见 §14。
 
+**P1 状态（2026-12-01）**：已实现，待作者验收（分支 `feat/p1-prologue`，独立 PR）。Vite + React + TypeScript；纯规则在 `src/domain`，地图、剧本、文本表在 `src/content`；Vitest 单元测试与 Playwright 端到端测试（手机竖屏点击通关、桌面键盘通关、刷新续玩、坏档）。地图图块、地图小人、物品图标均为占位（见 [ASSET_INDEX.md](ASSET_INDEX.md)）。GitHub Pages 工作流已加入（`.github/workflows/deploy.yml`），需作者在仓库设置中开启 Pages（Source: GitHub Actions）并公开仓库后才会上线。
+
 ### 远期参考（需重新规划）
 下表为 v0.7 的旧阶段划分，仅作远期参考；序章完成后会按新的首版设计重新规划，不是当前里程碑或首版发布门槛，任务ID仅为候选。
 | 阶段 | 内容 | 验收 |
