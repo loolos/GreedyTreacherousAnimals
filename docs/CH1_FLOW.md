@@ -57,7 +57,7 @@
 |---|---|---|---|---|
 | CH1_INV_02 | 亲密无间的兄弟 | **必做** | 第 2 天晚上偷听；或第 3 天分别套话找出矛盾 | `ch1.clue.brothers_deal` |
 | CH1_INV_03 | 父亲的第二春 | **必做** | 第 2 天在旧宅遇到神秘女性 + 再见老三；潜入看遗嘱草稿为额外证据 | `ch1.clue.will_forced`、`ch1.clue.death_mistake` |
-| CH1_INV_04 | 找不到的借条 | 半必做 | 第 2 天目睹狼闹事即可；和狼聊天多知道抵押和他的衰落 | `ch1.clue.wolf_claim` |
+| CH1_INV_04 | 找不到的借条 | 半必做 | 第 2 天目睹狼闹事即可；和狼聊天多知道狼家放债、哥哥失踪、账目糊涂和他的衰落 | `ch1.clue.wolf_claim` |
 | CH1_INV_01 | 不像爸爸的孩子 | 可选 | 第 2 天调查旧照片、信件、证词 | `ch1.clue.eldest_origin` |
 
 - 第 3 天进入汇报需要 `brothers_deal`、`will_forced`、`death_mistake`。
