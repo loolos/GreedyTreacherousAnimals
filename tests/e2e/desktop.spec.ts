@@ -54,7 +54,7 @@ test('desktop keyboard playthrough (WASD / arrows + E / Space / Enter)', async (
     await readLine(page, text, 'key');
   }
   await expect(page.getByTestId('cg')).toBeVisible();
-  await expect(page.getByTestId('dialogue-text')).toHaveText(/里头该、该不会藏着刀吧/, { timeout: 5000 });
+  await expect(page.getByTestId('dialogue-text')).toHaveText(/就是道上传的那、那一把吧/, { timeout: 5000 });
   await shot(page, 'desktop-04-cg');
   await skipDialogue(page, 'key');
 

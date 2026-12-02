@@ -105,7 +105,7 @@ export const en: Record<TextId, string> = {
   'act3.4': 'Oh, so you’re after the goods. No need to sing nursery rhymes to my little ones on the doorstep, dear — you’ll frighten them. Tee-hee.',
   'act3.5': 'What’s wrong with a nursery rhyme? If you’d g-given me the goods sooner, I wouldn’t have had to come.',
   'act3.carrot': 'Judy pulls a carrot from her basket and presses it against Lupo.',
-  'act3.cg.knife.1': 'M-ma’am… this carrot you’re poking me with… th-there isn’t a knife hidden in it, is there?',
+  'act3.cg.knife.1': 'M-ma’am… that carrot… it ain’t… it ain’t THE carrot, is it? The one they wh-whisper about?',
   'act3.cg.knife.2': 'Have a guess, sweetie. Don’t worry if you’re wrong. Auntie will stitch you right back up.',
   'act3.cg.1': 'Listen carefully. This batch of carrots needs a long time to process before trash like you can use it.',
   'act3.cg.2': 'When it’s time, the usual spot. Someone will come find you. Just wait like a good boy, hm? You don’t want Auntie coming to find you.',
