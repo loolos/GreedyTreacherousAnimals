@@ -286,6 +286,8 @@ const JEWELRY_PAY: Sequence = [
 const CHAPTER_END: Sequence = [
   // 契机：老大赌气要卖地，狼在院门外听见。那块地是抵给狼家的，一卖就永远讨不回了（作者 2026-12-02 采纳）。
   eldest('angry', 'end3.0a'),
+  // 知道了自己不是亲生的，老大多一句（作者 2026-12-02）。
+  { k: 'ifFlag', flag: 'ch1.d3.origin_told', eq: 'yes', then: [eldest('angry', 'end3.0a2')] },
   // 鸭子拿了报酬正要走，在院门口被狼挤开，靠在门柱上看完全程（三张章末插画里都没有他）。
   nar('end3.0b'),
   wolf('menacing', 'end3.0c'),

@@ -689,6 +689,7 @@ export const ch1En: Record<Ch1TextId, string> = {
   'rep.pay.2': 'For the rest, I’ll write you an IOU: a hundred more once I come into my inheritance.',
   'rep.pay.3': '…',
   'end3.0a': 'The will stands, does it? Fine! I’ll sell this land to the miller tomorrow, take the money and go. None of you will ever see me again!',
+  'end3.0a2': 'This family never counted me as one of its own. All it ever did was push me out. I’ll just walk away, and you two can split it however you like!',
   'end3.0b': 'The duck pockets the acorns and the IOU and heads for the gate. A gray shape shoulders past him.',
   'end3.0c': 'Out of the way, duck. This time it’s none of your business.',
   'end3.1': 'The wolf stands in the middle of the yard, eyes red. He heard every word.',
