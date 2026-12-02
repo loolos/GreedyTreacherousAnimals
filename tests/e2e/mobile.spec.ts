@@ -35,6 +35,13 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   await expect(page.getByTestId('hint')).toHaveText('用 WASD / 方向键移动，或点击地面。');
   await shot(page, 'mobile-03-act1-field');
 
+  // The whole 10×8 field fits a portrait phone: corners, scarecrow and exit are all on screen.
+  const vw = page.viewportSize()!.width;
+  for (const [x, y] of [[0, 0], [9, 7], [7, 2], [9, 4]] as const) {
+    const box = await tile(page, x, y).boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= vw + 0.5).toBe(true);
+  }
+
   // Leaving early is refused.
   await tap(page, 7, 4);
   await expectPlayerAt(page, 7, 4);
@@ -141,8 +148,11 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   expect(saved.state).toMatchObject({ act: 'done', carrotRenamed: true });
   expect(await page.content()).not.toContain('毒品');
 
-  // 重新开始 → act 1 again.
-  await page.getByTestId('ending-restart').tap();
+  // A finished prologue has nothing to continue: after a reload only 「开始」 is offered.
+  await page.reload();
+  await expect(page.getByTestId('start-screen')).toBeVisible();
+  await expect(page.getByTestId('btn-continue')).toHaveCount(0);
+  await page.getByTestId('btn-new').tap();
   await readLine(page, '森林边上，太阳快落山了。', 'tap');
   await expect(page.getByTestId('carrot-count')).toHaveText('0');
 });
