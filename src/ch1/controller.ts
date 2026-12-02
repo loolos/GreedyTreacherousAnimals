@@ -2,6 +2,7 @@
  * 第一章运行时：把纯规则（rules.ts）、剧本数据（script.ts）和 React 连起来。
  * 负责移动节拍、打字机、选项、失败重来与自动存档。React 通过 useSyncExternalStore 订阅 View。
  */
+import { brawlSfx, playSfx } from '../audio/sfx';
 import { dirBetween, posEq, type Dir, type Pos } from '../domain/types';
 import type { KeyValueStorage } from '../persistence/save';
 import {
@@ -230,6 +231,7 @@ export class Ch1Controller {
     const r = applyBrawl(b, cmd);
     if (r.state === b) return;
     this.set({ brawl: r.state, brawlBeat: this.view.brawlBeat + 1, brawlEvents: r.events, camera: r.state.duck });
+    for (const id of brawlSfx(r.events)) playSfx(id);
     if (r.events.some((e) => e.type === 'lost')) {
       this.fail('beaten');
       return;

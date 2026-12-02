@@ -1,0 +1,6 @@
+Sound effects from Kenney (www.kenney.nl), CC0 1.0 Universal (public domain).
+push.mp3  <- Impact Sounds: impactSoft_heavy_000.ogg
+slam.mp3  <- Impact Sounds: impactPlank_medium_000.ogg
+punch.mp3 <- Impact Sounds: impactPunch_heavy_000.ogg
+hurt.mp3  <- Impact Sounds: impactPunch_medium_000.ogg
+dodge.mp3 <- RPG Audio: cloth1.ogg

@@ -12,6 +12,7 @@ import {
   patrolsAt,
   medicineCold,
   npcsIn,
+  questMark,
   ERRAND_SLACK,
   stealthActive,
   type Ch1Effect,
@@ -493,6 +494,9 @@ describe('谁的地盘', () => {
   });
 
   it('after clearing the bridge the police pay 25; the weasel still waylays the soup errand', () => {
+    // 打完桥洞回来，小巷要进得去（作者 2026-12-02 报的 bug）。
+    const back = applyCh1({ ...base('cleared'), scene: 'street', pos: { x: 9, y: 16 } }, { type: 'step', dir: 'down' });
+    expect(back.state.scene).toBe('alley');
     const cleared = { ...base('cleared'), scene: 'alley' as const, pos: { x: 2, y: 3 } };
     expect(currentHint(cleared)).toBe('hint.clear_return');
     const paid = act(cleared, { type: 'interact', target: 'badger_1' }).s;
@@ -502,3 +506,24 @@ describe('谁的地盘', () => {
     expect(act(errand, { type: 'step', dir: 'left' }).fx).toContainEqual({ type: 'story', id: 'east_weasel' });
   });
 });
+
+describe('任务标记', () => {
+  it('yellow ! on whoever has a job to give, ? on whoever is owed a turn-in', () => {
+    const g = newCh1Game();
+    expect(questMark(g, 'rabbit')).toBe('!');
+    expect(questMark({ ...g, flags: { 'job.goods_01': 'accepted' } }, 'rabbit')).toBeNull();
+    expect(questMark({ ...g, flags: { 'job.goods_01': 'delivered' } }, 'rabbit')).toBe('?');
+    expect(questMark({ ...g, flags: { 'job.goods_01': 'done' } }, 'rabbit')).toBeNull();
+    const afterGoods = { ...g, scene: 'alley' as const, flags: { 'job.goods_01': 'done', 'ch1.police_talked': 'yes' } };
+    expect(questMark(afterGoods, 'badger_1')).toBe('!');
+    expect(questMark({ ...afterGoods, flags: { ...afterGoods.flags, 'job.clear_01': 'accepted' } }, 'badger_1')).toBeNull();
+    expect(questMark({ ...afterGoods, flags: { ...afterGoods.flags, 'job.clear_01': 'cleared' } }, 'badger_2')).toBe('?');
+    expect(questMark({ ...g, flags: {} }, 'pig_eldest')).toBe('!');
+    expect(questMark({ ...g, flags: { 'ch1.case_accepted': 'yes' } }, 'pig_third')).toBe('!');
+    expect(questMark({ ...g, flags: { 'ch1.case_accepted': 'yes', 'ch1.met_third': 'yes', 'job.errand_01': 'delivered' } }, 'pig_third')).toBe('?');
+    expect(questMark({ ...g, flags: { 'ch1.day': '2' } }, 'mouse_f')).toBe('!');
+    expect(questMark({ ...g, flags: { 'ch1.day': '2', 'side.dinner': 'fetched' } }, 'mouse_f')).toBe('?');
+    expect(questMark(g, 'roommate')).toBeNull();
+  });
+});
+

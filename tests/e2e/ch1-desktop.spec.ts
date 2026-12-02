@@ -101,6 +101,9 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 8000 });
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'rabbit_mother');
   await skip(page);
+  // 有活可接的人头顶是黄色「！」。
+  await expect(page.getByTestId('quest-rabbit')).toHaveAttribute('data-mark', '!');
+  await shot(page, 'ch1-01b-quest-mark');
   await walkTo(page, 9, 2); // tap the rabbit: walk to her counter and talk
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
@@ -108,6 +111,7 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await shot(page, 'ch1-02-offer');
   await page.getByTestId('choice-0').click();
   await skip(page);
+  await expect(page.getByTestId('quest-rabbit')).toHaveCount(0);
   await page.getByTestId('pocket').click();
   await expect(page.getByTestId('item-goods')).toContainText('致幻胡萝卜');
   await page.getByTestId('pocket').click();
@@ -334,6 +338,14 @@ test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid
   }, state);
   await page.reload();
 
+  // 镇子地图能用加减号缩放；缩小后格子变小，放大回来恢复。
+  const tileW = async () => (await page.getByTestId('token-rabbit').boundingBox())!.width;
+  const w0 = await tileW();
+  await page.getByTestId('zoom-out').click();
+  await expect.poll(tileW).toBeLessThan(w0 * 0.85);
+  await shot(page, 'ch1-06-zoom-out');
+  await page.getByTestId('zoom-in').click();
+  await expect.poll(tileW).toBeCloseTo(w0, 0);
   // The shelf next to the rabbit is the shop.
   await walkTo(page, 8, 3);
   await expect(page.getByTestId('shop')).toBeVisible({ timeout: 8000 });

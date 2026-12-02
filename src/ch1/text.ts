@@ -30,6 +30,8 @@ export const ch1ZhCN = {
   'ui.heat': '汤还热',
   'ui.fail.retry': '重来',
   'ui.brawl.nerve': '胆量',
+  'ui.zoom.in': '放大地图',
+  'ui.zoom.out': '缩小地图',
   'ui.fx.pushed': '推开！',
   'ui.fx.slammed': '撞墙！',
   'ui.fx.punched': '揍！',
