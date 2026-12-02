@@ -4,14 +4,17 @@
  * - 场景切换时交叉淡入淡出；
  * - 浏览器不允许未经交互自动播放，所以第一次点击/按键之后才真正开始；
  * - 开关存在 localStorage，下次打开仍然记得；
- * - 切到后台标签页时暂停，回来再接着放。
- * 视图层只需要调用 music.setCue(曲目) 和 music.setEnabled(开/关)。
+ * - 切到后台标签页时暂停，回来再接着放；
+ * - 剧情提示音（playSting）响起时场景音乐先让开，放完再淡回来。
+ * 视图层只需要调用 music.setCue(曲目)、music.playSting(提示音) 和 music.setEnabled(开/关)。
  */
-import { TRACKS, type TrackDef, type TrackId } from './cues';
+import { STINGS, TRACKS, type StingId, type TrackDef, type TrackId } from './cues';
 import type { KeyValueStorage } from '../persistence/save';
 
 export const MUSIC_KEY = 'gta.settings.music';
 export const FADE_MS = 1200;
+/** 剧情提示音响起时，场景音乐让开得快一些。 */
+export const DUCK_MS = 400;
 const FADE_STEP_MS = 50;
 const MASTER = 0.55;
 
@@ -25,10 +28,13 @@ export interface Channel {
   rewind(): void;
 }
 
+export type AudioId = TrackId | StingId;
+
 export interface AudioBackend {
   /** 在第一次用户交互里调用：解锁/恢复 AudioContext。 */
   unlock(): void;
-  create(id: TrackId, def: TrackDef): Channel;
+  /** onEnded：不循环的曲子放完时调用。 */
+  create(id: AudioId, def: TrackDef, onEnded: () => void): Channel;
 }
 
 interface Playing {
@@ -36,6 +42,8 @@ interface Playing {
   readonly ch: Channel;
   level: number;
   target: number;
+  /** 这一段淡入/淡出用多久。 */
+  fadeMs: number;
 }
 
 export class MusicPlayer {
@@ -43,7 +51,8 @@ export class MusicPlayer {
   private unlocked = false;
   private hidden = false;
   private cue: TrackId | null = null;
-  private channels = new Map<TrackId, Channel>();
+  private sting: StingId | null = null;
+  private channels = new Map<AudioId, Channel>();
   private live: Playing[] = [];
   private timer: ReturnType<typeof setInterval> | null = null;
   private listeners = new Set<() => void>();
@@ -86,9 +95,42 @@ export class MusicPlayer {
     this.sync();
   }
 
+  /** 正在放的剧情提示音。 */
+  get currentSting(): StingId | null {
+    return this.sting;
+  }
+
   setCue(id: TrackId | null): void {
     if (this.cue === id) return;
     this.cue = id;
+    // 片尾标题曲优先：正在放的提示音直接让位。
+    if (id && !TRACKS[id].loop) this.stopSting(false);
+    this.sync();
+  }
+
+  /** 放一段剧情提示音（只放一遍）：场景音乐先让开，放完自动回来。关着音乐或还没交互时不放。 */
+  playSting(id: StingId): void {
+    if (!this.enabled || !this.unlocked) return;
+    this.stopSting(false);
+    const ch = this.channel(id);
+    ch.rewind();
+    ch.setLevel(1);
+    this.sting = id;
+    if (!this.hidden) ch.play();
+    this.sync();
+  }
+
+  /** 提前收掉提示音（比如「重来」），场景音乐淡回来。 */
+  stopSting(resync = true): void {
+    if (!this.sting) return;
+    this.channels.get(this.sting)?.pause();
+    this.sting = null;
+    if (resync) this.sync();
+  }
+
+  private stingEnded(id: StingId): void {
+    if (this.sting !== id) return;
+    this.sting = null;
     this.sync();
   }
 
@@ -102,6 +144,7 @@ export class MusicPlayer {
     }
     // 点开关本身就是一次用户交互
     if (on) this.unlock();
+    else this.stopSting(false);
     this.sync();
     this.listeners.forEach((l) => l());
   }
@@ -113,37 +156,49 @@ export class MusicPlayer {
   setHidden(hidden: boolean): void {
     if (this.hidden === hidden) return;
     this.hidden = hidden;
+    const sting = this.sting ? this.channels.get(this.sting) : undefined;
     if (hidden) {
       for (const p of this.live) p.ch.pause();
+      sting?.pause();
     } else {
       for (const p of this.live) if (p.target > 0) p.ch.play();
+      sting?.play();
     }
   }
 
   /** 让实际播放的东西和 (cue, enabled, unlocked) 一致。 */
   private sync(): void {
-    const want = this.enabled && this.unlocked ? this.cue : null;
-    for (const p of this.live) if (p.id !== want) p.target = 0;
+    const want = this.enabled && this.unlocked && !this.sting ? this.cue : null;
+    for (const p of this.live) {
+      if (p.id !== want && p.target !== 0) {
+        p.target = 0;
+        p.fadeMs = this.sting ? DUCK_MS : FADE_MS;
+      }
+    }
     if (want && !this.live.some((p) => p.id === want && p.target > 0)) {
       let p = this.live.find((q) => q.id === want);
       if (!p) {
         const ch = this.channel(want);
         if (!TRACKS[want].loop) ch.rewind();
-        p = { id: want, ch, level: 0, target: 1 };
+        p = { id: want, ch, level: 0, target: 1, fadeMs: FADE_MS };
         ch.setLevel(0);
         this.live.push(p);
       } else {
         p.target = 1;
+        p.fadeMs = FADE_MS;
       }
       if (!this.hidden) p.ch.play();
     }
     this.startFading();
   }
 
-  private channel(id: TrackId): Channel {
+  private channel(id: AudioId): Channel {
     let ch = this.channels.get(id);
     if (!ch) {
-      ch = this.backend.create(id, TRACKS[id]);
+      const sting = id in STINGS ? (id as StingId) : null;
+      ch = this.backend.create(id, sting ? STINGS[sting] : TRACKS[id as TrackId], () => {
+        if (sting) this.stingEnded(sting);
+      });
       this.channels.set(id, ch);
     }
     return ch;
@@ -155,8 +210,8 @@ export class MusicPlayer {
   }
 
   private step = (): void => {
-    const delta = FADE_STEP_MS / FADE_MS;
     for (const p of this.live) {
+      const delta = FADE_STEP_MS / p.fadeMs;
       if (p.level < p.target) p.level = Math.min(p.target, p.level + delta);
       else if (p.level > p.target) p.level = Math.max(p.target, p.level - delta);
       p.ch.setLevel(p.level);
@@ -185,9 +240,10 @@ class BrowserBackend implements AudioBackend {
     if (this.ctx?.state === 'suspended') void this.ctx.resume().catch(() => {});
   }
 
-  create(_id: TrackId, def: TrackDef): Channel {
+  create(_id: AudioId, def: TrackDef, onEnded: () => void): Channel {
     const el = new Audio(`${import.meta.env.BASE_URL}${def.file}`);
     el.loop = def.loop;
+    el.addEventListener('ended', onEnded);
     el.preload = 'auto';
     const base = def.volume * MASTER;
     let setLevel = (v: number) => {

@@ -18,6 +18,7 @@ import {
 } from '../domain/state';
 import { dirBetween, posEq, type Dir, type Pos, type World } from '../domain/types';
 import { DOOR_POS } from '../content/maps/world';
+import { music } from '../audio/music';
 import { INSIDE_SPEAKERS, PROLOGUE_SEQUENCES } from '../content/script/prologue';
 import type { SpeakerId, Step } from '../content/script/types';
 import { t, type TextId } from '../content/text';
@@ -360,6 +361,9 @@ export class GameController {
       case 'fadeToBlack':
         this.set({ fade: true, dialogue: null });
         return this.wait(this.reduced ? 100 : 1400);
+      case 'sting':
+        music.playSting(step.id);
+        return;
     }
   }
 

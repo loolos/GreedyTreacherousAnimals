@@ -28,6 +28,16 @@ export const TRACKS: Readonly<Record<TrackId, TrackDef>> = {
   '08': { file: 'assets/music/08.mp3', loop: true, volume: 0.75 }, // 抒情：情感揭示、夜晚的家（目前剧情还没用到）
 };
 
+/** 短音效式的剧情提示（约 20 秒，只放一遍）。放的时候场景音乐先让开，放完再回来。 */
+export type StingId = '09' | '10' | '11' | '12';
+
+export const STINGS: Readonly<Record<StingId, TrackDef>> = {
+  '09': { file: 'assets/music/09.mp3', loop: false, volume: 0.85 }, // 任务失败
+  '10': { file: 'assets/music/10.mp3', loop: false, volume: 0.85 }, // 任务完成 / 拿到钱
+  '11': { file: 'assets/music/11.mp3', loop: false, volume: 0.85 }, // 发现线索
+  '12': { file: 'assets/music/12.mp3', loop: false, volume: 0.85 }, // 惊天反转
+};
+
 /** 序章：标题/田野 01；狼在门口 04；第三幕对峙 06；片尾 02。 */
 export function prologueCue(s: { readonly scene: SceneId; readonly act: Act; readonly story: StoryEventId | null }): TrackId {
   if (s.act === 'done') return '02';
