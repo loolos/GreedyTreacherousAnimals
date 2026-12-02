@@ -4,6 +4,7 @@
 import { DIR_DELTA, addPos, dirBetween, posEq } from '../domain/types';
 import type { Dir, Pos } from '../domain/types';
 import type { Ch1EventId, FlagKey, ItemId, JobState, Step } from './script';
+import { BRAWL_ITEMS, type BrawlId, type BrawlItem, type BrawlSetup } from './brawl';
 import {
   ALLEY_PATROLS,
   CH1_MAPS,
@@ -35,7 +36,8 @@ export interface Ch1State {
 export type Ch1Command =
   | { readonly type: 'step'; readonly dir: Dir }
   | { readonly type: 'wait' }
-  | { readonly type: 'interact'; readonly target: string };
+  | { readonly type: 'interact'; readonly target: string }
+  | { readonly type: 'buy'; readonly item: BrawlItem };
 
 export type Ch1Effect =
   | { readonly type: 'moved' }
@@ -44,6 +46,8 @@ export type Ch1Effect =
   | { readonly type: 'story'; readonly id: Ch1EventId }
   | { readonly type: 'caught' }
   | { readonly type: 'cooled' }
+  | { readonly type: 'shop' }
+  | { readonly type: 'bought'; readonly item: BrawlItem }
   | { readonly type: 'rejected'; readonly reason: string };
 
 export interface Ch1Result {
@@ -95,11 +99,54 @@ export function errandBudget(s: Ch1State): number {
   return toExit + toPig + ERRAND_SLACK;
 }
 
+// —— shop & fights ——
+
+/** 兔妈妈杂货店 prices (acorns). Each item is single-use in a fight; one of each can be carried. */
+export const SHOP_PRICES: Readonly<Record<BrawlItem, number>> = { cake: 5, coffee: 8, chili: 6, slingshot: 12 };
+
+export type ClearState = 'offered' | 'accepted' | 'cleared' | 'done';
+export const clearJob = (s: Ch1State): ClearState | undefined => s.flags['job.clear_01'] as ClearState | undefined;
+const bridgeCleared = (s: Ch1State) => clearJob(s) === 'cleared' || clearJob(s) === 'done';
+
+export function canBuy(s: Ch1State, item: BrawlItem): boolean {
+  return !s.items.includes(item) && s.acorns >= SHOP_PRICES[item];
+}
+
+const isBrawlItem = (i: ItemId): i is BrawlItem => (BRAWL_ITEMS as readonly string[]).includes(i);
+
+/** Who stands where when a fight starts. The wolf's nerve depends on how he was made to pay. */
+export function brawlSetup(s: Ch1State, id: BrawlId): BrawlSetup {
+  const items = s.items.filter(isBrawlItem);
+  if (id === 'wolf_alley') {
+    const wolf = npcPos('wolf');
+    return {
+      id,
+      duck: s.pos,
+      facing: dirBetween(s.pos, wolf),
+      foes: [{ id: 'wolf', kind: 'wolf', pos: wolf, facing: dirBetween(wolf, s.pos), nerve: 2 }],
+      items,
+    };
+  }
+  const collect = s.flags['job.goods_01.collect'];
+  const wolfNerve = collect === 'threat' ? 3 : collect === 'beat' ? 1 : 2;
+  return {
+    id,
+    duck: { x: 4, y: 1 },
+    facing: 'down',
+    foes: [
+      { id: 'weasel', kind: 'weasel', pos: { x: 2, y: 3 }, facing: 'up', nerve: 2 },
+      { id: 'wolf', kind: 'wolf', pos: { x: 6, y: 4 }, facing: 'up', nerve: wolfNerve },
+    ],
+    items,
+  };
+}
+
 // —— NPCs & patrols ——
 
 export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   if (npc.id === 'wolf') return job(s) === 'accepted' || job(s) === 'delivered';
-  if (npc.id === 'weasel') return carryingMedicine(s);
+  // After 「谁的地盘」 the weasel has left this part of town.
+  if (npc.id === 'weasel') return carryingMedicine(s) && !bridgeCleared(s);
   return true;
 }
 
@@ -246,8 +293,13 @@ function thirdEvent(s: Ch1State): Ch1EventId {
 }
 
 function policeEvent(s: Ch1State): Ch1EventId {
-  if (s.flags['ch1.police_talked']) return 'alley_police_again';
-  return s.flags['job.goods_01.collect'] === 'beat' ? 'alley_police_beat' : 'alley_police';
+  if (!s.flags['ch1.police_talked']) return s.flags['job.goods_01.collect'] === 'beat' ? 'alley_police_beat' : 'alley_police';
+  switch (clearJob(s)) {
+    case 'accepted': return 'alley_police_go';
+    case 'cleared': return 'alley_police_pay';
+    case 'done': return 'alley_police_again';
+    default: return 'alley_police_offer';
+  }
 }
 
 /** Automatic story triggers; the flag that prevents a re-fire is set in the same transition. */
@@ -260,9 +312,11 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
     const wolf = NPCS.find((n) => n.id === 'wolf')!;
     if (isAdjacent(s.pos, wolf.pos)) return { id: 'alley_deliver' };
   }
+  if (s.scene === 'bridge' && clearJob(s) === 'accepted') return { id: 'bridge_fight' };
   if (carryingMedicine(s)) {
     if (s.scene === 'thatched' && isAdjacent(s.pos, npcPos('pig_eldest'))) return { id: 'thatched_medicine' };
-    if (s.scene === 'east_road' && !s.flags['ch1.weasel_stopped'] && isAdjacent(s.pos, npcPos('weasel'))) {
+    const weasel = NPCS.find((n) => n.id === 'weasel')!;
+    if (s.scene === 'east_road' && !s.flags['ch1.weasel_stopped'] && npcVisible(weasel, s) && isAdjacent(s.pos, weasel.pos)) {
       return { id: 'east_weasel', set: 'ch1.weasel_stopped' };
     }
   }
@@ -320,6 +374,9 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
         if (exit.id === 'street_alley' && !carryingGoods(s)) {
           return { state: faced, effects: [{ type: 'story', id: 'street_alley_blocked' }] };
         }
+        if (exit.id === 'street_bridge' && (clearJob(s) === undefined || clearJob(s) === 'offered')) {
+          return { state: faced, effects: [{ type: 'story', id: 'street_bridge_blocked' }] };
+        }
         const to = exit.to!;
         const moved: Ch1State = { ...cool(faced), scene: to, pos: exit.arrive, facing: exit.arriveFacing, tick: 0 };
         return checkCold(withTrigger(moved, [{ type: 'sceneChanged', to }]));
@@ -329,6 +386,12 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
       }
       if (!walkable(s, target)) return { state: faced, effects: [{ type: 'bumped' }] };
       return checkCold(passTurn(cool({ ...faced, pos: target }), [{ type: 'moved' }]));
+    }
+
+    case 'buy': {
+      if (!canBuy(s, cmd.item)) return { state: s, effects: [{ type: 'rejected', reason: 'cannot-buy' }] };
+      const bought = { ...s, acorns: s.acorns - SHOP_PRICES[cmd.item], items: [...s.items, cmd.item] };
+      return { state: bought, effects: [{ type: 'bought', item: cmd.item }] };
     }
 
     case 'interact': {
@@ -343,6 +406,8 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
         if (stealthActive(s)) return { state: faced, effects: [{ type: 'caught' }] };
         return { state: faced, effects: [{ type: 'story', id: policeEvent(s) }] };
       }
+      // The counters either side of the rabbit are her shelves: browse the shop.
+      if (obj?.kind === 'counter' && obj.id !== 'counter_2') return { state: faced, effects: [{ type: 'shop' }] };
       const id = npc ? npcEvent(s, npc.id) : obj ? objectEvent(s, obj) : null;
       if (!id) return { state: faced, effects: [{ type: 'rejected', reason: 'not-interactive' }] };
       return { state: faced, effects: [{ type: 'story', id }] };
@@ -387,7 +452,7 @@ export function adjacentTargets(s: Ch1State): string[] {
 
 export type Ch1HintId =
   | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return'
-  | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep';
+  | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return';
 
 export function currentHint(s: Ch1State): Ch1HintId | null {
   if (s.ended) return null;
@@ -395,6 +460,8 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
   if (carryingGoods(s)) return s.scene === 'alley' ? 'hint.stealth' : 'hint.job_deliver';
   if (job(s) === 'delivered') return 'hint.job_return';
   if (errand(s) === 'delivered') return 'hint.errand_return';
+  if (clearJob(s) === 'accepted') return 'hint.clear';
+  if (clearJob(s) === 'cleared') return 'hint.clear_return';
   if (!caseAccepted(s)) return s.scene === 'duck_home' ? 'hint.leave_home' : 'hint.go_thatched';
   if (!day1Done(s)) return 'hint.go_brothers';
   return 'hint.sleep';

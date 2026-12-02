@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { applyCh1, newCh1Game, type Ch1State } from '../../src/ch1/rules';
+import { startBrawl, type BrawlCommand } from '../../src/ch1/brawl';
+import { applyCh1, brawlSetup, newCh1Game, type Ch1State } from '../../src/ch1/rules';
+import { solveBrawl } from '../unit/brawlSolver';
 import { shot } from './helpers';
 
 const dialogue = (page: Page) => page.getByTestId('dialogue');
@@ -10,6 +12,7 @@ async function skip(page: Page) {
   for (let i = 0; i < 300; i++) {
     if (await page.getByTestId('choices').isVisible()) return;
     if (await page.getByTestId('ch1-end').isVisible()) return;
+    if (await page.getByTestId('hp').isVisible()) return; // a fight has started
     if ((await page.getByTestId('game').getAttribute('data-busy')) !== 'true') return;
     if (await dialogue(page).isVisible()) await page.keyboard.press('Enter');
     await page.waitForTimeout(60);
@@ -54,6 +57,19 @@ function alleySolution(): ('up' | 'down' | 'left' | 'right' | 'wait')[] {
 }
 
 const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', wait: 'q' } as const;
+
+/** Plays a fight from its known starting state with the solver's moves. */
+async function fight(page: Page, game: Ch1State, id: 'wolf_alley' | 'bridge') {
+  const moves = solveBrawl(startBrawl(brawlSetup(game, id)));
+  if (!moves) throw new Error('fight not solvable');
+  await expect(page.getByTestId('hp')).toBeVisible({ timeout: 8000 });
+  for (const m of moves as BrawlCommand[]) {
+    const before = await page.getByTestId('map').getAttribute('data-beat');
+    await page.keyboard.press(m.type === 'wait' ? 'q' : m.type === 'step' ? KEYS[m.dir] : 'q');
+    await expect(page.getByTestId('map')).not.toHaveAttribute('data-beat', before ?? '', { timeout: 3000 });
+  }
+  await expect(page.getByTestId('hp')).toBeHidden({ timeout: 8000 });
+}
 
 test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the brothers and bed', async ({ page }) => {
   await page.goto('./?chapter=1');
@@ -112,6 +128,12 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'wolf');
   await skip(page);
   await page.getByTestId('choice-1').click();
+  await skip(page);
+  // 「揍他一顿」 is a short tutorial fight.
+  const x = Number(await player(page).getAttribute('data-x'));
+  const y = Number(await player(page).getAttribute('data-y'));
+  await shot(page, 'ch1-03b-fight');
+  await fight(page, { ...newCh1Game(), scene: 'alley', pos: { x, y } }, 'wolf_alley');
   await skip(page);
   await expect(page.getByTestId('hint')).toHaveText('把货款交给兔妈妈。');
 
@@ -213,4 +235,45 @@ test('药要凉了: the weasel makes the medicine go cold; retry and go round hi
   await skip(page);
   await expect(page.getByTestId('fail')).toBeHidden();
   await expect(page.getByTestId('hint')).toHaveText('回砖头屋找朱老三领报酬。');
+});
+
+test('兔妈妈杂货店 and 谁的地盘: buy items, clear the bridge, get paid', async ({ page }) => {
+  await page.goto('./?chapter=1');
+  const state: Ch1State = {
+    ...newCh1Game(),
+    scene: 'street',
+    pos: { x: 5, y: 3 },
+    facing: 'up',
+    acorns: 30,
+    flags: {
+      'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.case_accepted': 'yes', 'ch1.police_talked': 'yes',
+      'job.goods_01': 'done', 'job.goods_01.collect': 'threat', 'job.clear_01': 'accepted',
+    },
+  };
+  await page.evaluate((s) => {
+    localStorage.clear();
+    localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 1, savedAt: new Date().toISOString(), state: s }));
+  }, state);
+  await page.reload();
+
+  // The shelf next to the rabbit is the shop.
+  await walkTo(page, 5, 2);
+  await expect(page.getByTestId('shop')).toBeVisible({ timeout: 8000 });
+  await page.getByTestId('buy-cake').click();
+  await page.getByTestId('buy-slingshot').click();
+  await expect(page.getByTestId('acorns')).toContainText('13');
+  await expect(page.getByTestId('buy-cake')).toBeDisabled();
+  await shot(page, 'ch1-07-shop');
+  await page.getByTestId('shop-close').click();
+
+  // West to the bridge: the fight starts; the item buttons are there.
+  await walkTo(page, 0, 3);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'bridge', { timeout: 15000 });
+  await skip(page);
+  await expect(page.getByTestId('use-slingshot')).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId('use-cake')).toBeDisabled();
+  await shot(page, 'ch1-08-bridge');
+  await fight(page, { ...state, items: ['cake', 'slingshot'] }, 'bridge');
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('回小巷找獾警察领钱。');
 });
