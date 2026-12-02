@@ -1,0 +1,213 @@
+import type { CSSProperties } from 'react';
+import { resolvePortrait } from '../assets/resolver';
+import type { GameState } from '../domain/state';
+import type { MapObject, Pos, SceneMap } from '../domain/types';
+import { DOOR_POS, HOUSE_RECT } from '../content/maps/world';
+import { t } from '../content/text';
+import { AssetImage } from './AssetImage';
+import type { ActorView, View } from './controller';
+
+interface Props {
+  readonly map: SceneMap;
+  readonly view: View;
+  readonly tile: number;
+  readonly stage: { width: number; height: number };
+  /** Space kept free at the bottom of the stage for the dialogue box. */
+  readonly reserveBottom: number;
+  readonly carrotTarget: number;
+  readonly lantern: Pos | null;
+  readonly onTap: (p: Pos) => void;
+}
+
+/** Camera offset (px) for one axis: centre on `focus`, clamp to the map, or centre a small map. */
+function axisOffset(focus: number, tile: number, tiles: number, viewport: number): number {
+  const size = tiles * tile;
+  if (size <= viewport) return Math.round((viewport - size) / 2);
+  const ideal = viewport / 2 - (focus + 0.5) * tile;
+  return Math.round(Math.min(0, Math.max(viewport - size, ideal)));
+}
+
+export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget, lantern, onTap }: Props) {
+  const game = view.game;
+  const usableH = Math.max(stage.height - reserveBottom, T * 3);
+  const ox = axisOffset(view.camera.x, T, map.width, stage.width);
+  const oy = axisOffset(view.camera.y, T, map.height, usableH);
+  const cameraMs = view.busy ? view.panMs : view.stepMs;
+
+  const worldStyle: CSSProperties = {
+    width: map.width * T,
+    height: map.height * T,
+    transform: `translate3d(${ox}px, ${oy}px, 0)`,
+    transition: cameraMs ? `transform ${cameraMs}ms ${view.busy ? 'ease-in-out' : 'linear'}` : 'none',
+    ['--t' as string]: `${T}px`,
+  };
+
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.floor((e.clientX - rect.left) / T);
+    const y = Math.floor((e.clientY - rect.top) / T);
+    if (x >= 0 && y >= 0 && x < map.width && y < map.height) onTap({ x, y });
+  };
+
+  const exitOpen = map.id === 'field' && game.harvested.length >= carrotTarget;
+
+  return (
+    <div className="map-viewport" data-testid="map" data-scene={map.id}>
+      <div className="world" style={worldStyle} onClick={handleClick}>
+        {map.tiles.map((row, y) =>
+          row.map((kind, x) => {
+            const obj = map.objects.find((o) => o.pos.x === x && o.pos.y === y);
+            return (
+              <div
+                key={`${x},${y}`}
+                className={`tile tile-${kind}${obj ? ` obj-${obj.kind}` : ''}`}
+                data-tile={`${x},${y}`}
+                data-object={obj?.id}
+                style={{ left: x * T, top: y * T, width: T, height: T }}
+              >
+                {decoration(kind, map.id, x, y)}
+                {obj && <ObjectArt obj={obj} game={game} />}
+              </div>
+            );
+          }),
+        )}
+
+        {map.id === 'home' && <House open={view.doorOpen} T={T} voices={!!view.dialogue?.inside} />}
+
+        <Token actor={view.player} character="rabbit_mother" expr="neutral" T={T} ms={view.stepMs} label="兔妈妈" />
+        {map.id === 'home' && (
+          <Token actor={view.wolf} character="wolf" expr="wary" T={T} ms={view.busy ? 95 : view.stepMs} label="狼" />
+        )}
+
+        <div className={`tint tint-${map.id}`} style={tintStyle(map.id, T, lantern)} />
+
+        {exitOpen &&
+          map.exits.map((e) => (
+            <div
+              key={e.id}
+              className="exit-marker"
+              data-testid="exit-marker"
+              style={{ left: e.pos.x * T, top: e.pos.y * T, width: T, height: T }}
+            >
+              <span className="exit-arrow">➜</span>
+              <span className="exit-label">{t('ui.exit_marker')}</span>
+            </div>
+          ))}
+
+        {view.tapMarker && (
+          <div
+            className="tap-marker"
+            style={{ left: view.tapMarker.x * T, top: view.tapMarker.y * T, width: T, height: T }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function tintStyle(scene: SceneMap['id'], T: number, lantern: Pos | null): CSSProperties {
+  if (scene === 'home' && lantern) {
+    const lx = (lantern.x + 0.5) * T;
+    const ly = (lantern.y + 0.3) * T;
+    return {
+      background: `radial-gradient(circle at ${lx}px ${ly}px, rgba(255,196,120,0.30) 0, rgba(60,60,120,0.18) ${1.3 * T}px, rgba(30,34,86,0.62) ${3.6 * T}px, rgba(20,22,62,0.78) ${7 * T}px)`,
+    };
+  }
+  return {};
+}
+
+/** Deterministic small decorations so the placeholder map does not look like a spreadsheet. */
+function decoration(kind: string, scene: string, x: number, y: number) {
+  const n = (x * 7 + y * 13) % 5;
+  switch (kind) {
+    case 'tree':
+      return <span className={`deco tree v${n % 3}`}>{scene === 'home' ? '🌲' : n === 1 ? '🌲' : '🌳'}</span>;
+    case 'bush':
+      return <span className="deco bush">🌿</span>;
+    case 'flowers':
+      return <span className={`deco flowers v${n % 2}`}>{scene === 'home' ? '🌸' : '🌼'}</span>;
+    case 'grass':
+      return n === 0 ? <span className="deco tuft">ˬ</span> : null;
+    default:
+      return null;
+  }
+}
+
+function ObjectArt({ obj, game }: { obj: MapObject; game: GameState }) {
+  switch (obj.kind) {
+    case 'carrot':
+      return game.harvested.includes(obj.id) ? (
+        <span className="plot-empty" data-harvested="true" />
+      ) : (
+        <span className="carrot-plot" title="胡萝卜">
+          <span className="carrot-glyph">🥕</span>
+        </span>
+      );
+    case 'crop':
+      return <span className="crop-glyph">🌱</span>;
+    case 'scarecrow':
+      return (
+        <span className="scarecrow" aria-label="稻草人">
+          <span className="sc-pole" />
+          <span className="sc-arms" />
+          <span className="sc-body" />
+          <span className="sc-head" />
+          <span className="sc-hat">👒</span>
+        </span>
+      );
+    case 'lantern':
+      return <span className="lantern-glyph">🏮</span>;
+    default:
+      return null;
+  }
+}
+
+function House({ open, T, voices }: { open: boolean; T: number; voices: boolean }) {
+  const doorLeft = (DOOR_POS.x - HOUSE_RECT.x) * T;
+  return (
+    <div
+      className="house"
+      style={{
+        left: HOUSE_RECT.x * T,
+        top: (HOUSE_RECT.y - 0.75) * T,
+        width: HOUSE_RECT.w * T,
+        height: (HOUSE_RECT.h + 0.75) * T,
+      }}
+    >
+      <div className="chimney" />
+      <div className="roof" />
+      <div className="wall" />
+      <div className="window" />
+      <div className={`door${open ? ' open' : ''}`} data-testid="door" data-open={open} style={{ left: doorLeft + T * 0.14, width: T * 0.72 }}>
+        <div className="door-panel" />
+      </div>
+      {voices && (
+        <div className="voice-bubble" style={{ left: doorLeft + T * 0.5 }} aria-label={t('ui.sound_from_inside')}>
+          💬
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Token({
+  actor, character, expr, T, ms, label,
+}: { actor: ActorView; character: string; expr: string; T: number; ms: number; label: string }) {
+  const p = resolvePortrait(character, expr);
+  const style: CSSProperties = {
+    width: T,
+    height: T,
+    transform: `translate3d(${actor.pos.x * T}px, ${actor.pos.y * T}px, 0)`,
+    transition: ms ? `transform ${ms}ms linear, opacity 400ms ease` : 'none',
+    opacity: actor.hidden ? 0 : 1,
+  };
+  return (
+    <div className={`token token-${character} facing-${actor.facing}`} style={style} data-testid={`token-${character}`} data-x={actor.pos.x} data-y={actor.pos.y} data-hidden={actor.hidden}>
+      <div className="token-shadow" />
+      <div className="token-dir" />
+      <div className="token-face">
+        <AssetImage urls={p.urls} alt={label} fallback={<span className="glyph-fallback">{p.glyph}</span>} />
+      </div>
+    </div>
+  );
+}
