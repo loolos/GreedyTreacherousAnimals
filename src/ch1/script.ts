@@ -444,6 +444,9 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
         },
       ],
     },
+    // 交了钱，狼就揣着货去桥洞找黄鼠狼了（所以之后小巷里没有他）。
+    wolf('nervous', 'alley.wolf.leave'),
+    nar('alley.wolf.leave.nar'),
     { k: 'give', item: 'payment' },
     { k: 'set', flag: 'job.goods_01', value: 'delivered' },
     { k: 'toast', text: 'ui.toast.payment' },

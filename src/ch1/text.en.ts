@@ -266,6 +266,8 @@ export const ch1En: Record<Ch1TextId, string> = {
   'alley.beat.4': 'Stop, stop! T-take it! Take all of it!',
   'alley.beat.5': 'Should’ve done that in the first place.',
   'alley.after': 'Nobody cares if they see a purse of money.',
+  'alley.wolf.leave': 'F-fine, you got your money… I’m off to find Wesley. Down under the b-bridge… this batch’ll keep us both happy for d-days.',
+  'alley.wolf.leave.nar': 'Lupo stuffs the goods into his coat and heads off toward the underpass on the west side of town without looking back.',
   'alley.wolf.threat': 'You g-got the money. What’re you… what’re you staring at?',
   'alley.wolf.beat': 'S-stay back!',
   'alley.police.1': 'Well, a duck. You dare stroll this alley alone?',

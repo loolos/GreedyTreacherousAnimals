@@ -263,6 +263,8 @@ export const ch1ZhCN = {
   'alley.beat.4': '别打了别打了！给、给你！都给你！',
   'alley.beat.5': '早这样多好。',
   'alley.after': '钱袋子可不怕被人看见。',
+  'alley.wolf.leave': '行、行了，钱也给你了……我找黄鼠狼去。桥洞底下……这批货够、够我俩乐好几天。',
+  'alley.wolf.leave.nar': '狼把货往怀里一揣，头也不回地朝镇子西头的桥洞去了。',
   'alley.wolf.threat': '钱、钱都给你了，还看……看什么看。',
   'alley.wolf.beat': '你、你别过来！',
   'alley.police.1': '哟，一只鸭子。这巷子你也敢一个人逛？',
