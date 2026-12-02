@@ -67,6 +67,8 @@ export type Step =
   | { readonly k: 'sting'; readonly id: StingId }
   /** Moves the duck to another place (behind a fade): a new day starts at home. */
   | { readonly k: 'warp'; readonly scene: Ch1SceneId; readonly pos: Pos; readonly facing: Dir }
+  /** Full-screen story illustration behind the dialogue; null takes it down. */
+  | { readonly k: 'cg'; readonly asset: string | null }
   | { readonly k: 'end' };
 
 export type Sequence = readonly Step[];
@@ -492,6 +494,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('smug', 'bridge.3'),
     weasel('angry', 'bridge.4'),
     { k: 'brawl', id: 'bridge' },
+    { k: 'cg', asset: 'ch1.bridge_beatdown' },
     weasel('fearful', 'bridge.weasel.flee'),
     {
       k: 'ifFlag',
@@ -500,6 +503,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
       then: [wolf('fearful', 'bridge.wolf.flee.beat')],
       else: [wolf('menacing', 'bridge.wolf.flee')],
     },
+    { k: 'cg', asset: null },
     nar('bridge.5'),
     duck('smug', 'bridge.6'),
     { k: 'set', flag: 'job.clear_01', value: 'cleared' },

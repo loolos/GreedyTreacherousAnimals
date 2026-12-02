@@ -91,6 +91,8 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
     ),
   ),
   'prologue.rabbit_wolf_confrontation': 'assets/story/prologue/rabbit_wolf_confrontation.webp',
+  /** 第一章「谁的地盘」：桥洞里鸭子把狼和黄鼠狼揍趴（16:9）。 */
+  'ch1.bridge_beatdown': 'assets/story/ch1/bridge_beatdown.webp',
   /** Start screen art (16:9 storybook watercolor). */
   'cover.fairytale': 'assets/story/covers/cover_fairytale.webp',
   /** Prologue ending reveal (3:4 noir poster grid of the cast). */

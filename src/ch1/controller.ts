@@ -42,6 +42,8 @@ export interface Ch1View {
   /** Story sequence currently playing (drives background music). */
   readonly story: Ch1EventId | null;
   readonly dialogue: Ch1Dialogue | null;
+  /** Story illustration shown full screen (resolver asset id). */
+  readonly cg: string | null;
   readonly choice: readonly string[] | null;
   readonly toast: Ch1TextId | null;
   readonly fade: boolean;
@@ -97,6 +99,7 @@ export class Ch1Controller {
       busy: false,
       story: null,
       dialogue: null,
+      cg: null,
       choice: null,
       toast: null,
       fade: initial.ended,
@@ -392,7 +395,7 @@ export class Ch1Controller {
       await this.run(CH1_SEQUENCES[id]);
     }
     if (this.disposed) return;
-    this.set({ busy: false, story: null, dialogue: null });
+    this.set({ busy: false, story: null, dialogue: null, cg: null });
     // A trigger may be pending where the sequence left the player (e.g. still next to the wolf).
     const r = checkAutoTrigger(this.view.game);
     this.setGame(r.state);
@@ -473,6 +476,9 @@ export class Ch1Controller {
       case 'sting':
         music.playSting(step.id);
         return;
+      case 'cg':
+        this.set({ cg: step.asset, dialogue: null });
+        return this.wait(step.asset && !this.reduced ? 450 : 0);
       case 'end':
         this.setGame(applyStoryStep(this.view.game, step));
         saveCh1(this.storage, this.view.game);
