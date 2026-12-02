@@ -184,10 +184,10 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
         )}
         {zoomable && (
           <div className="c1-zoom" data-testid="zoom" data-zoom={zoom}>
-            <button className="menu-btn c1-zoom-btn" data-testid="zoom-in" aria-label="放大地图" disabled={zoom >= ZOOMS.length - 1} onClick={() => setZoom(zoom + 1)}>
+            <button className="menu-btn c1-zoom-btn" data-testid="zoom-in" aria-label={t1('ui.zoom.in')} disabled={zoom >= ZOOMS.length - 1} onClick={() => setZoom(zoom + 1)}>
               +
             </button>
-            <button className="menu-btn c1-zoom-btn" data-testid="zoom-out" aria-label="缩小地图" disabled={zoom <= 0} onClick={() => setZoom(zoom - 1)}>
+            <button className="menu-btn c1-zoom-btn" data-testid="zoom-out" aria-label={t1('ui.zoom.out')} disabled={zoom <= 0} onClick={() => setZoom(zoom - 1)}>
               −
             </button>
           </div>

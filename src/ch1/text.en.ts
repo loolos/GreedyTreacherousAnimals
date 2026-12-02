@@ -33,6 +33,8 @@ export const ch1En: Record<Ch1TextId, string> = {
   'ui.heat': 'Soup heat',
   'ui.fail.retry': 'Try again',
   'ui.brawl.nerve': 'Nerve',
+  'ui.zoom.in': 'Zoom in',
+  'ui.zoom.out': 'Zoom out',
   'ui.fx.pushed': 'Shove!',
   'ui.fx.slammed': 'Wall slam!',
   'ui.fx.punched': 'Punch!',
