@@ -13,6 +13,8 @@
 | rabbit_mother.sprites.walk | `characters/rabbit_mother/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Draft（由 sprite_concept 自动抠图，待作者验收） | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | wolf.sprites.walk | `characters/wolf/sprites/<direction>_step_left.png`、`<direction>_step_right.png` | 8 | Missing | P1 | 每方向 step_left、step_right 两帧；与 idle 合计 12 帧 |
 | prologue.rabbit_wolf_confrontation | story/prologue/rabbit_wolf_confrontation.webp | 1 | Draft（已导入，待作者验收） | P0 | 家门口对峙 |
+| cover.fairytale | story/covers/cover_fairytale.webp | 1 | Draft（2026-12-02 导入，待作者验收） | P0 | 开始画面封面（童话水彩，16:9）；标题与按钮由游戏叠字，图内无字 |
+| cover.gta_grid | story/covers/cover_gta_grid.webp | 1 | Draft（2026-12-02 导入，待作者验收） | P0 | 序章结尾揭示真名的角色群像海报（3:4）；GTA 标题由游戏叠字，图内无字 |
 | prologue.tiles.field | tiles/prologue/（暂定） | 待定 | Placeholder（正式图仍缺） | P0 | 田地格子图块，傍晚色调：草地、泥土、菜垄（未熟）、小路、篱笆、稻草人、出口标记 |
 | prologue.tiles.home | tiles/prologue/（暂定） | 待定 | Placeholder（正式图仍缺） | P0 | 兔子家门前格子图块，夜晚色调：草地、小路、兔子屋（可拆成多格）、窗户、灯笼、树丛 |
 | prologue.obj.carrot_plot | story/prologue/objects/（暂定） | 2 | Placeholder（正式图仍缺） | P0 | 胡萝卜垄两种状态：可收获、已收获（透明图） |
@@ -141,3 +143,8 @@ Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改�
 - 输出：`characters/rabbit_mother/sprites/{north,south,west,east}_{idle,step_left,step_right}.png`，已在解析层登记，地图上按朝向显示并按 idle、step_left、idle、step_right 播放。
 - 状态：Draft。自动抠图，边缘略硬、个别帧脚下有残影；作者若有无背景的原图，可直接替换同名文件。
 
+
+## 导入记录：封面图（2026-12-02）
+- 作者提供的两张封面原图（PNG）存于 `art_source/covers/`，不随 `public/` 发布；游戏用 WebP（quality 84，原尺寸）：`cover_fairytale.webp` 1672×941（约 270 KB），`cover_gta_grid.webp` 1086×1448（约 520 KB）。
+- 开始画面：全屏铺满（cover）。横屏时标题与按钮放在右上方空白天空；竖屏时裁切偏左（object-position 22%），保留小屋与兔妈妈，标题在上、按钮在下。
+- 序章结尾：黑底渐显海报，再出现「GTA → Greedy Treacherous Animals」。竖屏为上图下字；横屏为左图右字，背后铺一层模糊放大的同图作衬底，避免左右黑边。

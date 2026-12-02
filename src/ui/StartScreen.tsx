@@ -1,3 +1,4 @@
+import { resolveAsset } from '../assets/resolver';
 import { t } from '../content/text';
 
 interface Props {
@@ -7,10 +8,15 @@ interface Props {
   readonly onContinue: () => void;
 }
 
-/** Only 「小兔子乖乖」 and the buttons — the real title is revealed at the end of the prologue. */
+/**
+ * Only 「小兔子乖乖」 and the buttons — the real title is revealed at the end of the prologue.
+ * Storybook cover full-bleed behind; title sits in the empty sky (desktop) or above the cottage (portrait).
+ */
 export function StartScreen({ canContinue, notice, onNew, onContinue }: Props) {
+  const cover = resolveAsset('cover.fairytale');
   return (
-    <main className="start" data-testid="start-screen">
+    <main className={`start${cover ? ' start-cover' : ''}`} data-testid="start-screen">
+      {cover && <img className="start-art" src={cover} alt="" aria-hidden="true" draggable={false} />}
       <div className="start-card">
         <h1 className="start-title">{t('ui.start.title')}</h1>
         <div className="start-rule" aria-hidden="true" />
