@@ -82,7 +82,11 @@ const start = (): Ch1State => {
 
 /** BFS over (position, tick) to cross the alley to the wolf without being seen. */
 function solveAlley(s: Ch1State): { prev: Ch1State; cmd: Parameters<typeof applyCh1>[1] } {
-  const wolf = { x: 10, y: 8 };
+  return solveStealth(s, { x: 10, y: 8 });
+}
+
+/** BFS over position × time to a tile next to `wolf` (the goal) without being seen. */
+function solveStealth(s: Ch1State, wolf: Pos): { prev: Ch1State; cmd: Parameters<typeof applyCh1>[1] } {
   const key = (x: Ch1State) => `${x.pos.x},${x.pos.y},${x.tick % 60}`;
   const seen = new Set([key(s)]);
   const queue: { st: Ch1State; moves: (Dir | 'wait')[] }[] = [{ st: s, moves: [] }];
@@ -99,7 +103,7 @@ function solveAlley(s: Ch1State): { prev: Ch1State; cmd: Parameters<typeof apply
       queue.push({ st: r.state, moves: [...moves, m] });
     }
   }
-  throw new Error('alley is not solvable');
+  throw new Error('stealth area is not solvable');
 }
 
 describe('chapter 1 content', () => {
@@ -384,10 +388,43 @@ describe('day 2', () => {
     s = act(s, { type: 'interact', target: 'pig_third' }).s;
     expect(s.flags['ch1.clue.will_forced']).toBe('yes');
     expect(s.flags['ch1.clue.death_mistake']).toBe('yes');
+    // Night falls: the duck goes back to the North Street house; the brothers are indoors.
+    expect(s.flags['ch1.d2.night']).toBe('yes');
+    expect(currentHint(s)).toBe('hint.d2.night');
+    expect(npcsIn(s).map((n) => n.id)).not.toContain('pig_third');
+    s = walk(s, { x: 9, y: 7 });
+    const out2 = act(s, { type: 'step', dir: 'down' });
+    expect(out2.fx).toContainEqual({ type: 'story', id: 'd2_night_street' });
+    s = out2.s;
+    expect(stealthActive(s)).toBe(true);
+    expect(currentHint(s)).toBe('hint.stealth');
+    expect(patrolsAt('street', 0)).toHaveLength(0); // only at night
+    expect(npcsIn(s).map((n) => n.id)).not.toContain('boar');
+    // Too early for bed.
+    expect(applyCh1({ ...s, scene: 'duck_home', pos: { x: 2, y: 1 } }, { type: 'interact', target: 'bed_1' }).effects).toEqual([{ type: 'story', id: 'd2_bed' }]);
+    // Sneak to the east window unseen and overhear 老三 paying the lady.
+    const { prev, cmd } = solveStealth(s, { x: 20, y: 2 });
+    s = act(prev, cmd).s;
+    expect(s.pos).toEqual({ x: 21, y: 2 });
+    const heard = act(s, { type: 'interact', target: 'window_1' });
+    expect(heard.fx).toContainEqual({ type: 'story', id: 'd2_night_window' });
+    s = heard.s;
+    expect(s.flags['ch1.d2.overheard']).toBe('yes');
+    expect(s.flags['ch1.d2.lady_deal']).toBe('offered');
+    expect(stealthActive(s)).toBe(false);
     expect(currentHint(s)).toBe('hint.d2.sleep');
-    expect(applyCh1(s, { type: 'interact', target: 'pig_third' }).effects).toEqual([{ type: 'story', id: 'd2_third_again' }]);
-    h = walk(walk(walk(s, { x: 9, y: 8 }), { x: 3, y: 3 }), { x: 1, y: 1 }, true);
+    h = walk(walk(s, { x: 3, y: 3 }), { x: 1, y: 1 }, true);
     expect(act(h, { type: 'interact', target: 'bed_1' }, [0]).s.ended).toBe(true);
+  });
+
+  it('at night a badger who sees the duck on North Street fails the attempt', () => {
+    const night = { ...day2({ 'ch1.d2.wolf_scene': 'yes', 'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes' }), scene: 'street' as const, pos: { x: 15, y: 4 }, tick: 0 };
+    // badger_n1 starts at (13,4) facing right: it sees (14..16,4).
+    expect(isCaught(night)).toBe(true);
+    expect(applyCh1({ ...night, pos: { x: 19, y: 4 } }, { type: 'wait' }).effects).not.toContainEqual({ type: 'caught' });
+    // The front door won't open; the window is the way.
+    const door = { ...night, pos: { x: 18, y: 4 } };
+    expect(applyCh1(door, { type: 'interact', target: 'olddoor_1' }).effects).toContainEqual({ type: 'story', id: 'd2_olddoor_night' });
   });
 });
 

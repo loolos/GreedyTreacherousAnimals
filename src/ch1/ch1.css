@@ -39,9 +39,20 @@
 .c1-obj-cracks { font-size: calc(var(--t) * 0.42); transform: rotate(-12deg); opacity: 0.9; }
 
 .c1-vision {
-  position: absolute; z-index: 4; pointer-events: none;
+  position: absolute; z-index: 6; pointer-events: none;
   background: rgba(255, 214, 92, 0.42);
   box-shadow: inset 0 0 0 2px rgba(255, 214, 92, 0.75);
+}
+.c1-tint-street.c1-night, .c1-tint-thatched.c1-night {
+  background: radial-gradient(ellipse at 50% 45%, rgba(70, 86, 170, 0.9), rgba(28, 34, 92, 1));
+  mix-blend-mode: multiply;
+}
+/* The rental's lit window: the one warm light on the street at night (drawn above the night tint). */
+.world.c1-is-night .c1-obj-window {
+  display: block;
+  position: relative; z-index: 6; font-size: 0; width: 56%; height: 40%; border-radius: 2px;
+  background: rgba(255, 206, 120, 0.75); box-shadow: 0 0 18px 7px rgba(255, 178, 84, 0.6);
+  animation: flicker 3s ease-in-out infinite;
 }
 .c1-tint-alley { background: radial-gradient(ellipse at 50% 40%, rgba(40, 46, 90, 0.18), rgba(10, 12, 40, 0.5)); }
 .c1-token-badger_police .token-face { background: #5c5c5c; box-shadow: 0 0 0 2px #2a2a2a, 0 0 18px rgba(255, 214, 92, 0.55); }

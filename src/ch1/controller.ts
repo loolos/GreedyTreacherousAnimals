@@ -16,6 +16,7 @@ import {
   medicineCold,
   npcsIn,
   patrolsAt,
+  patrolsOf,
   stealthActive,
   trialActive,
   type Ch1Command,
@@ -307,7 +308,7 @@ export class Ch1Controller {
     const g = this.view.game;
     if (posEq(p, g.pos) && stealthActive(g)) return this.waitTurn();
     const npc = npcsIn(g).find((n) => posEq(n.pos, p));
-    const cop = patrolsAt(g.scene, g.tick).find((c) => posEq(c.pos, p));
+    const cop = patrolsOf(g).find((c) => posEq(c.pos, p));
     const obj = CH1_MAPS[g.scene].objects.find((o) => posEq(o.pos, p));
     const target = npc?.id ?? cop?.id ?? obj?.id ?? null;
     let path: Pos[] | null;
@@ -401,7 +402,7 @@ export class Ch1Controller {
     if (!dir) return this.flushInteract();
     const r = this.dispatch({ type: 'step', dir });
     const bumped = r.effects.length === 1 && r.effects[0]!.type === 'bumped';
-    if (bumped && next && this.goal && patrolsAt(this.view.game.scene, this.view.game.tick).some((c) => posEq(c.pos, next))) {
+    if (bumped && next && this.goal && patrolsOf(this.view.game).some((c) => posEq(c.pos, next))) {
       // A policeman stepped into the way: wait a turn and re-route.
       this.dispatch({ type: 'wait' });
       const again = this.view.failed || this.view.busy ? null : findCh1Path(this.view.game, this.goal.pos, this.goal.adjacent);

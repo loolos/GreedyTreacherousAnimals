@@ -70,6 +70,35 @@ function alleySolution(): ('up' | 'down' | 'left' | 'right' | 'wait')[] {
   throw new Error('no solution');
 }
 
+/** Moves from the 猪家 gate on the night of day 2 to the North Street window, unseen. */
+function nightSolution(): ('up' | 'down' | 'left' | 'right' | 'wait')[] {
+  const s0: Ch1State = {
+    ...newCh1Game(),
+    scene: 'street',
+    pos: { x: 20, y: 7 },
+    facing: 'up',
+    flags: {
+      'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.case_accepted': 'yes', 'ch1.day': '2',
+      'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes',
+    },
+  };
+  const key = (s: Ch1State) => `${s.pos.x},${s.pos.y},${s.tick % 60}`;
+  const seen = new Set([key(s0)]);
+  const queue: { s: Ch1State; moves: ('up' | 'down' | 'left' | 'right' | 'wait')[] }[] = [{ s: s0, moves: [] }];
+  while (queue.length) {
+    const { s, moves } = queue.shift()!;
+    for (const m of ['wait', 'up', 'down', 'left', 'right'] as const) {
+      const r = applyCh1(s, m === 'wait' ? { type: 'wait' } : { type: 'step', dir: m });
+      if (r.effects.some((e) => e.type === 'caught' || e.type === 'sceneChanged' || e.type === 'bumped' || e.type === 'story')) continue;
+      if (r.state.pos.x === 21 && r.state.pos.y === 2) return [...moves, m];
+      if (seen.has(key(r.state))) continue;
+      seen.add(key(r.state));
+      queue.push({ s: r.state, moves: [...moves, m] });
+    }
+  }
+  throw new Error('no solution');
+}
+
 const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', wait: 'q' } as const;
 
 /** Plays a fight from its known starting state with the solver's moves. */
@@ -265,20 +294,41 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await walkTo(page, 17, 3);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
+  // Night falls: back to the North Street house, past the night watch.
+  await expect(page.getByTestId('hint')).toHaveText('天黑了。去北街小楼，绕到东边窗下听听。');
+  await expect(page.getByTestId('tint')).toHaveAttribute('data-night', 'yes');
+  await walkTo(page, 9, 8);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await expect(page.getByTestId('vision').first()).toBeVisible();
+  await shot(page, 'ch1-12-night');
+  for (const m of nightSolution()) {
+    const before = await page.getByTestId('map').getAttribute('data-tick');
+    await page.keyboard.press(KEYS[m]);
+    await expect(page.getByTestId('map')).not.toHaveAttribute('data-tick', before ?? '', { timeout: 3000 });
+    await page.waitForTimeout(200);
+  }
+  await expect(page.getByTestId('fail')).toBeHidden();
+  await expectAt(page, 21, 2);
+  await page.keyboard.press('Enter');
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await advanceTo(page, 'woman');
+  await shot(page, 'ch1-13-window');
+  await skip(page);
   await expect(page.getByTestId('hint')).toHaveText('今天查到的够多了。回家睡觉。');
 
   // The case notes in the menu collect every clue so far.
   await page.getByTestId('menu-button').click();
   await page.getByTestId('menu-notes').click();
-  await expect(page.getByTestId('notes').locator('li')).toHaveCount(8);
+  await expect(page.getByTestId('notes').locator('li')).toHaveCount(9);
   await expect(page.getByTestId('notes')).toContainText('北街小楼里的小姐始终没开门');
+  await expect(page.getByTestId('notes')).toContainText('夜里在北街小楼窗下偷听到');
   await shot(page, 'ch1-11-notes');
   await page.getByTestId('notes-back').click();
   await page.getByTestId('menu-resume').click();
 
   // Home to bed: the playable part ends here for now.
-  await walkTo(page, 9, 8);
-  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
   await walkTo(page, 3, 3);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 15000 });
   await walkTo(page, 1, 1);

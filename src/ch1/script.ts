@@ -39,6 +39,10 @@ export type FlagKey =
   | 'ch1.d2.wolf_talked'
   | 'ch1.d2.rumor'
   | 'ch1.d2.lady_house'
+  | 'ch1.d2.night'
+  | 'ch1.d2.night_seen'
+  | 'ch1.d2.overheard'
+  | 'ch1.d2.lady_deal'
   | 'ch1.d2.met_lady'
   | 'ch1.d2.third_confronted'
   | 'ch1.clue.wolf_claim'
@@ -95,6 +99,7 @@ export type Ch1EventId =
   | 'd2_bed' | 'd2_sleep' | 'd2_roommate' | 'd2_wolf_scene' | 'd2_wolf_talk' | 'd2_wolf_again'
   | 'd2_eldest' | 'd2_second' | 'd2_third_early' | 'd2_third' | 'd2_third_again'
   | 'd2_olddoor_locked' | 'd2_lady' | 'd2_olddoor_after'
+  | 'd2_night_street' | 'd2_night_window' | 'd2_window' | 'd2_olddoor_night'
   | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar' | 'd2_boar_lady' | 'd2_mouse_m' | 'd2_mouse_m_fetch'
   | 'side_dinner_offer' | 'side_dinner_waiting' | 'side_dinner_done' | 'side_dinner_again';
 
@@ -630,10 +635,45 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     { k: 'set', flag: 'ch1.clue.will_forced', value: 'yes' },
     { k: 'set', flag: 'ch1.clue.death_mistake', value: 'yes' },
     { k: 'toast', text: 'd2.third.toast' },
+    // 天黑：鸭子决定晚上再去北街小楼（作者 2026-12-02：白天闯空门不像话 + 猫小姐那句「晚上来拿干净」）。
+    duck('thinking', 'd2.dusk.1'),
+    duck('thinking', 'd2.dusk.2'),
+    duck('neutral', 'd2.dusk.3'),
+    nar('d2.dusk.4'),
+    { k: 'set', flag: 'ch1.d2.night', value: 'yes' },
   ],
   d2_third_again: [third('panicked', 'd2.third.again')],
   d2_olddoor_locked: [duck('neutral', 'd2.olddoor.locked')],
   d2_olddoor_after: [duck('thinking', 'd2.olddoor.after')],
+  d2_olddoor_night: [duck('thinking', 'd2.night.door')],
+  d2_window: [duck('neutral', 'd2.window')],
+  d2_night_street: [nar('d2.night.street.1'), duck('worried', 'd2.night.street.2')],
+  // 窗下偷听：老三来结账（她要的是橡果）；老三走后，猫小姐把鸭子喊出来，提出交换（作者 2026-12-02）。
+  d2_night_window: [
+    nar('d2.night.win.1'),
+    nar('d2.night.win.2'),
+    third('neutral', 'd2.night.win.3'),
+    woman('d2.night.win.4'),
+    third('panicked', 'd2.night.win.5'),
+    woman('d2.night.win.6'),
+    third('angry', 'd2.night.win.7'),
+    woman('d2.night.win.8'),
+    woman('d2.night.win.9'),
+    third('panicked', 'd2.night.win.10'),
+    nar('d2.night.win.11'),
+    { k: 'set', flag: 'ch1.d2.overheard', value: 'yes' },
+    { k: 'toast', text: 'd2.night.toast' },
+    woman('d2.night.win.12'),
+    duck('surprised', 'd2.night.win.13'),
+    woman('d2.night.win.14'),
+    woman('d2.night.win.15'),
+    woman('d2.night.win.16'),
+    duck('suspicious', 'd2.night.win.17'),
+    woman('d2.night.win.18'),
+    woman('d2.night.win.19'),
+    nar('d2.night.win.20'),
+    { k: 'set', flag: 'ch1.d2.lady_deal', value: 'offered' },
+  ],
   d2_lady: [
     nar('d2.lady.1'),
     // 她本想装作屋里没人，鸭子要砸门了才出声。

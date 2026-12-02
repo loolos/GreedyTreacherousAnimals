@@ -8,6 +8,7 @@ import type { Ch1TextId } from './text';
 import { BRAWL_ITEMS, type BrawlId, type BrawlItem, type BrawlSetup } from './brawl';
 import {
   ALLEY_PATROLS,
+  NIGHT_PATROLS,
   CH1_MAPS,
   CH1_START,
   CH1_WALKABLE,
@@ -80,8 +81,13 @@ export const errand = (s: Ch1State): JobState | undefined => s.flags['job.errand
 export const carryingMedicine = (s: Ch1State): boolean => errand(s) === 'accepted' && s.items.includes('medicine');
 /** Which day of chapter 1 it is (sleeping in the duck's bed moves it on). */
 export const day = (s: Ch1State): number => Number(s.flags['ch1.day'] ?? '1');
-/** Day 2 can end once the lady has been met and 老三 has been asked about her. */
-export const day2Done = (s: Ch1State): boolean => s.flags['ch1.d2.met_lady'] === 'yes' && s.flags['ch1.d2.third_confronted'] === 'yes';
+/** 第 2 天晚上：拆穿老三之后天黑，直到睡觉。 */
+export const isNight = (s: Ch1State): boolean => day(s) === 2 && s.flags['ch1.d2.night'] === 'yes';
+/** 夜里还没在小楼窗下偷听到：北街有獾巡夜，要潜行。 */
+export const nightStealth = (s: Ch1State): boolean => isNight(s) && s.flags['ch1.d2.overheard'] !== 'yes';
+/** Day 2 can end once the lady has been met, 老三 has been asked about her, and the night visit is done. */
+export const day2Done = (s: Ch1State): boolean =>
+  s.flags['ch1.d2.met_lady'] === 'yes' && s.flags['ch1.d2.third_confronted'] === 'yes' && s.flags['ch1.d2.overheard'] === 'yes';
 /** CH1_SIDE_02「叫老头子回家吃饭」. */
 export const dinner = (s: Ch1State): string | undefined => s.flags['side.dinner'];
 /** Day 1 can end (go to bed) once both younger brothers have been visited. */
@@ -157,7 +163,13 @@ export function brawlSetup(s: Ch1State, id: BrawlId): BrawlSetup {
 
 // —— NPCs & patrols ——
 
+/** 天黑以后回家的人：镇上的路人、狼，还有猪家三兄弟（老三出门去了小楼）。 */
+const NIGHT_AWAY: ReadonlySet<NpcPlacement['id']> = new Set<NpcPlacement['id']>([
+  'mouse_m', 'mouse_f', 'rabbit', 'boar', 'pigeon', 'wolf_town', 'pig_eldest', 'pig_second', 'pig_third',
+]);
+
 export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
+  if (isNight(s) && NIGHT_AWAY.has(npc.id)) return false;
   // 货一送到，狼就揣着货去找黄鼠狼了（之后在桥洞）。
   if (npc.id === 'wolf') return job(s) === 'accepted';
   // After 「谁的地盘」 the weasel has left this part of town.
@@ -196,7 +208,7 @@ export function patrolRoute(def: PatrolDef): Pos[] {
   return [...out, ...back];
 }
 
-const ROUTES = new Map(ALLEY_PATROLS.map((p) => [p.id, patrolRoute(p)]));
+const ROUTES = new Map([...ALLEY_PATROLS, ...NIGHT_PATROLS].map((p) => [p.id, patrolRoute(p)]));
 
 export interface PatrolView {
   readonly id: string;
@@ -204,9 +216,10 @@ export interface PatrolView {
   readonly facing: Dir;
 }
 
-export function patrolsAt(scene: Ch1SceneId, tick: number): PatrolView[] {
-  if (scene !== 'alley') return [];
-  return ALLEY_PATROLS.map((def) => {
+/** Patrols in a scene at a turn. The street only has them on the night of day 2 (`night`). */
+export function patrolsAt(scene: Ch1SceneId, tick: number, night = false): PatrolView[] {
+  const defs = scene === 'alley' ? ALLEY_PATROLS : scene === 'street' && night ? NIGHT_PATROLS : [];
+  return defs.map((def) => {
     const route = ROUTES.get(def.id)!;
     const i = ((tick % route.length) + route.length) % route.length;
     const pos = route[i]!;
@@ -214,6 +227,9 @@ export function patrolsAt(scene: Ch1SceneId, tick: number): PatrolView[] {
     return { id: def.id, pos, facing: dirBetween(pos, next) };
   });
 }
+
+/** The patrols around the player right now. */
+export const patrolsOf = (s: Ch1State): PatrolView[] => patrolsAt(s.scene, s.tick, nightStealth(s));
 
 /** Tiles a patrol can see: straight ahead, up to VISION_RANGE, stopped by anything not walkable. */
 export function visionTiles(map: Ch1Map, p: PatrolView): Pos[] {
@@ -227,12 +243,13 @@ export function visionTiles(map: Ch1Map, p: PatrolView): Pos[] {
   return out;
 }
 
-export const stealthActive = (s: Ch1State): boolean => s.scene === 'alley' && carryingGoods(s);
+export const stealthActive = (s: Ch1State): boolean =>
+  (s.scene === 'alley' && carryingGoods(s)) || (s.scene === 'street' && nightStealth(s));
 
 export function isCaught(s: Ch1State): boolean {
   if (!stealthActive(s)) return false;
   const map = CH1_MAPS[s.scene];
-  return patrolsAt(s.scene, s.tick).some(
+  return patrolsOf(s).some(
     (p) => posEq(p.pos, s.pos) || visionTiles(map, p).some((v) => posEq(v, s.pos)),
   );
 }
@@ -246,7 +263,7 @@ export const tileWalkable = (map: Ch1Map, p: Pos): boolean => {
 
 /** Positions occupied by NPCs and patrols in the current scene. */
 export function blockers(s: Ch1State): Pos[] {
-  return [...npcsIn(s).map((n) => n.pos), ...patrolsAt(s.scene, s.tick).map((p) => p.pos)];
+  return [...npcsIn(s).map((n) => n.pos), ...patrolsOf(s).map((p) => p.pos)];
 }
 
 export function walkable(s: Ch1State, p: Pos): boolean {
@@ -260,7 +277,7 @@ const isAdjacent = (a: Pos, b: Pos) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 export function targetPos(s: Ch1State, target: string): Pos | null {
   const npc = npcsIn(s).find((n) => n.id === target);
   if (npc) return npc.pos;
-  const patrol = patrolsAt(s.scene, s.tick).find((p) => p.id === target);
+  const patrol = patrolsOf(s).find((p) => p.id === target);
   if (patrol) return patrol.pos;
   const obj = CH1_MAPS[s.scene].objects.find((o) => o.id === target);
   return obj?.pos ?? null;
@@ -285,8 +302,10 @@ function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
     case 'counter': return rabbitEvent(s);
     case 'cracks': return 'thatched_cracks';
     case 'olddoor':
+      if (nightStealth(s)) return 'd2_olddoor_night';
       if (s.flags['ch1.d2.met_lady']) return 'd2_olddoor_after';
       return day(s) === 2 && s.flags['ch1.d2.lady_house'] ? 'd2_lady' : 'd2_olddoor_locked';
+    case 'window': return nightStealth(s) ? 'd2_night_window' : 'd2_window';
   }
 }
 
@@ -390,6 +409,7 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   if (s.scene === 'street' && !s.flags['ch1.debt_seen']) return { id: 'street_debt', set: 'ch1.debt_seen' };
   // 第 2 天一进猪家院子，就撞上狼在闹事（旗标在演出里、狼被轰走时才设）。
   if (s.scene === 'thatched' && day(s) === 2 && !s.flags['ch1.d2.wolf_scene']) return { id: 'd2_wolf_scene' };
+  if (s.scene === 'street' && nightStealth(s) && !s.flags['ch1.d2.night_seen']) return { id: 'd2_night_street', set: 'ch1.d2.night_seen' };
   if (s.scene === 'alley' && carryingGoods(s)) {
     if (!s.flags['ch1.alley_seen']) return { id: 'alley_enter', set: 'ch1.alley_seen' };
     const wolf = NPCS.find((n) => n.id === 'wolf')!;
@@ -423,11 +443,11 @@ function withTrigger(s: Ch1State, effects: Ch1Effect[]): Ch1Result {
 
 /** One turn passes inside a stealth area: check, patrols move, check again. */
 function passTurn(s: Ch1State, effects: Ch1Effect[]): Ch1Result {
-  if (patrolsAt(s.scene, s.tick).length === 0) return withTrigger(s, effects);
+  if (patrolsOf(s).length === 0) return withTrigger(s, effects);
   if (!stealthActive(s)) {
     // Nothing to hide any more: the police keep walking their beat, but never walk into the duck.
     const next = { ...s, tick: s.tick + 1 };
-    const blocked = patrolsAt(s.scene, next.tick).some((p) => posEq(p.pos, s.pos));
+    const blocked = patrolsOf(next).some((p) => posEq(p.pos, s.pos));
     return withTrigger(blocked ? s : next, effects);
   }
   if (isCaught(s)) return { state: s, effects: [...effects, { type: 'caught' }] };
@@ -468,7 +488,7 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
         const moved: Ch1State = { ...cool(faced), scene: to, pos: exit.arrive, facing: exit.arriveFacing, tick: 0 };
         return checkCold(withTrigger(moved, [{ type: 'sceneChanged', to }]));
       }
-      if (stealthActive(s) && patrolsAt(s.scene, s.tick).some((p) => posEq(p.pos, target))) {
+      if (stealthActive(s) && patrolsOf(s).some((p) => posEq(p.pos, target))) {
         return { state: faced, effects: [{ type: 'caught' }] };
       }
       if (!walkable(s, target)) return { state: faced, effects: [{ type: 'bumped' }] };
@@ -488,7 +508,7 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
       const faced: Ch1State = { ...s, facing: dirBetween(s.pos, pos) };
       const npc = npcsIn(s).find((n) => n.id === cmd.target);
       const obj = map.objects.find((o) => o.id === cmd.target);
-      if (patrolsAt(s.scene, s.tick).some((p) => p.id === cmd.target)) {
+      if (patrolsOf(s).some((p) => p.id === cmd.target)) {
         // Walking up to the police with the goods on you is as good as being seen.
         if (stealthActive(s)) return { state: faced, effects: [{ type: 'caught' }] };
         return { state: faced, effects: [{ type: 'story', id: policeEvent(s) }] };
@@ -533,7 +553,7 @@ export function adjacentTargets(s: Ch1State): string[] {
   const map = CH1_MAPS[s.scene];
   const ids = [
     ...npcsIn(s).filter((n) => n.id !== 'rabbit').map((n) => ({ id: n.id, pos: n.pos })),
-    ...patrolsAt(s.scene, s.tick).map((p) => ({ id: p.id, pos: p.pos })),
+    ...patrolsOf(s).map((p) => ({ id: p.id, pos: p.pos })),
     ...map.objects.map((o) => ({ id: o.id, pos: o.pos })),
   ].filter((t) => isAdjacent(t.pos, s.pos));
   return ids.sort((a, b) => Number(posEq(b.pos, ahead)) - Number(posEq(a.pos, ahead))).map((t) => t.id);
@@ -542,7 +562,7 @@ export function adjacentTargets(s: Ch1State): string[] {
 export type Ch1HintId =
   | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return'
   | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return'
-  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.sleep';
+  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.night' | 'hint.d2.sleep';
 
 export function currentHint(s: Ch1State): Ch1HintId | null {
   if (s.ended) return null;
@@ -560,6 +580,7 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
       return s.flags['ch1.d2.rumor'] ? 'hint.d2.boar' : 'hint.d2.ask';
     }
     if (!s.flags['ch1.d2.third_confronted']) return 'hint.d2.third';
+    if (nightStealth(s)) return s.scene === 'street' ? 'hint.stealth' : 'hint.d2.night';
     return 'hint.d2.sleep';
   }
   if (!day1Done(s)) return 'hint.go_brothers';
@@ -612,6 +633,7 @@ const NOTES: readonly (readonly [FlagKey, Ch1TextId])[] = [
   ['ch1.d2.lady_house', 'note.lady_house'],
   ['ch1.d2.met_lady', 'note.lady'],
   ['ch1.d2.third_confronted', 'note.third_confronted'],
+  ['ch1.d2.overheard', 'note.night'],
 ];
 
 export const caseNotes = (s: Ch1State): Ch1TextId[] => NOTES.filter(([f]) => !!s.flags[f]).map(([, id]) => id);
