@@ -22,7 +22,7 @@ const KEY_DIRS: Record<string, Dir> = {
 const ACTION_KEYS = new Set(['e', 'E', ' ', 'Enter']);
 const MIN_TILE = 30;
 const SHOP_ITEMS: readonly BrawlItem[] = ['cake', 'coffee', 'chili', 'slingshot'];
-const ITEM_GLYPH: Partial<Record<string, string>> = { cake: '🥮', coffee: '☕', chili: '🌶️', slingshot: '🪃', medicine: '🍵' };
+const ITEM_GLYPH: Partial<Record<string, string>> = { cake: '🥮', coffee: '☕', chili: '🌶️', slingshot: '🪃', medicine: '🍲' };
 
 interface Props {
   readonly initial: Ch1State;

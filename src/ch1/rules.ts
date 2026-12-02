@@ -28,7 +28,7 @@ export interface Ch1State {
   readonly items: readonly ItemId[];
   /** Turns taken inside the current stealth area (drives patrol positions). */
   readonly tick: number;
-  /** Steps of warmth the medicine has left during 「药要凉了」 (null when not carrying it). */
+  /** Steps of warmth the medicine has left during 「汤要凉了」 (null when not carrying it). */
   readonly heat: number | null;
   readonly ended: boolean;
 }

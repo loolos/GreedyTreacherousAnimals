@@ -184,7 +184,7 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await shot(page, 'ch1-05-end');
 });
 
-test('药要凉了: the weasel makes the medicine go cold; retry and go round him', async ({ page }) => {
+test('汤要凉了: the weasel makes the medicine go cold; retry and go round him', async ({ page }) => {
   await page.goto('./?chapter=1');
   const state: Ch1State = {
     ...newCh1Game(),
@@ -215,7 +215,7 @@ test('药要凉了: the weasel makes the medicine go cold; retry and go round hi
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
   await walkTo(page, 4, 4);
   await expect(page.getByTestId('fail')).toBeVisible({ timeout: 8000 });
-  await expect(page.getByTestId('fail')).toContainText('药凉了');
+  await expect(page.getByTestId('fail')).toContainText('汤凉了');
   await shot(page, 'ch1-06-cold');
   await page.getByTestId('retry').click();
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'east_road');

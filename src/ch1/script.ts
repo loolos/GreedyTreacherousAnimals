@@ -41,7 +41,7 @@ export type Step =
   | { readonly k: 'ifFlag'; readonly flag: FlagKey; readonly eq: string; readonly then: Sequence; readonly else?: Sequence }
   /** Hands control to the player for a grid fight; the sequence continues once it is won. */
   | { readonly k: 'brawl'; readonly id: BrawlId }
-  /** Changes the medicine's remaining warmth (steps left) during 「药要凉了」. */
+  /** Changes the medicine's remaining warmth (steps left) during 「汤要凉了」. */
   | { readonly k: 'heat'; readonly delta: number }
   /** A short one-shot music cue (the scene music steps aside while it plays). */
   | { readonly k: 'sting'; readonly id: StingId }
