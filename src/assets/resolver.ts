@@ -31,6 +31,10 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
     ),
   ),
   'prologue.rabbit_wolf_confrontation': 'assets/story/prologue/rabbit_wolf_confrontation.webp',
+  /** Start screen art (16:9 storybook watercolor). */
+  'cover.fairytale': 'assets/story/covers/cover_fairytale.webp',
+  /** Prologue ending reveal (3:4 noir poster grid of the cast). */
+  'cover.gta_grid': 'assets/story/covers/cover_gta_grid.webp',
 };
 
 /** Default expression used when a requested one is missing. */
