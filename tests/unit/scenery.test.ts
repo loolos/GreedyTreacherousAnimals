@@ -47,8 +47,9 @@ describe('scenery', () => {
   it('paints the prologue cottage and the chapter-1 buildings', () => {
     expect(prologueScenery(WORLD.maps.home).props.some((o) => o.s === 'cottage')).toBe(true);
     const street = ch1Scenery(CH1_MAPS.street).props.map((o) => o.s);
-    expect(street).toContain('cottage_b');
+    expect(street).toContain('cottage');
     expect(street).toContain('counter');
-    expect(ch1Scenery(CH1_MAPS.thatched).props.map((o) => o.s)).toContain('hut_thatch');
+    expect(ch1Scenery(CH1_MAPS.street).props.map((o) => o.s)).toContain('hut_thatch');
+    expect(ch1Scenery(CH1_MAPS.street).props.map((o) => o.s)).toContain('wall_beige_door');
   });
 });

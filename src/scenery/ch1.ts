@@ -1,4 +1,4 @@
-/** 第一章地图（鸭子家、小街、茅草屋前、东边路、小巷）的布景。 */
+/** 第一章地图（鸭子家、镇子、朱家宅地、小巷、桥洞）的布景。 */
 import type { Ch1Map } from '../ch1/world';
 import type { SpriteName } from './atlas.gen';
 import { BUSHES, detail, dirtTile, grass, hash, matcher, pick, sortProps, tree, type DrawOp, type Scenery } from './paint';
@@ -58,6 +58,10 @@ export function ch1Scenery(map: Ch1Map): Scenery {
             if (hash(x, y) % 6 === 0) ground.push(detail(pick(['pebbles', 'twigs'], x, y, 2), x, y, 0.75));
           } else grass(ground, x, y);
           break;
+        case 'lamp':
+          grass(ground, x, y, false);
+          props.push({ s: 'lamp_post', x, y });
+          break;
         default:
           // house / shop / thatch: grass underneath; the building is a prop (below)
           grass(ground, x, y, false);
@@ -96,45 +100,50 @@ export function ch1Scenery(map: Ch1Map): Scenery {
     const door = map.exits[0];
     if (door) ground.push({ s: 'mat', x: door.pos.x, y: door.pos.y });
   }
-  if (map.id === 'street') {
-    buildings(map, props);
-  }
-  if (map.id === 'east_road') {
-    // 朱老二的木头屋：木屋图块；朱老三的砖头屋：红瓦红墙，结实。
-    const w = bounds(map, 'woodhouse');
-    if (w) props.push({ s: 'cottage', x: w.x, y: w.y + w.h - 3 });
-    const b = bounds(map, 'brickhouse');
-    if (b) redHouse(map, 'brickhouse', b, props);
-  }
-  if (map.id === 'thatched') {
-    const q = bounds(map, 'thatch');
-    if (q) {
-      const hutX = q.x + Math.floor((q.w - 3) / 2);
-      props.push({ s: 'hut_thatch', x: hutX, y: q.y + q.h - 3 });
-      for (const side of [q.x, q.x + q.w - 1]) {
-        if (side >= hutX && side < hutX + 3) continue;
-        props.push({ s: 'hay_bale', x: side, y: q.y + q.h - 2 });
-        if (q.h > 2) props.push({ s: pick(BUSHES, side, q.y), x: side, y: q.y });
-      }
-    }
-  }
+  buildings(map, props);
 
   return { width: map.width, height: map.height, ground, props: sortProps(props) };
 }
 
-/** Duck's house front (H) and the rabbit mother's shop (S) on the street map. */
+/** Every building block on the map, whichever map it is (the town shows the 朱家 houses too). */
 function buildings(map: Ch1Map, props: DrawOp[]) {
-  const h = bounds(map, 'house');
-  if (h) {
-    // The 4×3 cottage; on the street only its lower two rows show (the roof runs off the top edge).
-    props.push({ s: 'cottage_b', x: h.x, y: h.y + h.h - 3 });
+  // 鸭子家：4×3 小屋；若只有两行（屋顶出了地图上沿）就只画下半截。
+  for (const h of blocks(map, 'house')) props.push({ s: h.h >= 3 ? 'cottage' : 'cottage_b', x: h.x, y: h.y + h.h - 3 });
+  for (const r of blocks(map, 'shop')) redHouse(map, 'shop', r, props);
+  // 朱老二的木头屋：木屋图块；朱老三的砖头屋：红瓦红墙，结实。
+  for (const w of blocks(map, 'woodhouse')) props.push({ s: 'cottage', x: w.x, y: w.y + w.h - 3 });
+  for (const r of blocks(map, 'brickhouse')) redHouse(map, 'brickhouse', r, props);
+  for (const r of blocks(map, 'townhouse')) beigeHouse(r, props, false);
+  // 猪爸爸的旧宅：大一些的米色房子，门关着。
+  for (const r of blocks(map, 'oldhouse')) beigeHouse(r, props, true);
+  for (const q of blocks(map, 'thatch')) {
+    const hutX = q.x + Math.floor((q.w - 3) / 2);
+    props.push({ s: 'hut_thatch', x: hutX, y: q.y + q.h - 3 });
+    for (const side of [q.x, q.x + q.w - 1]) {
+      if (side >= hutX && side < hutX + 3) continue;
+      props.push({ s: 'hay_bale', x: side, y: q.y + q.h - 2 });
+      if (q.h > 2) props.push({ s: pick(BUSHES, side, q.y), x: side, y: q.y });
+    }
   }
-  const s = bounds(map, 'shop');
-  if (s) redHouse(map, 'shop', s, props);
+}
+
+type Rect = { x: number; y: number; w: number; h: number };
+
+/** Beige walls under a beige roof; `door` puts a closed door in the middle of the bottom row. */
+function beigeHouse(r: Rect, props: DrawOp[], door: boolean) {
+  const doorX = r.x + Math.floor(r.w / 2);
+  for (let x = r.x; x < r.x + r.w; x++) {
+    // Three rows or more: a two-row roof, so it reads as a house and not a wall.
+    const roofRows = r.h >= 3 ? 2 : 1;
+    for (let y = r.y; y < r.y + roofRows; y++) props.push({ s: 'roof_beige', x, y });
+    for (let y = r.y + roofRows; y < r.y + r.h; y++) {
+      props.push({ s: door && x === doorX && y === r.y + r.h - 1 ? 'wall_beige_door' : 'wall_beige', x, y });
+    }
+  }
 }
 
 /** A red-roofed building: roof along the top row, red walls below (rabbit's shop, 老三's brick house). */
-function redHouse(map: Ch1Map, kind: string, r: { x: number; y: number; w: number; h: number }, props: DrawOp[]) {
+function redHouse(map: Ch1Map, kind: string, r: Rect, props: DrawOp[]) {
   for (let x = r.x; x < r.x + r.w; x++) {
     const roof: SpriteName = x === r.x ? 'roof_red_w' : x === r.x + r.w - 1 ? 'roof_red_e' : 'roof_red';
     props.push({ s: roof, x, y: r.y });
@@ -145,15 +154,30 @@ function redHouse(map: Ch1Map, kind: string, r: { x: number; y: number; w: numbe
   }
 }
 
-function bounds(map: Ch1Map, kind: string) {
-  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
-  map.tiles.forEach((row, y) =>
-    row.forEach((k, x) => {
-      if (k !== kind) return;
-      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+/** Bounding boxes of the 4-connected blocks of one tile kind. */
+function blocks(map: Ch1Map, kind: string): Rect[] {
+  const seen = new Set<string>();
+  const out: Rect[] = [];
+  map.tiles.forEach((row, y0) =>
+    row.forEach((k, x0) => {
+      if (k !== kind || seen.has(`${x0},${y0}`)) return;
+      let x1 = x0, y1 = y0, xa = x0, ya = y0;
+      const stack = [[x0, y0] as const];
+      seen.add(`${x0},${y0}`);
+      while (stack.length) {
+        const [x, y] = stack.pop()!;
+        xa = Math.min(xa, x); ya = Math.min(ya, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const nx = x + dx, ny = y + dy;
+          if (map.tiles[ny]?.[nx] !== kind || seen.has(`${nx},${ny}`)) continue;
+          seen.add(`${nx},${ny}`);
+          stack.push([nx, ny]);
+        }
+      }
+      out.push({ x: xa, y: ya, w: x1 - xa + 1, h: y1 - ya + 1 });
     }),
   );
-  return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  return out;
 }
 
 /** Interior wall frame: walls run along the map edges. */

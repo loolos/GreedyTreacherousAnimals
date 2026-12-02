@@ -179,6 +179,8 @@ function decoration(kind: string, x: number, y: number) {
       return <span className="deco c1-crate">📦</span>;
     case 'mill':
       return n % 2 ? <span className="deco c1-mill">🏚️</span> : null;
+    case 'lamp':
+      return <span className="deco">🏮</span>;
     default:
       return null;
   }
