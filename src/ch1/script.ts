@@ -253,9 +253,9 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
 
   // —— 2. 小街 ——
   street_debt: [
-    mom('smug', 'street.debt.1'),
+    mom('happy', 'street.debt.1'),
     duck('worried', 'street.debt.2'),
-    mom('scolding', 'street.debt.3'),
+    mom('neutral', 'street.debt.3'),
     mom('scolding', 'street.debt.3b'),
     duck('worried', 'street.debt.4'),
     mom('sinister', 'street.debt.5'),
@@ -264,7 +264,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   street_offer: [
     mom('thinking', 'street.offer.1'),
     duck('suspicious', 'street.offer.2'),
-    mom('smug', 'street.offer.3'),
+    mom('happy', 'street.offer.3'),
     mom('intimidating', 'street.offer.4'),
     mom('happy', 'street.offer.5'),
     { k: 'set', flag: 'job.goods_01', value: 'offered' },
@@ -281,11 +281,11 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
             mom('sinister', 'street.offer.accept.2'),
           ],
         },
-        { text: 'street.offer.decline', then: [mom('dismissive', 'street.offer.decline.1')] },
+        { text: 'street.offer.decline', then: [mom('neutral', 'street.offer.decline.1')] },
       ],
     },
   ],
-  street_carrying: [mom('scolding', 'street.carrying')],
+  street_carrying: [mom('neutral', 'street.carrying')],
   street_pay: [
     duck('smug', 'street.pay.1'),
     mom('suspicious', 'street.pay.2'),
@@ -296,14 +296,14 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
       then: [duck('smug', 'street.pay.threat.1'), mom('happy', 'street.pay.threat.2')],
       else: [duck('neutral', 'street.pay.beat.1'), mom('smug', 'street.pay.beat.2')],
     },
-    mom('neutral', 'street.pay.3'),
+    mom('happy', 'street.pay.3'),
     { k: 'take', item: 'payment' },
     { k: 'acorns', delta: 20 },
     { k: 'set', flag: 'job.goods_01', value: 'done' },
     { k: 'sting', id: '10' },
     { k: 'toast', text: 'ui.toast.paid' },
   ],
-  street_done: [mom('neutral', 'street.done')],
+  street_done: [mom('happy', 'street.done')],
   street_alley_blocked: [duck('neutral', 'street.alley_blocked')],
 
   // —— 3. 茅草屋 ——

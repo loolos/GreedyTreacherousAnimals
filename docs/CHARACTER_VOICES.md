@@ -1,0 +1,19 @@
+# 角色语言风格（中英文）
+
+版本：2026-12-02（作者定）。写新台词、改台词时按这里保持每个角色的说话方式。中文和英文都要有各自地道的味道，英文不是逐字翻译，而是用英语里对应的口吻写出同样的人。
+
+| 角色 | 中文口吻 | English voice | 例句 |
+|---|---|---|---|
+| 兔妈妈 Judy | 平时很亲切，自称「阿姨」，爱用「呀、呢、哦、好不好」，像街坊阿姨哄小孩。只有目露凶光、威胁人的时候（sinister / intimidating / furious 表情）才一下子冷下来：短句、一字一顿、不带语气词。 | Sweet neighborhood auntie: “dear”, “sweetie”, calls herself “Auntie”, soft hedges. When she threatens, the warmth drops out: short clipped sentences, full stops between words. | 「帮阿姨跑趟腿好不好？」→「别、拆。」 / “Would you run a little errand for Auntie?” → “Don’t. Open. It.” |
+| 朱老大 Hector | 粗声粗气，自称「老子」，说「他娘的」「关你屁事」「死老头子」，句子短、爱骂人、爱吐口水「呸」，咳嗽不断。 | Gruff and crude: “hell”, “damn”, “kicked the bucket”, “croaked”, drops words, short angry sentences. | 「关你屁事！」 / “None of your damn business!” |
+| 朱老二 Barnaby | 精明生意人，三句不离买卖、账本、利息、赊账、价钱好商量，客气里透着算计，喜欢把事情说成「这笔买卖」「这账」。 | Smooth shopkeeper: “naturally”, “a modest rate of interest”, “the books balance”, “time is acorns”; polite on the surface, always pricing things. | 「这账，清清楚楚。」 / “The books balance.” |
+| 朱老三 Percy | 亲切、客气、像个老实孩子：「您」「您好您好」「快请进」「您慢点儿」「有空常来坐坐」。慌的时候结巴、重复，但从不粗鲁。 | Warm, polite, eager to please: “Oh, hello, hello!”, “please, come in”, “mind your step”. When rattled he repeats himself, never swears. | 「有空常来坐坐，我给您留碗汤。」 / “Drop by any time — I’ll save you a bowl of soup.” |
+| 狼 Lupo | 结结巴巴，像犯了瘾的人：字词重复（「你、你」「借、借了」）、话说一半断掉、省略号多。凶的时候也凶不利索。 | Stammering, strung-out: repeated first letters (“Wh-who”, “g-gimme”), trailing off with “…”, even his threats come out shaky. | 「这房、房子是我的！」 / “This h-house is mine!” |
+| 黄鼠狼 Wesley | 油嘴滑舌、讨好又小气，「嘿嘿」「就一口」「小气鬼」，一挨打就喊「疯鸭子」。 | Wheedling street hustler: “heh heh”, “just one sip”, whiny when refused. | 「就一口！」 / “Just one sip!” |
+| 獾警察 Officer Brock | 懒散的老油条，公事公办的腔调里全是推脱和冷笑话（「我们什么都没看见」「表格填不完」）。 | Jaded beat cop: dry, deadpan, bureaucratic excuses. | 「去吧，我们什么都没看见。」 |
+| 鸭子侦探 Drake | 嘴贫、爱贫嘴吐槽，穷但要面子，推理时冷静。 | Wisecracking, broke but proud, cool when deducing. | — |
+| 室友 Ollie（丑小鸭） | 憨、热心、有点答非所问，叫鸭子「鸭哥」。 | Sweet, earnest, a little off-beat. | 「鸭哥！」 |
+| 田鼠大婶 Martha / 大叔 Walter | 街坊大妈爱八卦、爱数落老伴；大叔怕老婆、说话含糊。 | Gossipy neighbor / henpecked husband. | — |
+| 鸽子 Pidge | 句尾「咕」「咕咕」，话短、重复关键词。 | Short bursts, “coo”. | 「旧宅！旧宅！」 |
+
+神秘小姐（猫）：话少、不解释自己、句子平静克制，留白多（见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) 2.10）。
