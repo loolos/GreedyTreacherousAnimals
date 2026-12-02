@@ -31,6 +31,8 @@ export type FlagKey =
   | 'job.clear_01'
   | 'job.goods_01'
   | 'job.goods_01.collect'
+  /** How 谁的地盘 was settled when the badgers reneged: 'favor' (let it go) | 'insist' (pressed and got threatened). */
+  | 'job.clear_01.paid'
   // 第 2 天
   | 'ch1.day'
   | 'ch1.d2.wolf_scene'
@@ -484,11 +486,39 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   alley_police_pay: [
     cop('suspicious', 'alley.police.pay.1'),
     duck('smug', 'alley.police.pay.2'),
+    // 作者 2026-12-02：獾警察赖账。鸭子可以卖个人情，或者执意要钱、被反咬「故意伤害」。
     cop('neutral', 'alley.police.pay.3'),
-    { k: 'acorns', delta: 25 },
+    duck('annoyed', 'alley.police.pay.4'),
+    cop('suspicious', 'alley.police.pay.5'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'alley.police.pay.choice.favor',
+          then: [
+            duck('neutral', 'alley.police.favor.1'),
+            cop('neutral', 'alley.police.favor.2'),
+            { k: 'set', flag: 'job.clear_01.paid', value: 'favor' },
+            { k: 'toast', text: 'ui.toast.favor' },
+          ],
+        },
+        {
+          text: 'alley.police.pay.choice.insist',
+          then: [
+            duck('annoyed', 'alley.police.insist.1'),
+            cop('alert', 'alley.police.insist.2'),
+            cop('suspicious', 'alley.police.insist.3'),
+            duck('worried', 'alley.police.insist.4'),
+            nar('alley.police.insist.5'),
+            cop('neutral', 'alley.police.insist.6'),
+            { k: 'acorns', delta: 1 },
+            { k: 'set', flag: 'job.clear_01.paid', value: 'insist' },
+            { k: 'toast', text: 'ui.toast.paid1' },
+          ],
+        },
+      ],
+    },
     { k: 'set', flag: 'job.clear_01', value: 'done' },
-    { k: 'sting', id: '10' },
-    { k: 'toast', text: 'ui.toast.paid25' },
   ],
   street_bridge_blocked: [duck('neutral', 'street.bridge_blocked')],
   bridge_fight: [
