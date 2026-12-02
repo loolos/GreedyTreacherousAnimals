@@ -104,9 +104,9 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
 
   // Act 3: walk towards the wolf.
   await tap(page, 4, 4);
-  await readLine(page, '哟，大、大姐，您可算回来了。', 'tap', { speaker: 'wolf', portrait: 'right' });
+  await readLine(page, '哟，阿、阿姨，您可算回来了。', 'tap', { speaker: 'wolf', portrait: 'right' });
   await expect(game(page)).toHaveAttribute('data-act', '3');
-  await readLine(page, '哎呀，又是你呀，小可怜。阿姨跟你说过多少回了，再到这儿来，阿姨就把你的牙一颗一颗拔下来，串成项链给孩子们玩。', 'tap', { portrait: 'left' });
+  await readLine(page, '哎呀，是狼先生吧？这么晚了还过来呀。有什么阿姨可以帮你的吗？', 'tap', { portrait: 'left' });
   await readLine(page, /上回的货早没了/, 'tap');
   await readLine(page, /给我的宝贝们唱儿歌/, 'tap');
   await readLine(page, /唱儿歌怎么了/, 'tap');
@@ -118,7 +118,7 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   await expect(dialogue(page)).toHaveAttribute('data-portrait', 'right');
   await expect(page.getByTestId('speaker-name')).toHaveText('狼');
   await shot(page, 'mobile-07-cg');
-  await readLine(page, /里头该、该不会藏着刀吧/, 'tap', { speaker: 'wolf', portrait: 'right' });
+  await readLine(page, /就是道上传的那、那一把吧/, 'tap', { speaker: 'wolf', portrait: 'right' });
   await expect(page.getByTestId('portrait')).toHaveAttribute('data-expr', 'sinister');
   await readLine(page, '你猜呀，乖。猜错了也没关系，阿姨会帮你缝好的。', 'tap', { portrait: 'left' });
   await readLine(page, '听好了。这批胡萝卜我还要加工很久，才能给你们这些垃圾用上。', 'tap', { portrait: 'left' });

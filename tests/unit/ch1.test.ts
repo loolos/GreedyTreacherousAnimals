@@ -138,14 +138,14 @@ describe('chapter 1 opening', () => {
     expect(out.flags['ch1.debt_seen']).toBe('yes');
   });
 
-  it('blocks the alley without goods; the 朱家 gate leads into their own small map', () => {
+  it('blocks the alley without goods; the 猪家 gate leads into their own small map', () => {
     let s = walk(start(), { x: 4, y: 7 });
     s = walk(s, { x: 9, y: 16 });
     const r = applyCh1(s, { type: 'step', dir: 'down' });
     expect(r.effects).toEqual([{ type: 'story', id: 'street_alley_blocked' }]);
     s = walk(s, { x: 20, y: 8 });
     expect(s.scene).toBe('thatched');
-    expect(s.flags['ch1.case_accepted']).toBeUndefined(); // 朱老大 has to be talked to
+    expect(s.flags['ch1.case_accepted']).toBeUndefined(); // 猪老大 has to be talked to
     expect(applyCh1(walk(s, { x: 10, y: 3 }, true), { type: 'interact', target: 'pig_second' }).effects).toEqual([{ type: 'story', id: 'east_second_before' }]);
     s = brief(s);
     expect(s.flags['ch1.case_accepted']).toBe('yes');
@@ -264,12 +264,12 @@ describe('badger police after the delivery', () => {
   });
 });
 
-/** Walk up to 朱老大 and take the case (it no longer starts by itself). */
+/** Walk up to 猪老大 and take the case (it no longer starts by itself). */
 function brief(s: Ch1State): Ch1State {
   return act(walk(s, { x: 4, y: 5 }, true), { type: 'interact', target: 'pig_eldest' }).s;
 }
 
-/** From the start into the 朱家宅地 with the case taken. */
+/** From the start into the 猪家宅地 with the case taken. */
 const toEastRoad = (): Ch1State => {
   const s = walk(start(), { x: 4, y: 7 });
   return brief(walk(s, { x: 20, y: 8 }));
@@ -320,7 +320,7 @@ const day2 = (extra: Ch1State['flags'] = {}): Ch1State => ({
 describe('day 2', () => {
   const out = (s: Ch1State) => walk(s, { x: 4, y: 7 });
 
-  it('the wolf makes a scene in the 朱家 yard, then sulks at the west end of town', () => {
+  it('the wolf makes a scene in the 猪家 yard, then sulks at the west end of town', () => {
     let s = out(day2({ 'job.goods_01': 'done', 'job.goods_01.collect': 'beat' }));
     expect(npcsIn(s).map((n) => n.id)).toEqual(expect.arrayContaining(['mouse_f', 'mouse_m', 'boar', 'pigeon']));
     expect(npcsIn(s).map((n) => n.id)).not.toContain('wolf_town');
@@ -436,7 +436,7 @@ describe('汤要凉了', () => {
     expect(r.fx).toContainEqual({ type: 'story', id: 'east_weasel' });
   });
 
-  it('fight him off, deliver it warm; 朱老大 drinks it and 老三 pays 15', () => {
+  it('fight him off, deliver it warm; 猪老大 drinks it and 老三 pays 15', () => {
     const r = route(accepted(), roadTo(17, 4), [0]);
     expect(r.cold).toBe(false);
     expect(r.fx).toContainEqual({ type: 'story', id: 'thatched_medicine' });
@@ -527,3 +527,13 @@ describe('任务标记', () => {
   });
 });
 
+
+describe('case notes', () => {
+  it('collects notes in order as clue flags are set', async () => {
+    const { caseNotes } = await import('../../src/ch1/rules');
+    const base = { flags: {} } as unknown as Parameters<typeof caseNotes>[0];
+    expect(caseNotes(base)).toEqual([]);
+    const s = { flags: { 'ch1.d2.met_lady': 'yes', 'ch1.case_accepted': 'yes' } } as unknown as Parameters<typeof caseNotes>[0];
+    expect(caseNotes(s)).toEqual(['note.case', 'note.lady']);
+  });
+});

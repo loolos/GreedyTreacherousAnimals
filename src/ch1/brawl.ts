@@ -92,7 +92,7 @@ export const ARENAS: Readonly<Record<BrawlId, Arena>> = {
   // 小巷尽头、旧磨坊前（第 6–8 行）。巡逻的獾在第 3、5 行，不进这片。
   wolf_alley: { scene: 'alley', x0: 1, y0: 6, x1: 10, y1: 8 },
   bridge: { scene: 'bridge', x0: 1, y0: 1, x1: 8, y1: 5 },
-  // 朱家宅地大路上，木头屋和砖头屋之间（三兄弟站的第 3 行不算）。
+  // 猪家宅地大路上，木头屋和砖头屋之间（三兄弟站的第 3 行不算）。
   weasel_yard: { scene: 'thatched', x0: 6, y0: 4, x1: 17, y1: 7 },
 };
 

@@ -27,7 +27,7 @@ All on-screen text lives in text tables keyed by stable ids; nothing is hard-cod
 - Chapter 1: `src/ch1/text.ts` (Chinese) and `src/ch1/text.en.ts` (English)
 - Language state: `src/i18n/lang.ts` (`t()` / `t1()` look lines up in the current language)
 
-The English tables are typed against the Chinese ones, so adding a Chinese line without its English counterpart fails the type check. Characters have English names in the English version: Judy (兔妈妈), Lupo the wolf (狼), Drake the duck detective (鸭子), Hector, Barnaby and Percy Hogg (朱老大, 朱老二, 朱老三), and so on; the full list is at the top of `src/ch1/text.en.ts`.
+The English tables are typed against the Chinese ones, so adding a Chinese line without its English counterpart fails the type check. Characters have English names in the English version: Judy (兔妈妈), Lupo the wolf (狼), Drake the duck detective (鸭子), Hector, Barnaby and Percy Hogg (猪老大, 猪老二, 猪老三), and so on; the full list is at the top of `src/ch1/text.en.ts`.
 
 ## Documents
 The design documents are written in Chinese.

@@ -151,7 +151,7 @@ const WEASEL_CHOICE: Sequence = [
 /** Going to bed at the end of day 2: the playable part of chapter 1 ends here for now. */
 const ENDING: Sequence = [nar('d2.end'), { k: 'fade', on: true }, { k: 'end' }];
 
-/** Going to bed at the end of day 1: the next morning starts at home, with noise from the 朱家. */
+/** Going to bed at the end of day 1: the next morning starts at home, with noise from the 猪家. */
 const DAY2_MORNING: Sequence = [
   nar('d2.night'),
   { k: 'fade', on: true },
@@ -383,7 +383,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   east_third_waiting: [third('panicked', 'east.third.waiting')],
   east_third_pay: [
     duck('neutral', 'east.third.pay.1'),
-    third('panicked', 'east.third.pay.2'),
+    third('neutral', 'east.third.pay.2'),
     duck('neutral', 'east.third.pay.3'),
     third('neutral', 'east.third.pay.4'),
     third('neutral', 'east.third.pay.5'),
@@ -444,6 +444,9 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
         },
       ],
     },
+    // 交了钱，狼就揣着货去桥洞找黄鼠狼了（所以之后小巷里没有他）。
+    wolf('nervous', 'alley.wolf.leave'),
+    nar('alley.wolf.leave.nar'),
     { k: 'give', item: 'payment' },
     { k: 'set', flag: 'job.goods_01', value: 'delivered' },
     { k: 'toast', text: 'ui.toast.payment' },
@@ -491,7 +494,9 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
       then: [wolf('nervous', 'bridge.wolf.beat')],
       else: [wolf('menacing', 'bridge.wolf.threat')],
     },
-    duck('smug', 'bridge.3'),
+    duck('neutral', 'bridge.3'),
+    weasel('neutral', 'bridge.3a'),
+    duck('smug', 'bridge.3b'),
     weasel('angry', 'bridge.4'),
     { k: 'brawl', id: 'bridge' },
     { k: 'cg', asset: 'ch1.bridge_beatdown' },
@@ -551,11 +556,17 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
           k: 'ifFlag',
           flag: 'job.goods_01.collect',
           eq: 'threat',
-          then: [wolf('wary', 'd2.wolftalk.threat.1'), wolf('menacing', 'd2.wolftalk.threat.2'), wolf('wary', 'd2.wolftalk.threat.3')],
+          then: [wolf('wary', 'd2.wolftalk.threat.1'), wolf('menacing', 'd2.wolftalk.threat.2')],
           else: [wolf('wary', 'd2.wolftalk.none.1'), wolf('menacing', 'd2.wolftalk.none.2')],
         },
       ],
     },
+    // 狼的来历：借钱的是「狼家」，账是他哥管的；哥哥没回来以后账就乱了。
+    wolf('wary', 'd2.wolftalk.story.1'),
+    wolf('menacing', 'd2.wolftalk.story.2'),
+    wolf('nervous', 'd2.wolftalk.story.3'),
+    wolf('nervous', 'd2.wolftalk.story.4'),
+    wolf('menacing', 'd2.wolftalk.story.5'),
     duck('neutral', 'd2.wolftalk.2'),
     wolf('nervous', 'd2.wolftalk.3'),
     duck('thinking', 'd2.wolftalk.4'),
@@ -587,10 +598,16 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   d2_olddoor_after: [duck('thinking', 'd2.olddoor.after')],
   d2_lady: [
     nar('d2.lady.1'),
+    // 她本想装作屋里没人，鸭子要砸门了才出声。
+    duck('smug', 'd2.lady.1a'),
+    nar('d2.lady.1b'),
     nar('d2.lady.2'),
     woman('d2.lady.3'),
     duck('neutral', 'd2.lady.4'),
     woman('d2.lady.5'),
+    // 她有老爷子给的钥匙，趁债主上门前来收走值钱的东西（本章不点破）。
+    duck('suspicious', 'd2.lady.5a'),
+    woman('d2.lady.5b'),
     duck('suspicious', 'd2.lady.6'),
     woman('d2.lady.7'),
     duck('thinking', 'd2.lady.8'),
