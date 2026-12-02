@@ -15,6 +15,7 @@
 | `mouse_townsfolk_m` | 6：happy、nervous、neutral、scared、surprised、suspicious | 12 |
 | `pig_eldest` | 5：angry、neutral、sad、shocked、suspicious | 12 |
 | `pig_second` | 5：nervous、neutral、shocked、sly、suspicious | 12 |
+| `pig_father` | 3：neutral、smitten、uneasy（已故，只在回忆里出现） | 0 |
 | `pig_third` | 5：angry、neutral、panicked、shocked、smug | 12 |
 | `pigeon` | 6：angry、laughing、nervous、neutral、surprised、thinking | 20 |
 | `rabbit_mother` | 13：dismissive、furious、happy、intimidating、neutral、scolding、sinister、smug、snarl、surprised、suspicious、thinking、worried | 12 |
@@ -31,6 +32,7 @@
 | `story/covers/cover_gta_grid.webp` | 序章片尾揭幕 |
 | `story/prologue/rabbit_wolf_confrontation.webp` | 序章：兔妈妈拿胡萝卜抵住狼 |
 | `story/ch1/bridge_beatdown.webp` | 第一章「谁的地盘」：桥洞里鸭子把狼和黄鼠狼揍趴 |
+| `story/ch1/pig_family_photo.webp` | 第一章砖头屋书房的旧全家福：老大站在左边、不像父亲（背面亲笔字用游戏文字显示） |
 
 ## 3. 其他
 
@@ -235,7 +237,7 @@
 游戏里飞走时循环播放 fly_1 / fly_2，同时把鸽子往远离鸭子的方向移出画面。
 
 ### 4.10 神秘小姐 `cat_lady`（第 2 天，北街小楼）
-一只「穿靴子的猫」式的猫小姐（作者 2026-12-02 定）。她是猪老三安排去接近猪老爷子的：老爷子被她迷住，送了她不少珠宝。在猪家这件事上，她要的是从中捞点好处，并不是来争继承权，也没有和老爷子私定终身；但她的志向远比这大，是会在后面章节反复出现的角色（作者 2026-12-02）。第一章只是做人物伏笔，把她引出来：第 2 天在猪老爷子旧宅门口撞见，几句话把线索引到老三身上，然后离开。她是个复杂的角色，第一章不交底，形象要让人第一眼觉得是落难的体面小姐，再看又觉得她什么都算好了，而且图的不止眼前这点东西。
+一只「穿靴子的猫」式的猫小姐（作者 2026-12-02 定）。她是猪老三安排去接近猪老爷子的：老爷子被她迷住，送了她不少珠宝。在猪家这件事上，她要的是从中捞点好处，并不是来争继承权，也没有和老爷子私定终身；但她的志向远比这大，是会在后面章节反复出现的角色（作者 2026-12-02）。第一章只是做人物伏笔，把她引出来：第 2 天在北街小楼（老爷子给她租的房子）门口撞见；当晚鸭子在窗下偷听到老三给她付橡果，她把鸭子叫出来做交换：拿回老二手里的首饰，换老二、老三各一个秘密；第 3 天白天交首饰、说完秘密后离开（2026-12-02 剧本更新）。她是个复杂的角色，第一章不交底，形象要让人第一眼觉得是落难的体面小姐，再看又觉得她什么都算好了，而且图的不止眼前这点东西。
 
 **外貌锚点（建议）**：
 - 女性，二十五六岁上下的感觉；身形修长，站姿挺直、肩膀放松，动作少而利落。比猪家兄弟略矮，和鸭子侦探差不多高（算上帽子略高）。
