@@ -7,6 +7,7 @@ import { SceneryCanvas, useAtlas } from '../scenery/SceneryCanvas';
 import { npcsIn, patrolsAt, stealthActive, visionTiles, type Ch1State } from './rules';
 import { CH1_MAPS, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
 import { t1 } from './text';
+import type { BrawlState } from './brawl';
 
 interface Props {
   readonly game: Ch1State;
@@ -17,6 +18,8 @@ interface Props {
   readonly stepMs: number;
   readonly tapMarker: Pos | null;
   readonly onTap: (p: Pos) => void;
+  readonly brawl?: BrawlState | null;
+  readonly brawlBeat?: number;
 }
 
 function axisOffset(focus: number, tile: number, tiles: number, viewport: number): number {
@@ -47,7 +50,7 @@ const GLYPH: Record<CharacterId, string> = {
   badger_police: '獾',
 };
 
-export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, onTap }: Props) {
+export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, onTap, brawl, brawlBeat }: Props) {
   const map: MapData = CH1_MAPS[game.scene];
   const usableH = Math.max(stage.height - reserveBottom, T * 3);
   const ox = axisOffset(camera.x, T, map.width, stage.width);
@@ -73,7 +76,7 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
   };
 
   return (
-    <div className="map-viewport" data-testid="map" data-scene={map.id} data-tick={game.tick}>
+    <div className="map-viewport" data-testid="map" data-scene={map.id} data-tick={game.tick} data-beat={brawlBeat ?? 0}>
       <div className={`world${atlas ? ' has-scenery' : ''}`} style={style} onClick={click}>
         {atlas && <SceneryCanvas scenery={scenery} atlas={atlas} tile={T} />}
         {atlas && <div className="paper-grain" />}
@@ -109,13 +112,49 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
             )),
           )}
 
-        {npcsIn(game).map((n) => (
+        {brawl &&
+          brawl.foes.flatMap((f) =>
+            f.fled || !f.tele
+              ? []
+              : f.tele.map((v) => (
+                  <div
+                    key={`tele-${f.id}-${v.x},${v.y}`}
+                    className="c1-tele"
+                    data-testid="tele"
+                    data-tile={`${v.x},${v.y}`}
+                    style={{ left: v.x * T, top: v.y * T, width: T, height: T }}
+                  />
+                )),
+          )}
+        {brawl &&
+          brawl.foes.map((f) =>
+            f.fled ? null : (
+              <div key={`foe-${f.id}`} className={f.stun > 0 ? 'c1-foe stunned' : 'c1-foe'} data-testid={`foe-${f.id}`} data-nerve={f.nerve} data-stun={f.stun}>
+                <Token id={`foe-${f.id}`} character={f.kind} pos={f.pos} facing={f.facing} T={T} ms={stepMs} />
+                {f.stun > 0 && (
+                  <span className="c1-stars" style={{ left: f.pos.x * T, top: f.pos.y * T - T * 0.35, width: T }}>
+                    💫
+                  </span>
+                )}
+              </div>
+            ),
+          )}
+        {npcsIn(game).filter((n) => !brawl?.foes.some((f) => f.id === n.id)).map((n) => (
           <Token key={n.id} id={n.id} character={n.character} pos={n.pos} facing={n.facing} T={T} ms={0} />
         ))}
         {patrols.map((p) => (
           <Token key={p.id} id={p.id} character="badger_police" pos={p.pos} facing={p.facing} T={T} ms={stepMs} />
         ))}
-        <Token id="player" character="duck_detective" pos={game.pos} facing={game.facing} T={T} ms={stepMs} />
+        <div className={brawl ? `c1-duck-wrap hp-${brawl.hp}` : 'c1-duck-wrap'}>
+          <Token
+            id="player"
+            character="duck_detective"
+            pos={brawl ? brawl.duck : game.pos}
+            facing={brawl ? brawl.facing : game.facing}
+            T={T}
+            ms={stepMs}
+          />
+        </div>
 
         <div className={`tint c1-tint-${map.id}`} />
 

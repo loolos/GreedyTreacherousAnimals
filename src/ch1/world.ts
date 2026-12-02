@@ -4,7 +4,7 @@
  */
 import type { Dir, Pos } from '../domain/types';
 
-export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'east_road';
+export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'east_road' | 'bridge';
 
 export type Ch1Tile =
   | 'floor' | 'wall' | 'grass' | 'flowers' | 'path' | 'cobble' | 'tree' | 'bush'
@@ -128,14 +128,14 @@ const DUCK_HOME = [
 ];
 
 /*
- * 镇上小街。H 鸭子家外墙（D 家门），S 兔妈妈的店，C 柜台，东 E 去茅草屋，南 E 去小巷。
+ * 镇上小街。H 鸭子家外墙（D 家门），S 兔妈妈的店，C 柜台（中间是兔妈妈，两边是货架），东 E 去茅草屋，南 E 去小巷，西 E 去桥洞。
  *   x 0123456789AB
  */
 const STREET = [
   'HHHHSSSSSTTT', // 0
   'HHDHS___SbTT', // 1
   'b,,,,CCC,,.T', // 2
-  ',,,,,,,,,,,E', // 3
+  'E,,,,,,,,,,E', // 3
   '.,.........T', // 4
   'b=.*..b..*.T', // 5
   'T=TTTTTTTTTT', // 6
@@ -174,6 +174,20 @@ const EAST_ROAD = [
 ];
 
 /*
+ * 桥洞：小河上旧石桥底下。# 破箱子、桥墩。北 E 回小街。「谁的地盘」在这里开打。
+ *   x 0123456789
+ */
+const BRIDGE = [
+  'TTTTETTTTT', // 0
+  'T..,,,,..T', // 1
+  'T.#,##,#.T', // 2
+  'T..,,,,..T', // 3
+  'T#.,#,,.#T', // 4
+  'T..,,,,..T', // 5
+  'TTTTTTTTTT', // 6
+];
+
+/*
  * 南边小巷 → 旧磨坊后头（老地方）。# 破箱子，M 旧磨坊。两只獾分别在第 3、5 行来回巡逻。
  *   x 0123456789AB
  */
@@ -198,6 +212,7 @@ export const CH1_MAPS: Readonly<Record<Ch1SceneId, Ch1Map>> = {
     { id: 'street_home', pos: { x: 2, y: 1 }, to: 'duck_home', arrive: { x: 4, y: 6 }, arriveFacing: 'up' },
     { id: 'street_east', pos: { x: 11, y: 3 }, to: 'thatched', arrive: { x: 1, y: 4 }, arriveFacing: 'right' },
     { id: 'street_alley', pos: { x: 1, y: 7 }, to: 'alley', arrive: { x: 5, y: 1 }, arriveFacing: 'down' },
+    { id: 'street_bridge', pos: { x: 0, y: 3 }, to: 'bridge', arrive: { x: 4, y: 1 }, arriveFacing: 'down' },
   ]),
   thatched: parse('thatched', THATCHED, [
     { id: 'thatched_west', pos: { x: 0, y: 4 }, to: 'street', arrive: { x: 10, y: 3 }, arriveFacing: 'left' },
@@ -205,6 +220,9 @@ export const CH1_MAPS: Readonly<Record<Ch1SceneId, Ch1Map>> = {
   ]),
   east_road: parse('east_road', EAST_ROAD, [
     { id: 'east_west', pos: { x: 0, y: 4 }, to: 'thatched', arrive: { x: 8, y: 4 }, arriveFacing: 'left' },
+  ]),
+  bridge: parse('bridge', BRIDGE, [
+    { id: 'bridge_north', pos: { x: 4, y: 0 }, to: 'street', arrive: { x: 1, y: 3 }, arriveFacing: 'right' },
   ]),
   alley: parse('alley', ALLEY, [
     { id: 'alley_north', pos: { x: 5, y: 0 }, to: 'street', arrive: { x: 1, y: 6 }, arriveFacing: 'up' },

@@ -46,7 +46,7 @@ export function prologueCue(s: { readonly scene: SceneId; readonly act: Act; rea
   return '01';
 }
 
-const CH1_CONFRONT: ReadonlySet<Ch1EventId> = new Set(['alley_deliver', 'alley_wolf_threat', 'alley_wolf_beat']);
+const CH1_CONFRONT: ReadonlySet<Ch1EventId> = new Set(['alley_deliver', 'alley_wolf_threat', 'alley_wolf_beat', 'bridge_fight']);
 const CH1_RABBIT: ReadonlySet<Ch1EventId> = new Set([
   'street_debt', 'street_offer', 'street_carrying', 'street_pay', 'street_done',
 ]);
@@ -58,6 +58,7 @@ export function ch1Cue(s: { readonly scene: Ch1SceneId; readonly ended: boolean;
   if (s.story && CH1_RABBIT.has(s.story)) return '07';
   switch (s.scene) {
     case 'alley':
+    case 'bridge':
       return '05';
     case 'thatched':
     case 'east_road':

@@ -2,11 +2,12 @@
  * 第一章试玩段的对白与演出，逐句对应 docs/CH1_OPENING_SCRIPT.md。
  * 改台词请改 src/ch1/text.ts；改顺序、说话人、表情、分支请改这里。
  */
+import type { BrawlId, BrawlItem } from './brawl';
 import type { Ch1TextId } from './text';
 import type { CharacterId } from './world';
 import type { StingId } from '../audio/cues';
 
-export type ItemId = 'goods' | 'payment' | 'medicine';
+export type ItemId = 'goods' | 'payment' | 'medicine' | BrawlItem;
 export type Speaker = CharacterId | 'narration' | 'sfx';
 
 /** Story flags (all string-valued). */
@@ -20,6 +21,7 @@ export type FlagKey =
   | 'ch1.met_third'
   | 'ch1.weasel_stopped'
   | 'job.errand_01'
+  | 'job.clear_01'
   | 'job.goods_01'
   | 'job.goods_01.collect';
 
@@ -37,6 +39,8 @@ export type Step =
   | { readonly k: 'wait'; readonly ms: number }
   /** Branch on a flag value at the moment the step runs. */
   | { readonly k: 'ifFlag'; readonly flag: FlagKey; readonly eq: string; readonly then: Sequence; readonly else?: Sequence }
+  /** Hands control to the player for a grid fight; the sequence continues once it is won. */
+  | { readonly k: 'brawl'; readonly id: BrawlId }
   /** Changes the medicine's remaining warmth (steps left) during 「药要凉了」. */
   | { readonly k: 'heat'; readonly delta: number }
   /** A short one-shot music cue (the scene music steps aside while it plays). */
@@ -53,7 +57,9 @@ export type Ch1EventId =
   | 'east_second' | 'east_second_again' | 'east_third' | 'east_third_again' | 'east_third_waiting'
   | 'east_third_pay' | 'east_third_done' | 'east_weasel' | 'east_weasel_again'
   | 'alley_enter' | 'alley_deliver' | 'alley_wolf_threat' | 'alley_wolf_beat'
-  | 'alley_police' | 'alley_police_beat' | 'alley_police_again';
+  | 'alley_police' | 'alley_police_beat' | 'alley_police_again'
+  | 'alley_police_offer' | 'alley_police_go' | 'alley_police_pay'
+  | 'street_bridge_blocked' | 'bridge_fight';
 
 const duck = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_detective', expr, text });
 const mate = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_roommate', expr, text });
@@ -72,6 +78,35 @@ export const WEASEL_DELAY = 4;
 
 /** Going to bed at the end of day 1: the playable part of chapter 1 ends here for now. */
 const ENDING: Sequence = [nar('end.1'), { k: 'fade', on: true }, { k: 'end' }];
+
+const CLEAR_CHOICE: Sequence = [
+  { k: 'set', flag: 'job.clear_01', value: 'offered' },
+  {
+    k: 'choice',
+    options: [
+      {
+        text: 'alley.police.job.accept',
+        then: [
+          duck('smug', 'alley.police.job.accept.1'),
+          { k: 'set', flag: 'job.clear_01', value: 'accepted' },
+          { k: 'toast', text: 'ui.toast.clear' },
+        ],
+      },
+      { text: 'alley.police.job.decline', then: [cop('neutral', 'alley.police.job.decline.1')] },
+    ],
+  },
+];
+
+/** 獾警察 posts 「谁的地盘」 at the end of the first chat after the delivery. */
+const CLEAR_OFFER: Sequence = [
+  cop('neutral', 'alley.police.job.1'),
+  cop('neutral', 'alley.police.job.2'),
+  duck('suspicious', 'alley.police.job.3'),
+  cop('neutral', 'alley.police.job.4'),
+  cop('suspicious', 'alley.police.job.5'),
+  cop('neutral', 'alley.police.job.6'),
+  ...CLEAR_CHOICE,
+];
 
 const ERRAND_OFFER: Sequence = [
   third('neutral', 'east.third.offer.2'),
@@ -309,9 +344,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
           then: [
             duck('annoyed', 'alley.beat.1'),
             nar('alley.beat.2'),
-            { k: 'fade', on: true },
-            { k: 'say', who: 'sfx', text: 'alley.beat.3' },
-            { k: 'fade', on: false },
+            { k: 'brawl', id: 'wolf_alley' },
             wolf('fearful', 'alley.beat.4'),
             duck('smug', 'alley.beat.5'),
             { k: 'set', flag: 'job.goods_01.collect', value: 'beat' },
@@ -334,6 +367,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('annoyed', 'alley.police.5'),
     cop('neutral', 'alley.police.6'),
     TALKED,
+    ...CLEAR_OFFER,
   ],
   alley_police_beat: [
     cop('alert', 'alley.police.beat.1'),
@@ -341,6 +375,44 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     cop('suspicious', 'alley.police.beat.3'),
     cop('neutral', 'alley.police.beat.4'),
     TALKED,
+    ...CLEAR_OFFER,
+  ],
+  alley_police_offer: [cop('neutral', 'alley.police.job.again'), ...CLEAR_CHOICE],
+  alley_police_go: [cop('neutral', 'alley.police.job.go')],
+  alley_police_pay: [
+    cop('suspicious', 'alley.police.pay.1'),
+    duck('smug', 'alley.police.pay.2'),
+    cop('neutral', 'alley.police.pay.3'),
+    { k: 'acorns', delta: 25 },
+    { k: 'set', flag: 'job.clear_01', value: 'done' },
+    { k: 'sting', id: '10' },
+    { k: 'toast', text: 'ui.toast.paid25' },
+  ],
+  street_bridge_blocked: [duck('neutral', 'street.bridge_blocked')],
+  bridge_fight: [
+    nar('bridge.1'),
+    weasel('neutral', 'bridge.2'),
+    {
+      k: 'ifFlag',
+      flag: 'job.goods_01.collect',
+      eq: 'beat',
+      then: [wolf('nervous', 'bridge.wolf.beat')],
+      else: [wolf('menacing', 'bridge.wolf.threat')],
+    },
+    duck('smug', 'bridge.3'),
+    weasel('angry', 'bridge.4'),
+    { k: 'brawl', id: 'bridge' },
+    weasel('fearful', 'bridge.weasel.flee'),
+    {
+      k: 'ifFlag',
+      flag: 'job.goods_01.collect',
+      eq: 'beat',
+      then: [wolf('fearful', 'bridge.wolf.flee.beat')],
+      else: [wolf('menacing', 'bridge.wolf.flee')],
+    },
+    nar('bridge.5'),
+    { k: 'set', flag: 'job.clear_01', value: 'cleared' },
+    { k: 'toast', text: 'ui.toast.cleared' },
   ],
   alley_police_again: [cop('neutral', 'alley.police.again')],
 };

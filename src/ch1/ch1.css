@@ -90,3 +90,38 @@
   display: grid; background: none; height: 100%; align-items: start; padding-top: 4%;
   font-size: calc(var(--t) * 0.36); filter: drop-shadow(0 2px 1px rgba(0,0,0,0.35));
 }
+
+/* —— 斗殴 —— */
+.c1-tele {
+  position: absolute; z-index: 4; pointer-events: none;
+  background: rgba(214, 52, 40, 0.38);
+  box-shadow: inset 0 0 0 2px rgba(214, 52, 40, 0.8);
+  animation: c1-tele-pulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes c1-tele-pulse { from { opacity: 0.65; } to { opacity: 1; } }
+.c1-stars { position: absolute; z-index: 8; text-align: center; font-size: calc(var(--t) * 0.42); pointer-events: none; }
+.c1-hp {
+  display: flex; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 999px;
+  background: #fffaf0; border: 2px solid var(--paper-edge); font-size: 1rem;
+}
+.c1-hp .off { opacity: 0.2; filter: grayscale(1); }
+.c1-brawl-items {
+  position: absolute; z-index: 9; left: 12px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 150px);
+}
+.c1-brawl-item {
+  appearance: none; border: 2px solid #d9a35b; border-radius: 999px; padding: 8px 12px; min-height: 44px;
+  background: rgba(42, 32, 25, 0.9); color: #ffe9c4; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+}
+.c1-brawl-item:disabled { opacity: 0.45; cursor: default; }
+.c1-shop {
+  position: absolute; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(92%, 420px); max-height: 86%; overflow-y: auto;
+  background: #fffaf0; border: 3px solid var(--paper-edge); border-radius: 14px; padding: 16px;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.c1-shop h2 { margin: 0; font-size: 1.25rem; }
+.c1-shop-note { margin: 0; font-size: 0.9rem; color: var(--wine-dark); }
+.c1-shop-row { display: flex; align-items: center; gap: 10px; }
+.c1-shop-text { flex: 1; min-width: 0; }
+.c1-shop-text .item-desc { margin: 2px 0 0; font-size: 0.85rem; }
+.c1-shop-row .btn { white-space: nowrap; padding: 0.4em 0.8em; font-size: 0.95rem; }

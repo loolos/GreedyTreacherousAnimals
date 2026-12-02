@@ -7,6 +7,7 @@ import type { KeyValueStorage } from '../persistence/save';
 import {
   adjacentTargets,
   applyCh1,
+  brawlSetup,
   applyStoryStep,
   approachPos,
   checkAutoTrigger,
@@ -19,6 +20,7 @@ import {
   type Ch1Command,
   type Ch1State,
 } from './rules';
+import { BRAWL_ITEMS, applyBrawl, startBrawl, type BrawlCommand, type BrawlItem, type BrawlState } from './brawl';
 import { CH1_SEQUENCES, type Ch1EventId, type Sequence, type Speaker, type Step } from './script';
 import { saveCh1 } from './save';
 import { music } from '../audio/music';
@@ -45,7 +47,12 @@ export interface Ch1View {
   readonly fade: boolean;
   readonly failed: boolean;
   /** Why the current attempt failed: seen by the police, or the medicine went cold. */
-  readonly failReason: 'caught' | 'cold';
+  readonly failReason: 'caught' | 'cold' | 'beaten';
+  /** A grid fight in progress (the story waits until it is won). */
+  readonly brawl: BrawlState | null;
+  /** Bumped on every fight action so hits and slams can flash. */
+  readonly brawlBeat: number;
+  readonly shopOpen: boolean;
   readonly tapMarker: Pos | null;
   readonly stepMs: number;
 }
@@ -70,6 +77,9 @@ export class Ch1Controller {
   private queue: Ch1EventId[] = [];
   /** State when the current stealth attempt began; 「重来」 returns here. */
   private checkpoint: Ch1State | null = null;
+  /** The fight as it started; 「重来」 during a fight goes back here. */
+  private brawlStart: BrawlState | null = null;
+  private brawlResolver: (() => void) | null = null;
 
   constructor(
     initial: Ch1State,
@@ -88,6 +98,9 @@ export class Ch1Controller {
       fade: initial.ended,
       failed: false,
       failReason: 'caught',
+      brawl: null,
+      brawlBeat: 0,
+      shopOpen: false,
       tapMarker: null,
       stepMs: reduced ? 0 : STEP_MS,
     };
@@ -146,6 +159,8 @@ export class Ch1Controller {
       if (e.type === 'story') this.queueStory(e.id);
       if (e.type === 'caught') this.fail('caught');
       if (e.type === 'cooled') this.fail('cold');
+      if (e.type === 'shop') this.set({ shopOpen: true, tapMarker: null });
+      if (e.type === 'bought') this.showToast('ui.toast.bought');
     }
     return r;
   }
@@ -163,6 +178,10 @@ export class Ch1Controller {
   retry(): void {
     const cp = this.checkpoint;
     music.stopSting();
+    if (this.view.brawl && this.brawlStart) {
+      this.set({ failed: false, brawl: this.brawlStart, brawlBeat: this.view.brawlBeat + 1 });
+      return;
+    }
     this.set({ failed: false });
     if (cp) {
       this.set({ sceneKey: this.view.sceneKey + 1 });
@@ -170,9 +189,56 @@ export class Ch1Controller {
     }
   }
 
+  // —— shop ——
+  buy(item: BrawlItem): void {
+    if (this.view.shopOpen) this.dispatch({ type: 'buy', item });
+  }
+
+  closeShop(): void {
+    this.set({ shopOpen: false });
+  }
+
+  // —— fights ——
+  private brawlCmd(cmd: BrawlCommand) {
+    const b = this.view.brawl;
+    if (!b || this.view.failed) return;
+    const r = applyBrawl(b, cmd);
+    if (r.state === b) return;
+    this.set({ brawl: r.state, brawlBeat: this.view.brawlBeat + 1, camera: r.state.duck });
+    if (r.events.some((e) => e.type === 'lost')) {
+      this.fail('beaten');
+      return;
+    }
+    if (r.events.some((e) => e.type === 'won')) {
+      // Items spent in the fight are gone from the pocket.
+      const left = r.state.items;
+      const g = this.view.game;
+      const items = g.items.filter((i) => !(BRAWL_ITEMS as readonly string[]).includes(i) || left.includes(i as BrawlItem));
+      this.setGame({ ...g, items });
+      const done = this.brawlResolver;
+      this.brawlResolver = null;
+      setTimeout(() => done?.(), this.reduced ? 0 : 450);
+    }
+  }
+
+  useItem(item: BrawlItem): void {
+    this.brawlCmd({ type: 'use', item });
+  }
+
   // —— input ——
   tapTile(p: Pos): void {
     if (this.view.failed || this.view.game.ended) return;
+    const b = this.view.brawl;
+    if (b) {
+      const dx = p.x - b.duck.x;
+      const dy = p.y - b.duck.y;
+      if (dx === 0 && dy === 0) return this.brawlCmd({ type: 'wait' });
+      if (Math.abs(dx) + Math.abs(dy) === 1) return this.brawlCmd({ type: 'step', dir: dirBetween(b.duck, p) });
+      // Farther taps: one step along the longer axis.
+      const dir: Dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+      return this.brawlCmd({ type: 'step', dir });
+    }
+    if (this.view.shopOpen) return;
     if (this.view.busy) return this.advance();
     const g = this.view.game;
     if (posEq(p, g.pos) && stealthActive(g)) return this.waitTurn();
@@ -200,7 +266,8 @@ export class Ch1Controller {
   }
 
   keyDown(dir: Dir): void {
-    if (this.view.busy || this.view.failed || this.view.game.ended) return;
+    if (this.view.brawl) return this.brawlCmd({ type: 'step', dir });
+    if (this.view.busy || this.view.failed || this.view.game.ended || this.view.shopOpen) return;
     this.path = [];
     this.pendingInteract = null;
     if (this.heldDir === dir) return;
@@ -214,7 +281,7 @@ export class Ch1Controller {
   }
 
   actionKey(): void {
-    if (this.view.failed) return;
+    if (this.view.failed || this.view.brawl || this.view.shopOpen) return;
     if (this.view.busy) return this.advance();
     const [target] = adjacentTargets(this.view.game);
     if (target) this.dispatch({ type: 'interact', target });
@@ -222,6 +289,7 @@ export class Ch1Controller {
 
   /** Stand still for one turn (stealth only). */
   waitTurn(): void {
+    if (this.view.brawl) return this.brawlCmd({ type: 'wait' });
     if (this.view.busy || this.view.failed || !stealthActive(this.view.game)) return;
     this.path = [];
     this.dispatch({ type: 'wait' });
@@ -382,6 +450,17 @@ export class Ch1Controller {
       case 'wait':
         this.set({ dialogue: null });
         return this.wait(step.ms);
+      case 'brawl': {
+        const start = startBrawl(brawlSetup(this.view.game, step.id));
+        this.brawlStart = start;
+        this.set({ dialogue: null, brawl: start, camera: start.duck });
+        await new Promise<void>((res) => {
+          this.brawlResolver = res;
+        });
+        this.brawlStart = null;
+        this.set({ brawl: null, camera: this.view.game.pos });
+        return;
+      }
       case 'sting':
         music.playSting(step.id);
         return;

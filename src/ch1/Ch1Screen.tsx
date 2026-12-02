@@ -6,7 +6,8 @@ import { Portrait } from '../ui/Portrait';
 import { prefersReducedMotion, useElementSize } from '../ui/useElementSize';
 import { Ch1Controller, type Ch1Dialogue } from './controller';
 import { Ch1MapView } from './Ch1Map';
-import { currentHint, stealthActive, type Ch1State } from './rules';
+import { canUse, type BrawlItem } from './brawl';
+import { canBuy, currentHint, SHOP_PRICES, stealthActive, type Ch1State } from './rules';
 import { t1, type Ch1TextId } from './text';
 import { CH1_MAPS } from './world';
 import { ch1Cue } from '../audio/cues';
@@ -20,6 +21,8 @@ const KEY_DIRS: Record<string, Dir> = {
 };
 const ACTION_KEYS = new Set(['e', 'E', ' ', 'Enter']);
 const MIN_TILE = 30;
+const SHOP_ITEMS: readonly BrawlItem[] = ['cake', 'coffee', 'chili', 'slingshot'];
+const ITEM_GLYPH: Partial<Record<string, string>> = { cake: '🥮', coffee: '☕', chili: '🌶️', slingshot: '🪃', medicine: '🍵' };
 
 interface Props {
   readonly initial: Ch1State;
@@ -84,8 +87,9 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
     MIN_TILE,
     Math.min(72, Math.floor(Math.min(stage.width / map.width, (stage.height - reserve) / map.height))),
   );
-  const hint = view.busy ? null : currentHint(game);
-  const stealth = stealthActive(game) && !view.busy;
+  const brawl = view.brawl;
+  const hint = brawl ? 'ui.brawl.hint' : view.busy ? null : currentHint(game);
+  const stealth = (stealthActive(game) && !view.busy) || !!brawl;
 
   return (
     <div className={`game c1 c1-scene-${game.scene}`} data-testid="game" data-chapter="1" data-busy={view.busy}>
@@ -93,6 +97,13 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
         <div className={`hint${hint ? '' : ' muted'}`} data-testid="hint" aria-live="polite">
           {t1(hint ?? (`ui.scene.${game.scene}` as Ch1TextId))}
         </div>
+        {brawl && (
+          <div className="c1-hp" data-testid="hp" data-hp={brawl.hp} aria-label={`${t1('ui.brawl.hp')} ${brawl.hp}`}>
+            {Array.from({ length: 3 }, (_, i) => (
+              <span key={i} className={i < brawl.hp ? 'on' : 'off'} aria-hidden="true">🪶</span>
+            ))}
+          </div>
+        )}
         {game.heat !== null && (
           <div className={`c1-heat${game.heat <= 3 ? ' low' : ''}`} data-testid="heat" aria-label={`${t1('ui.heat')} ${game.heat}`}>
             <span aria-hidden="true">🍵</span>
@@ -116,7 +127,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             {game.items.length === 0 && <p className="basket-empty">{t1('ui.pocket.empty')}</p>}
             {game.items.map((id) => (
               <div className="item-row" key={id} data-testid={`item-${id}`}>
-                <span className="item-icon">{id === 'goods' ? PLACEHOLDER_GLYPH['item.hallucinogenic_carrot'] : id === 'medicine' ? '🍵' : '💰'}</span>
+                <span className="item-icon">{ITEM_GLYPH[id] ?? (id === 'goods' ? PLACEHOLDER_GLYPH['item.hallucinogenic_carrot'] : '💰')}</span>
                 <div>
                   <div className="item-name">{t1(`item.${id}.name`)}</div>
                   <p className="item-desc">{t1(`item.${id}.desc`)}</p>
@@ -139,14 +150,56 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             stepMs={view.stepMs}
             tapMarker={view.tapMarker}
             onTap={(p) => ctrl.tapTile(p)}
+            brawl={brawl}
+            brawlBeat={view.brawlBeat}
           />
+        )}
+        {brawl && !view.failed && brawl.items.length > 0 && (
+          <div className="c1-brawl-items" data-testid="brawl-items">
+            {brawl.items.map((id) => (
+              <button
+                key={id}
+                className="c1-brawl-item"
+                data-testid={`use-${id}`}
+                disabled={!canUse(brawl, id)}
+                title={t1(`item.${id}.desc`)}
+                onClick={() => ctrl.useItem(id)}
+              >
+                <span aria-hidden="true">{ITEM_GLYPH[id]}</span> {t1(`item.${id}.name`)}
+              </button>
+            ))}
+          </div>
+        )}
+        {view.shopOpen && (
+          <div className="c1-shop" data-testid="shop" role="dialog" aria-label={t1('ui.shop.title')}>
+            <h2>{t1('ui.shop.title')}</h2>
+            <p className="c1-shop-note">{t1('ui.shop.note')}</p>
+            {SHOP_ITEMS.map((id) => {
+              const owned = game.items.includes(id);
+              return (
+                <div className="c1-shop-row" key={id} data-testid={`shop-${id}`}>
+                  <span className="item-icon" aria-hidden="true">{ITEM_GLYPH[id]}</span>
+                  <div className="c1-shop-text">
+                    <div className="item-name">{t1(`item.${id}.name`)}</div>
+                    <p className="item-desc">{t1(`item.${id}.desc`)}</p>
+                  </div>
+                  <button className="btn" data-testid={`buy-${id}`} disabled={!canBuy(game, id)} onClick={() => ctrl.buy(id)}>
+                    {owned ? t1('ui.shop.owned') : `${t1('ui.shop.buy')} 🌰${SHOP_PRICES[id]}`}
+                  </button>
+                </div>
+              );
+            })}
+            <button className="btn btn-ghost" data-testid="shop-close" onClick={() => ctrl.closeShop()}>
+              {t1('ui.shop.close')}
+            </button>
+          </div>
         )}
         {stealth && !view.failed && (
           <button className="c1-wait" data-testid="wait" onClick={() => ctrl.waitTurn()}>
             ⏳ {t1('ui.wait')}
           </button>
         )}
-        {view.busy && <div className="input-lock" data-testid="input-lock" onClick={() => ctrl.advance()} />}
+ {view.busy && !brawl && <div className="input-lock" data-testid="input-lock" onClick={() => ctrl.advance()} />}
         {view.toast && (
           <div className="toast" role="status" data-testid="toast">
             {t1(view.toast)}
@@ -170,7 +223,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
         {view.failed && (
           <div className="c1-fail" data-testid="fail" role="alertdialog">
             <h2>{t1('ui.fail.title')}</h2>
-            <p>{t1(view.failReason === 'cold' ? 'ui.fail.cold' : 'ui.fail.caught')}</p>
+            <p>{t1(view.failReason === 'cold' ? 'ui.fail.cold' : view.failReason === 'beaten' ? 'ui.fail.beaten' : 'ui.fail.caught')}</p>
             <button className="btn" data-testid="retry" onClick={() => ctrl.retry()}>
               {t1('ui.fail.retry')}
             </button>

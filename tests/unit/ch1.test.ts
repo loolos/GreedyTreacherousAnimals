@@ -244,7 +244,8 @@ describe('badger police after the delivery', () => {
       expect(cop.pos).toEqual({ x: 1, y: 3 });
       const r = act(s, { type: 'interact', target: cop.id });
       expect(r.fx).toContainEqual({ type: 'story', id });
-      expect(applyCh1(r.s, { type: 'interact', target: cop.id }).effects).toContainEqual({ type: 'story', id: 'alley_police_again' });
+      expect(r.s.flags['job.clear_01']).toBe('accepted');
+      expect(applyCh1(r.s, { type: 'interact', target: cop.id }).effects).toContainEqual({ type: 'story', id: 'alley_police_go' });
     }
   });
 
@@ -349,5 +350,49 @@ describe('药要凉了', () => {
   it('saves the remaining warmth', () => {
     const s = accepted();
     expect(deserializeCh1(serializeCh1(s))?.heat).toBe(s.heat);
+  });
+});
+
+describe('兔妈妈杂货店', () => {
+  it('the shelves either side of the rabbit open the shop; buying costs acorns, one of each', () => {
+    let s = walk(walk(start(), { x: 4, y: 7 }), { x: 5, y: 3 });
+    expect(applyCh1(s, { type: 'interact', target: 'counter_1' }).effects).toEqual([{ type: 'shop' }]);
+    s = applyCh1(s, { type: 'buy', item: 'cake' }).state;
+    expect(s.acorns).toBe(0);
+    expect(s.items).toEqual(['cake']);
+    expect(applyCh1(s, { type: 'buy', item: 'cake' }).effects).toEqual([{ type: 'rejected', reason: 'cannot-buy' }]);
+    expect(applyCh1({ ...s, acorns: 99 }, { type: 'buy', item: 'cake' }).effects[0]!.type).toBe('rejected');
+  });
+});
+
+describe('谁的地盘', () => {
+  const base = (clear?: string): Ch1State => ({
+    ...newCh1Game(),
+    scene: 'street',
+    pos: { x: 1, y: 3 },
+    facing: 'left',
+    flags: {
+      'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.police_talked': 'yes',
+      'job.goods_01': 'done', 'job.goods_01.collect': 'threat',
+      ...(clear ? { 'job.clear_01': clear } : {}),
+    },
+  });
+
+  it('the bridge is off limits until the police ask; then the fight starts on arrival', () => {
+    expect(applyCh1(base('offered'), { type: 'step', dir: 'left' }).effects).toEqual([{ type: 'story', id: 'street_bridge_blocked' }]);
+    const r = applyCh1(base('accepted'), { type: 'step', dir: 'left' });
+    expect(r.state.scene).toBe('bridge');
+    expect(r.effects).toContainEqual({ type: 'story', id: 'bridge_fight' });
+    expect(currentHint(base('accepted'))).toBe('hint.clear');
+  });
+
+  it('after clearing the bridge the police pay 25 and the weasel is gone from the east road', () => {
+    const cleared = { ...base('cleared'), scene: 'alley' as const, pos: { x: 2, y: 3 } };
+    expect(currentHint(cleared)).toBe('hint.clear_return');
+    const paid = act(cleared, { type: 'interact', target: 'badger_1' }).s;
+    expect(paid.flags['job.clear_01']).toBe('done');
+    expect(paid.acorns).toBe(5 + 25);
+    const errand: Ch1State = { ...paid, scene: 'east_road', pos: { x: 7, y: 4 }, flags: { ...paid.flags, 'job.errand_01': 'accepted' }, items: ['medicine'], heat: 10 };
+    expect(act(errand, { type: 'step', dir: 'left' }).fx).not.toContainEqual({ type: 'story', id: 'east_weasel' });
   });
 });
