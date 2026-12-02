@@ -15,6 +15,8 @@ const DUCK_EXPRESSIONS = [
 const PIG_ELDEST_EXPRESSIONS = ['neutral', 'angry', 'sad', 'suspicious', 'shocked'] as const;
 const PIG_SECOND_EXPRESSIONS = ['neutral', 'sly', 'nervous', 'shocked', 'suspicious'] as const;
 const PIG_THIRD_EXPRESSIONS = ['neutral', 'smug', 'angry', 'panicked', 'shocked'] as const;
+/** 猪老爷子（已故）：只在回忆对白里出现。 */
+const PIG_FATHER_EXPRESSIONS = ['neutral', 'smitten', 'uneasy'] as const;
 const BADGER_POLICE_EXPRESSIONS = ['neutral', 'suspicious', 'alert'] as const;
 const WEASEL_EXPRESSIONS = ['neutral', 'angry', 'fearful'] as const;
 const MOUSE_TOWNSFOLK_M_EXPRESSIONS = ['neutral', 'happy', 'surprised', 'nervous', 'suspicious', 'scared'] as const;
@@ -75,6 +77,9 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
     PIG_SECOND_EXPRESSIONS.map((e) => [`pig_second.portraits.${e}`, `assets/characters/pig_second/portraits/${e}.webp`]),
   ),
   ...Object.fromEntries(
+    PIG_FATHER_EXPRESSIONS.map((e) => [`pig_father.portraits.${e}`, `assets/characters/pig_father/portraits/${e}.webp`]),
+  ),
+  ...Object.fromEntries(
     PIG_ELDEST_EXPRESSIONS.map((e) => [`pig_eldest.portraits.${e}`, `assets/characters/pig_eldest/portraits/${e}.webp`]),
   ),
   ...Object.fromEntries(
@@ -93,6 +98,8 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
   'prologue.rabbit_wolf_confrontation': 'assets/story/prologue/rabbit_wolf_confrontation.webp',
   /** 第一章「谁的地盘」：桥洞里鸭子把狼和黄鼠狼揍趴（16:9）。 */
   'ch1.bridge_beatdown': 'assets/story/ch1/bridge_beatdown.webp',
+  /** 第一章：砖头屋书房里的旧全家福（3:4），老大站在一边，长得不像父亲。 */
+  'ch1.pig_family_photo': 'assets/story/ch1/pig_family_photo.webp',
   /** Start screen art (16:9 storybook watercolor). */
   'cover.fairytale': 'assets/story/covers/cover_fairytale.webp',
   /** Prologue ending reveal (3:4 noir poster grid of the cast). */

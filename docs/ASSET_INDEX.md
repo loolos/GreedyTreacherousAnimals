@@ -43,10 +43,10 @@
 | weasel.sprites | characters/weasel/sprites/ | 12 | Draft（2026-12-02 导入，腰间罐头未画出，待作者验收） | P1 | 黄鼠狼四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
 | cat_lady.portraits | characters/cat_lady/portraits/ | 5 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 神秘小姐（猫）：第一章只显示黑影，暂不调用（需求见 [CH1_ART_DONE.md](CH1_ART_DONE.md) §4.10） |
 | cat_lady.sprites | characters/cat_lady/sprites/ | 12 | Draft（2026-12-02 导入，待作者验收） | P2 | 四方向 idle + step；第一章暂不调用 |
-| pig_father.portraits | characters/pig_father/portraits/ | 3 | Missing | P2 | 猪老爷子（已故）回忆段对话头像；无地图小人（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.11） |
-| ch1.pig_family_photo | story/ch1/pig_family_photo.webp | 1 | Missing | P2 | 旧全家福（3:4）：老二、老三像父亲，老大不像；剧情暂未调用 |
-| ch1.flashback_pill | story/ch1/flashback_pill.webp | 1 | Missing | P2 | 回忆插画（16:9）：老三递给父亲油纸包；剧情暂未调用 |
-| ch1.flashback_will | story/ch1/flashback_will.webp | 1 | Missing | P2 | 回忆插画（16:9）：父亲在小姐（阴影）面前抖着手写遗嘱；剧情暂未调用 |
+| pig_father.portraits | characters/pig_father/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 猪老爷子（已故）回忆段对话头像：neutral、smitten、uneasy；无地图小人 |
+| ch1.pig_family_photo | story/ch1/pig_family_photo.webp | 1 | Draft（2026-12-02 导入，1086×1448，待作者验收） | P2 | 旧全家福（3:4）：老大站在左边，不像父亲；背面亲笔字用游戏文字显示，不另出图；等砖头屋书房潜入做好后调用 |
+| ch1.flashback_will | story/ch1/flashback_will.webp | 1 | Missing | P2 | 回忆插画（16:9）：拿「药」换遗嘱，父亲抖着手写，老三捧着一大堆油纸包等着，小姐在阴影里；剧情暂未调用 |
+| ch1.flashback_jewelry | story/ch1/flashback_jewelry.webp | 1 | Missing | P2 | 回忆插画（16:9）：大半夜在北街小楼门前，老爷子捧着猪妈妈的首饰盒送给猫小姐（阴影）；剧情暂未调用 |
 | mouse_townsfolk_m / _f.portraits | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ portraits/ | 6+6 | Draft（2026-12-02 导入，512×512，每人 6 个表情，待作者验收） | P2 | 群演田鼠居民对话；衣服用换色键平涂（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.9） |
 | mouse_townsfolk_m / _f.sprites | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ sprites/ | 12+12 | Draft（2026-12-02 导入，待作者验收） | P2 | 群演田鼠居民四方向 idle + step（§2.9） |
 | boar_worker.portraits | characters/boar_worker/portraits/ | 6 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 群演野猪工人对话（§2.9） |

@@ -18,7 +18,7 @@ export const CH1_WALKABLE: Readonly<Record<Ch1Tile, boolean>> = {
   woodhouse: false, brickhouse: false, townhouse: false, oldhouse: false, lamp: false,
 };
 
-export type Ch1ObjectKind = 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks' | 'olddoor';
+export type Ch1ObjectKind = 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks' | 'olddoor' | 'window';
 
 export interface Ch1Object {
   readonly id: string;
@@ -86,6 +86,7 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   Y: { tile: 'townhouse' },
   G: { tile: 'oldhouse' },
   P: { tile: 'oldhouse', object: 'olddoor' },
+  V: { tile: 'oldhouse', object: 'window' },
   l: { tile: 'lamp' },
   B: { tile: 'floor', object: 'bed' },
   K: { tile: 'floor', object: 'desk' },
@@ -140,14 +141,14 @@ const DUCK_HOME = [
 ];
 
 /*
- * 镇子（大地图）。H 鸭子家（D 家门），S 兔妈妈的店（C 柜台，中间是兔妈妈），G 北街小楼（猪老爷子租的，P 门），
+ * 镇子（大地图）。H 鸭子家（D 家门），S 兔妈妈的店（C 柜台，中间是兔妈妈），G 北街小楼（猪老爷子租的，P 门，V 东侧的窗），
  * Y 别人家，l 路灯。西 E 去桥洞，南 E 去小巷，东边树篱围着的是猪家宅地（E 院门），进去才是三兄弟的小地图。
  *   x 0123456789ABCDEFGHIJKLMNOPQR
  */
 const STREET = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTT', // 0
   'THHHH..SSSSS....GGGGG.YYYY.T', // 1
-  'THHHH..S___S....GGGGG.YYYY.T', // 2
+  'THHHH..S___S....GGGGV.YYYY.T', // 2
   'THHDH.*.CCC.*.b.GGPGG*.....T', // 3
   'T,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 4
   'E,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 5
@@ -257,6 +258,12 @@ export const NPCS: readonly NpcPlacement[] = [
 export const ALLEY_PATROLS: readonly PatrolDef[] = [
   { id: 'badger_1', waypoints: [{ x: 1, y: 3 }, { x: 10, y: 3 }] },
   { id: 'badger_2', waypoints: [{ x: 10, y: 5 }, { x: 1, y: 5 }] },
+];
+
+/** 第 2 天晚上北街巡夜的獾（作者 2026-12-02：晚上去小楼窗下偷听是潜行）。第 4、6 行来回走。 */
+export const NIGHT_PATROLS: readonly PatrolDef[] = [
+  { id: 'badger_n1', waypoints: [{ x: 13, y: 4 }, { x: 26, y: 4 }] },
+  { id: 'badger_n2', waypoints: [{ x: 16, y: 6 }, { x: 25, y: 6 }] },
 ];
 
 /** How many tiles ahead a patrol sees (blocked by anything not walkable). */

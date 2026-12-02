@@ -4,7 +4,7 @@ import type { Dir, Pos } from '../domain/types';
 import { AssetImage } from '../ui/AssetImage';
 import { ch1Scenery } from '../scenery/ch1';
 import { SceneryCanvas, useAtlas } from '../scenery/SceneryCanvas';
-import { npcsIn, patrolsAt, questMark, stealthActive, visionTiles, type Ch1State, type QuestMark } from './rules';
+import { isNight, npcsIn, patrolsOf, questMark, stealthActive, visionTiles, type Ch1State, type QuestMark } from './rules';
 import { CH1_MAPS, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
 import { t1, type Ch1TextId } from './text';
 import type { BrawlEvent, BrawlState } from './brawl';
@@ -42,6 +42,7 @@ function axisOffset(focus: number, tile: number, tiles: number, viewport: number
 
 const OBJECT_GLYPH: Record<Ch1ObjectKind, string> = {
   olddoor: '🚪',
+  window: '🪟',
   bed: '🛏️',
   desk: '🧾',
   fridge: '🧊',
@@ -78,7 +79,7 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
   const usableH = Math.max(stage.height - reserveBottom, T * 3);
   const ox = axisOffset(camera.x, T, map.width, stage.width);
   const oy = axisOffset(camera.y, T, map.height, usableH);
-  const patrols = patrolsAt(game.scene, game.tick);
+  const patrols = patrolsOf(game);
   const showVision = stealthActive(game);
   const atlas = useAtlas();
   const scenery = useMemo(() => ch1Scenery(map), [map]);
@@ -100,7 +101,7 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
 
   return (
     <div className="map-viewport" data-testid="map" data-scene={map.id} data-tick={game.tick} data-beat={brawlBeat ?? 0}>
-      <div className={`world${atlas ? ' has-scenery' : ''}`} style={style} onClick={click}>
+      <div className={`world${atlas ? ' has-scenery' : ''}${isNight(game) ? ' c1-is-night' : ''}`} style={style} onClick={click}>
         {atlas && <SceneryCanvas scenery={scenery} atlas={atlas} tile={T} />}
         {atlas && <div className="paper-grain" />}
         {map.tiles.map((row, y) =>
@@ -206,7 +207,7 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
           />
         </div>
 
-        <div className={`tint c1-tint-${map.id}`} />
+        <div className={`tint c1-tint-${map.id}${isNight(game) ? ' c1-night' : ''}`} data-testid="tint" data-night={isNight(game) ? 'yes' : undefined} />
 
         {tapFlash && (
           <div
