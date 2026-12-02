@@ -3,7 +3,7 @@ import { AssetImage } from './AssetImage';
 import type { DialogueView } from './controller';
 import { DialogueBox } from './DialogueBox';
 
-/** Full-screen story CG; the regular dialogue box overlays its bottom, without portraits. */
+/** Full-screen story CG; the regular dialogue box (with portraits) overlays its bottom. */
 export function CgOverlay({ asset, dialogue, onAdvance }: { asset: string; dialogue: DialogueView | null; onAdvance: () => void }) {
   const url = resolveAsset(asset);
   const urls = url ? [url] : [];

@@ -113,16 +113,17 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   // The carrot comes out: only from here on is the wolf scared.
   await readLine(page, '兔妈妈从篮子里抽出一根胡萝卜，抵住了狼。', 'tap', { speaker: 'narration' });
 
-  // CG with the normal dialogue box overlaid, no portrait.
+  // CG with the normal dialogue box overlaid, portraits still shown.
   await expect(page.getByTestId('cg')).toBeVisible();
-  await expect(dialogue(page)).toHaveAttribute('data-portrait', 'none');
+  await expect(dialogue(page)).toHaveAttribute('data-portrait', 'right');
   await expect(page.getByTestId('speaker-name')).toHaveText('狼');
   await shot(page, 'mobile-07-cg');
-  await readLine(page, /里头该、该不会藏着刀吧/, 'tap', { speaker: 'wolf', portrait: 'none' });
-  await readLine(page, '你可以猜猜看。', 'tap', { portrait: 'none' });
-  await readLine(page, '听好了。这批胡萝卜我还要加工很久，才能给你们这些垃圾用上。', 'tap', { portrait: 'none' });
+  await readLine(page, /里头该、该不会藏着刀吧/, 'tap', { speaker: 'wolf', portrait: 'right' });
+  await expect(page.getByTestId('portrait')).toHaveAttribute('data-expr', 'sinister');
+  await readLine(page, '你可以猜猜看。', 'tap', { portrait: 'left' });
+  await readLine(page, '听好了。这批胡萝卜我还要加工很久，才能给你们这些垃圾用上。', 'tap', { portrait: 'left' });
   await readLine(page, '到了时候，老地方，自然有人去找你。', 'tap');
-  await readLine(page, '是、是……', 'tap', { speaker: 'wolf', portrait: 'none' });
+  await readLine(page, '是、是……', 'tap', { speaker: 'wolf', portrait: 'right' });
   await expect(page.getByTestId('cg')).toHaveCount(0);
 
   await readLine(page, '还有。你哥哥的事，你还记得吧？', 'tap', { portrait: 'left' });
