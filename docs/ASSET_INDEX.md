@@ -41,6 +41,11 @@
 | badger_police.sprites | characters/badger_police/sprites/ | 12 | Draft（2026-12-02 导入，已接入小巷巡逻；提灯未画出，待作者验收） | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | weasel.portraits | characters/weasel/portraits/ | 3 | Missing | P1 | 黄鼠狼（流浪汉）对话：差事「谁的地盘」「药要凉了」（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
 | weasel.sprites | characters/weasel/sprites/ | 12 | Missing | P1 | 黄鼠狼四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
+| mouse_townsfolk_m / _f.portraits | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ portraits/ | 2+2 | Missing | P2 | 群演田鼠居民对话；衣服用换色键平涂（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.9） |
+| mouse_townsfolk_m / _f.sprites | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ sprites/ | 12+12 | Missing | P2 | 群演田鼠居民四方向 idle + step（§2.9） |
+| boar_worker.portraits | characters/boar_worker/portraits/ | 2 | Missing | P2 | 群演野猪工人对话（§2.9） |
+| boar_worker.sprites | characters/boar_worker/sprites/ | 12 | Missing | P2 | 群演野猪工人四方向 idle + step（§2.9） |
+| pigeon.sprites | characters/pigeon/sprites/ | 20 | Missing | P2 | 群演鸽子：12 张踱步 + 8 张飞走（§2.9） |
 | ch1.tiles（鸭子家、小街、茅草屋、小巷） | scenery/ninja_tiles.png（共用图集） | — | Draft（2026-12-02 改用 Ninja Adventure 图块，CC0，待作者验收） | P0 | 第一章地图地面、建筑与家具（床、书桌、柜子、执照相框、柜台、木箱、茅草屋） |
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
