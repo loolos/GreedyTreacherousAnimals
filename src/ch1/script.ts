@@ -6,7 +6,7 @@ import type { Ch1TextId } from './text';
 import type { CharacterId } from './world';
 import type { StingId } from '../audio/cues';
 
-export type ItemId = 'goods' | 'payment';
+export type ItemId = 'goods' | 'payment' | 'medicine';
 export type Speaker = CharacterId | 'narration' | 'sfx';
 
 /** Story flags (all string-valued). */
@@ -16,6 +16,10 @@ export type FlagKey =
   | 'ch1.case_accepted'
   | 'ch1.alley_seen'
   | 'ch1.police_talked'
+  | 'ch1.met_second'
+  | 'ch1.met_third'
+  | 'ch1.weasel_stopped'
+  | 'job.errand_01'
   | 'job.goods_01'
   | 'job.goods_01.collect';
 
@@ -33,8 +37,8 @@ export type Step =
   | { readonly k: 'wait'; readonly ms: number }
   /** Branch on a flag value at the moment the step runs. */
   | { readonly k: 'ifFlag'; readonly flag: FlagKey; readonly eq: string; readonly then: Sequence; readonly else?: Sequence }
-  /** If the playable slice is complete (case accepted + job done), play the ending. */
-  | { readonly k: 'maybeEnd' }
+  /** Changes the medicine's remaining warmth (steps left) during 「药要凉了」. */
+  | { readonly k: 'heat'; readonly delta: number }
   /** A short one-shot music cue (the scene music steps aside while it plays). */
   | { readonly k: 'sting'; readonly id: StingId }
   | { readonly k: 'end' };
@@ -44,7 +48,10 @@ export type Sequence = readonly Step[];
 export type Ch1EventId =
   | 'home_intro' | 'home_bills' | 'home_fridge' | 'home_license' | 'home_bed' | 'home_roommate'
   | 'street_debt' | 'street_offer' | 'street_carrying' | 'street_pay' | 'street_done' | 'street_alley_blocked'
-  | 'thatched_brief' | 'thatched_pig' | 'thatched_cracks' | 'thatched_east'
+  | 'home_bed_case' | 'home_sleep'
+  | 'thatched_brief' | 'thatched_pig' | 'thatched_cracks' | 'thatched_medicine'
+  | 'east_second' | 'east_second_again' | 'east_third' | 'east_third_again' | 'east_third_waiting'
+  | 'east_third_pay' | 'east_third_done' | 'east_weasel' | 'east_weasel_again'
   | 'alley_enter' | 'alley_deliver' | 'alley_wolf_threat' | 'alley_wolf_beat'
   | 'alley_police' | 'alley_police_beat' | 'alley_police_again';
 
@@ -55,9 +62,37 @@ const pig = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_elde
 const wolf = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'wolf', expr, text });
 const nar = (text: Ch1TextId): Step => ({ k: 'say', who: 'narration', text });
 const cop = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'badger_police', expr, text });
+const second = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_second', expr, text });
+const third = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_third', expr, text });
+const weasel = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'weasel', expr, text });
 const TALKED: Step = { k: 'set', flag: 'ch1.police_talked', value: 'yes' };
 
+/** Steps of warmth the weasel costs when he catches the duck carrying the medicine. */
+export const WEASEL_DELAY = 4;
+
+/** Going to bed at the end of day 1: the playable part of chapter 1 ends here for now. */
 const ENDING: Sequence = [nar('end.1'), { k: 'fade', on: true }, { k: 'end' }];
+
+const ERRAND_OFFER: Sequence = [
+  third('neutral', 'east.third.offer.2'),
+  { k: 'set', flag: 'job.errand_01', value: 'offered' },
+  {
+    k: 'choice',
+    options: [
+      {
+        text: 'east.third.offer.accept',
+        then: [
+          duck('smug', 'east.third.offer.accept.1'),
+          third('neutral', 'east.third.offer.accept.2'),
+          { k: 'set', flag: 'job.errand_01', value: 'accepted' },
+          { k: 'give', item: 'medicine' },
+          { k: 'toast', text: 'ui.toast.medicine' },
+        ],
+      },
+      { text: 'east.third.offer.decline', then: [third('neutral', 'east.third.offer.decline.1')] },
+    ],
+  },
+];
 
 export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   // —— 1. 鸭子家 ——
@@ -76,6 +111,18 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   home_fridge: [nar('home.fridge')],
   home_license: [duck('neutral', 'home.license')],
   home_bed: [duck('annoyed', 'home.bed')],
+  home_bed_case: [duck('thinking', 'home.bed.case')],
+  home_sleep: [
+    duck('neutral', 'home.sleep.1'),
+    duck('thinking', 'home.sleep.2'),
+    {
+      k: 'choice',
+      options: [
+        { text: 'home.sleep.yes', then: ENDING },
+        { text: 'home.sleep.no', then: [duck('neutral', 'home.sleep.no.1')] },
+      ],
+    },
+  ],
   home_roommate: [mate('happy', 'home.roommate')],
 
   // —— 2. 小街 ——
@@ -129,7 +176,6 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     { k: 'set', flag: 'job.goods_01', value: 'done' },
     { k: 'sting', id: '10' },
     { k: 'toast', text: 'ui.toast.paid' },
-    { k: 'maybeEnd' },
   ],
   street_done: [mom('neutral', 'street.done')],
   street_alley_blocked: [duck('neutral', 'street.alley_blocked')],
@@ -158,11 +204,77 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('thinking', 'thatched.19'),
     { k: 'set', flag: 'ch1.case_accepted', value: 'yes' },
     { k: 'toast', text: 'ui.toast.case' },
-    { k: 'maybeEnd' },
   ],
   thatched_pig: [pig('angry', 'thatched.pig')],
   thatched_cracks: [duck('neutral', 'thatched.cracks')],
-  thatched_east: [duck('thinking', 'thatched.east')],
+  thatched_medicine: [
+    duck('neutral', 'thatched.medicine.1'),
+    pig('suspicious', 'thatched.medicine.2'),
+    nar('thatched.medicine.3'),
+    { k: 'take', item: 'medicine' },
+    { k: 'set', flag: 'job.errand_01', value: 'delivered' },
+    pig('angry', 'thatched.medicine.4'),
+    { k: 'toast', text: 'ui.toast.medicine_done' },
+  ],
+
+  // —— 3A. 东边路 ——
+  east_second: [
+    nar('east.second.1'),
+    second('sly', 'east.second.2'),
+    duck('neutral', 'east.second.3'),
+    second('suspicious', 'east.second.4'),
+    second('sly', 'east.second.5'),
+    duck('suspicious', 'east.second.6'),
+    second('neutral', 'east.second.7'),
+    second('sly', 'east.second.8'),
+    duck('thinking', 'east.second.9'),
+    second('nervous', 'east.second.10'),
+    duck('suspicious', 'east.second.11'),
+    second('sly', 'east.second.12'),
+    { k: 'set', flag: 'ch1.met_second', value: 'yes' },
+  ],
+  east_second_again: [second('sly', 'east.second.again')],
+  east_third: [
+    nar('east.third.1'),
+    third('neutral', 'east.third.2'),
+    duck('neutral', 'east.third.3'),
+    third('panicked', 'east.third.4'),
+    third('neutral', 'east.third.5'),
+    duck('suspicious', 'east.third.6'),
+    third('neutral', 'east.third.7'),
+    duck('thinking', 'east.third.8'),
+    third('neutral', 'east.third.9'),
+    duck('suspicious', 'east.third.10'),
+    third('neutral', 'east.third.11'),
+    { k: 'set', flag: 'ch1.met_third', value: 'yes' },
+    third('neutral', 'east.third.offer.1'),
+    ...ERRAND_OFFER,
+  ],
+  east_third_again: [third('neutral', 'east.third.again'), ...ERRAND_OFFER],
+  east_third_waiting: [third('panicked', 'east.third.waiting')],
+  east_third_pay: [
+    duck('neutral', 'east.third.pay.1'),
+    third('panicked', 'east.third.pay.2'),
+    duck('neutral', 'east.third.pay.3'),
+    third('neutral', 'east.third.pay.4'),
+    third('neutral', 'east.third.pay.5'),
+    { k: 'acorns', delta: 15 },
+    { k: 'set', flag: 'job.errand_01', value: 'done' },
+    { k: 'sting', id: '10' },
+    { k: 'toast', text: 'ui.toast.paid15' },
+  ],
+  east_third_done: [third('neutral', 'east.third.done')],
+  east_weasel: [
+    weasel('neutral', 'east.weasel.1'),
+    duck('annoyed', 'east.weasel.2'),
+    weasel('neutral', 'east.weasel.3'),
+    duck('annoyed', 'east.weasel.4'),
+    weasel('angry', 'east.weasel.5'),
+    nar('east.weasel.6'),
+    { k: 'heat', delta: -WEASEL_DELAY },
+    { k: 'toast', text: 'ui.toast.heat_lost' },
+  ],
+  east_weasel_again: [weasel('angry', 'east.weasel.again')],
 
   // —— 4. 小巷 ——
   alley_enter: [nar('alley.enter.1'), duck('worried', 'alley.enter.2')],

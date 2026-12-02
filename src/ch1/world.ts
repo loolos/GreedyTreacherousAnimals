@@ -4,15 +4,16 @@
  */
 import type { Dir, Pos } from '../domain/types';
 
-export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley';
+export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'east_road';
 
 export type Ch1Tile =
   | 'floor' | 'wall' | 'grass' | 'flowers' | 'path' | 'cobble' | 'tree' | 'bush'
-  | 'crate' | 'house' | 'shop' | 'thatch' | 'mill';
+  | 'crate' | 'house' | 'shop' | 'thatch' | 'mill' | 'woodhouse' | 'brickhouse';
 
 export const CH1_WALKABLE: Readonly<Record<Ch1Tile, boolean>> = {
   floor: true, grass: true, flowers: true, path: true, cobble: true,
   wall: false, tree: false, bush: false, crate: false, house: false, shop: false, thatch: false, mill: false,
+  woodhouse: false, brickhouse: false,
 };
 
 export type Ch1ObjectKind = 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks';
@@ -40,10 +41,12 @@ export interface Ch1Map {
   readonly exits: readonly Ch1Exit[];
 }
 
-export type CharacterId = 'duck_detective' | 'duck_roommate' | 'rabbit_mother' | 'pig_eldest' | 'wolf' | 'badger_police';
+export type CharacterId =
+  | 'duck_detective' | 'duck_roommate' | 'rabbit_mother' | 'pig_eldest' | 'pig_second' | 'pig_third'
+  | 'wolf' | 'weasel' | 'badger_police';
 
 export interface NpcPlacement {
-  readonly id: 'roommate' | 'rabbit' | 'pig_eldest' | 'wolf';
+  readonly id: 'roommate' | 'rabbit' | 'pig_eldest' | 'pig_second' | 'pig_third' | 'wolf' | 'weasel';
   readonly character: CharacterId;
   readonly scene: Ch1SceneId;
   readonly pos: Pos;
@@ -70,6 +73,8 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   S: { tile: 'shop' },
   Q: { tile: 'thatch' },
   M: { tile: 'mill' },
+  O: { tile: 'woodhouse' },
+  Z: { tile: 'brickhouse' },
   B: { tile: 'floor', object: 'bed' },
   K: { tile: 'floor', object: 'desk' },
   R: { tile: 'floor', object: 'fridge' },
@@ -138,7 +143,7 @@ const STREET = [
 ];
 
 /*
- * 茅草屋前。Q 茅草屋，X 墙缝（塞满废纸），西 E 回小街，东 E 去木头屋、砖头屋（未开放）。
+ * 茅草屋前。Q 茅草屋，X 墙缝（塞满废纸），西 E 回小街，东 E 去木头屋、砖头屋。
  *   x 0123456789
  */
 const THATCHED = [
@@ -150,6 +155,22 @@ const THATCHED = [
   'T.*..b..*T', // 5
   'Tb..*...bT', // 6
   'TTTTTTTTTT', // 7
+];
+
+/*
+ * 东边路：O 朱老二的木头屋，Z 朱老三的砖头屋，西 E 回茅草屋。
+ * 「药要凉了」时黄鼠狼蹲在 (6,3)，大路上离他一格就会被缠住；从南边绕开多走 2 步。
+ *   x 0123456789ABCD
+ */
+const EAST_ROAD = [
+  'TTTTTTTTTTTTTT', // 0
+  'TOOOOTTTZZZZTT', // 1
+  'TOOOO...ZZZZbT', // 2
+  'T.......*....T', // 3
+  'E============T', // 4
+  'T.b..........T', // 5
+  'Tb..*.bb.*..bT', // 6
+  'TTTTTTTTTTTTTT', // 7
 ];
 
 /*
@@ -180,7 +201,10 @@ export const CH1_MAPS: Readonly<Record<Ch1SceneId, Ch1Map>> = {
   ]),
   thatched: parse('thatched', THATCHED, [
     { id: 'thatched_west', pos: { x: 0, y: 4 }, to: 'street', arrive: { x: 10, y: 3 }, arriveFacing: 'left' },
-    { id: 'thatched_east', pos: { x: 9, y: 4 }, to: null, arrive: { x: 8, y: 4 }, arriveFacing: 'left' },
+    { id: 'thatched_east', pos: { x: 9, y: 4 }, to: 'east_road', arrive: { x: 1, y: 4 }, arriveFacing: 'right' },
+  ]),
+  east_road: parse('east_road', EAST_ROAD, [
+    { id: 'east_west', pos: { x: 0, y: 4 }, to: 'thatched', arrive: { x: 8, y: 4 }, arriveFacing: 'left' },
   ]),
   alley: parse('alley', ALLEY, [
     { id: 'alley_north', pos: { x: 5, y: 0 }, to: 'street', arrive: { x: 1, y: 6 }, arriveFacing: 'up' },
@@ -193,6 +217,9 @@ export const NPCS: readonly NpcPlacement[] = [
   { id: 'roommate', character: 'duck_roommate', scene: 'duck_home', pos: { x: 6, y: 4 }, facing: 'left' },
   { id: 'rabbit', character: 'rabbit_mother', scene: 'street', pos: { x: 6, y: 1 }, facing: 'down' },
   { id: 'pig_eldest', character: 'pig_eldest', scene: 'thatched', pos: { x: 4, y: 5 }, facing: 'up' },
+  { id: 'pig_second', character: 'pig_second', scene: 'east_road', pos: { x: 3, y: 3 }, facing: 'down' },
+  { id: 'pig_third', character: 'pig_third', scene: 'east_road', pos: { x: 10, y: 3 }, facing: 'down' },
+  { id: 'weasel', character: 'weasel', scene: 'east_road', pos: { x: 6, y: 3 }, facing: 'down' },
   { id: 'wolf', character: 'wolf', scene: 'alley', pos: { x: 10, y: 8 }, facing: 'up' },
 ];
 

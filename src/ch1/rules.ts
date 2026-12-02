@@ -27,6 +27,8 @@ export interface Ch1State {
   readonly items: readonly ItemId[];
   /** Turns taken inside the current stealth area (drives patrol positions). */
   readonly tick: number;
+  /** Steps of warmth the medicine has left during 「药要凉了」 (null when not carrying it). */
+  readonly heat: number | null;
   readonly ended: boolean;
 }
 
@@ -41,6 +43,7 @@ export type Ch1Effect =
   | { readonly type: 'sceneChanged'; readonly to: Ch1SceneId }
   | { readonly type: 'story'; readonly id: Ch1EventId }
   | { readonly type: 'caught' }
+  | { readonly type: 'cooled' }
   | { readonly type: 'rejected'; readonly reason: string };
 
 export interface Ch1Result {
@@ -60,6 +63,7 @@ export function newCh1Game(): Ch1State {
     acorns: START_ACORNS,
     items: [],
     tick: 0,
+    heat: null,
     ended: false,
   };
 }
@@ -67,12 +71,35 @@ export function newCh1Game(): Ch1State {
 export const job = (s: Ch1State): JobState | undefined => s.flags['job.goods_01'] as JobState | undefined;
 export const carryingGoods = (s: Ch1State): boolean => job(s) === 'accepted' && s.items.includes('goods');
 export const caseAccepted = (s: Ch1State): boolean => s.flags['ch1.case_accepted'] === 'yes';
-export const sliceComplete = (s: Ch1State): boolean => caseAccepted(s) && job(s) === 'done';
+export const errand = (s: Ch1State): JobState | undefined => s.flags['job.errand_01'] as JobState | undefined;
+export const carryingMedicine = (s: Ch1State): boolean => errand(s) === 'accepted' && s.items.includes('medicine');
+/** Day 1 can end (go to bed) once both younger brothers have been visited. */
+export const day1Done = (s: Ch1State): boolean => s.flags['ch1.met_second'] === 'yes' && s.flags['ch1.met_third'] === 'yes';
+/** The medicine went cold before it reached 朱老大. */
+export const medicineCold = (s: Ch1State): boolean => carryingMedicine(s) && (s.heat ?? 0) <= 0;
+/** A pass-or-retry challenge is running (stealth or the timed errand); 「重来」 returns to its start. */
+export const trialActive = (s: Ch1State): boolean => stealthActive(s) || carryingMedicine(s);
+
+/** Spare steps on top of the shortest route; the weasel costs more than this, the detour less. */
+export const ERRAND_SLACK = 3;
+
+const npcPos = (id: NpcPlacement['id']): Pos => NPCS.find((n) => n.id === id)!.pos;
+
+/** Shortest walk from here (on the east road) to standing next to 朱老大, plus the slack. */
+export function errandBudget(s: Ch1State): number {
+  const east = CH1_MAPS.east_road;
+  const exit = east.exits.find((e) => e.to === 'thatched')!;
+  const toExit = findCh1Path({ ...s, scene: 'east_road' }, exit.pos)?.length ?? 0;
+  const there: Ch1State = { ...s, scene: 'thatched', pos: exit.arrive };
+  const toPig = findCh1Path(there, npcPos('pig_eldest'), true)?.length ?? 0;
+  return toExit + toPig + ERRAND_SLACK;
+}
 
 // —— NPCs & patrols ——
 
 export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   if (npc.id === 'wolf') return job(s) === 'accepted' || job(s) === 'delivered';
+  if (npc.id === 'weasel') return carryingMedicine(s);
   return true;
 }
 
@@ -176,7 +203,7 @@ export function approachPos(s: Ch1State, target: string): Pos | null {
 
 function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
   switch (o.kind) {
-    case 'bed': return 'home_bed';
+    case 'bed': return day1Done(s) ? 'home_sleep' : caseAccepted(s) ? 'home_bed_case' : 'home_bed';
     case 'desk': return 'home_bills';
     case 'fridge': return 'home_fridge';
     case 'license': return 'home_license';
@@ -198,10 +225,23 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
   switch (id) {
     case 'roommate': return 'home_roommate';
     case 'rabbit': return rabbitEvent(s);
-    case 'pig_eldest': return 'thatched_pig';
+    case 'pig_eldest': return carryingMedicine(s) ? 'thatched_medicine' : 'thatched_pig';
+    case 'pig_second': return s.flags['ch1.met_second'] ? 'east_second_again' : 'east_second';
+    case 'pig_third': return thirdEvent(s);
+    case 'weasel': return 'east_weasel_again';
     case 'wolf':
       if (carryingGoods(s)) return 'alley_deliver';
       return s.flags['job.goods_01.collect'] === 'beat' ? 'alley_wolf_beat' : 'alley_wolf_threat';
+  }
+}
+
+function thirdEvent(s: Ch1State): Ch1EventId {
+  if (!s.flags['ch1.met_third']) return 'east_third';
+  switch (errand(s)) {
+    case 'accepted': return 'east_third_waiting';
+    case 'delivered': return 'east_third_pay';
+    case 'done': return 'east_third_done';
+    default: return 'east_third_again';
   }
 }
 
@@ -219,6 +259,12 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
     if (!s.flags['ch1.alley_seen']) return { id: 'alley_enter', set: 'ch1.alley_seen' };
     const wolf = NPCS.find((n) => n.id === 'wolf')!;
     if (isAdjacent(s.pos, wolf.pos)) return { id: 'alley_deliver' };
+  }
+  if (carryingMedicine(s)) {
+    if (s.scene === 'thatched' && isAdjacent(s.pos, npcPos('pig_eldest'))) return { id: 'thatched_medicine' };
+    if (s.scene === 'east_road' && !s.flags['ch1.weasel_stopped'] && isAdjacent(s.pos, npcPos('weasel'))) {
+      return { id: 'east_weasel', set: 'ch1.weasel_stopped' };
+    }
   }
   return null;
 }
@@ -250,6 +296,15 @@ function passTurn(s: Ch1State, effects: Ch1Effect[]): Ch1Result {
   return withTrigger(next, effects);
 }
 
+/** Each step while carrying the medicine costs one step of warmth. */
+const cool = (s: Ch1State): Ch1State => (carryingMedicine(s) ? { ...s, heat: (s.heat ?? 0) - 1 } : s);
+
+/** Out of warmth and not handing the medicine over right now: the errand fails. */
+function checkCold(r: Ch1Result): Ch1Result {
+  if (!medicineCold(r.state) || r.effects.some((e) => e.type === 'story')) return r;
+  return { state: r.state, effects: [...r.effects, { type: 'cooled' }] };
+}
+
 export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
   if (s.ended) return { state: s, effects: [{ type: 'rejected', reason: 'ended' }] };
   const map = CH1_MAPS[s.scene];
@@ -262,19 +317,18 @@ export function applyCh1(s: Ch1State, cmd: Ch1Command): Ch1Result {
       const target = addPos(s.pos, DIR_DELTA[cmd.dir]);
       const exit = map.exits.find((e) => posEq(e.pos, target));
       if (exit) {
-        if (exit.id === 'thatched_east') return { state: faced, effects: [{ type: 'story', id: 'thatched_east' }] };
         if (exit.id === 'street_alley' && !carryingGoods(s)) {
           return { state: faced, effects: [{ type: 'story', id: 'street_alley_blocked' }] };
         }
         const to = exit.to!;
-        const moved: Ch1State = { ...faced, scene: to, pos: exit.arrive, facing: exit.arriveFacing, tick: 0 };
-        return withTrigger(moved, [{ type: 'sceneChanged', to }]);
+        const moved: Ch1State = { ...cool(faced), scene: to, pos: exit.arrive, facing: exit.arriveFacing, tick: 0 };
+        return checkCold(withTrigger(moved, [{ type: 'sceneChanged', to }]));
       }
       if (stealthActive(s) && patrolsAt(s.scene, s.tick).some((p) => posEq(p.pos, target))) {
         return { state: faced, effects: [{ type: 'caught' }] };
       }
       if (!walkable(s, target)) return { state: faced, effects: [{ type: 'bumped' }] };
-      return passTurn({ ...faced, pos: target }, [{ type: 'moved' }]);
+      return checkCold(passTurn(cool({ ...faced, pos: target }), [{ type: 'moved' }]));
     }
 
     case 'interact': {
@@ -303,10 +357,15 @@ export function applyStoryStep(s: Ch1State, step: Step): Ch1State {
       return { ...s, flags: { ...s.flags, [step.flag]: step.value } };
     case 'acorns':
       return { ...s, acorns: s.acorns + step.delta };
-    case 'give':
-      return s.items.includes(step.item) ? s : { ...s, items: [...s.items, step.item] };
+    case 'give': {
+      if (s.items.includes(step.item)) return s;
+      const given = { ...s, items: [...s.items, step.item] };
+      return step.item === 'medicine' ? { ...given, heat: errandBudget(given) } : given;
+    }
     case 'take':
-      return { ...s, items: s.items.filter((i) => i !== step.item) };
+      return { ...s, items: s.items.filter((i) => i !== step.item), heat: step.item === 'medicine' ? null : s.heat };
+    case 'heat':
+      return s.heat === null ? s : { ...s, heat: s.heat + step.delta };
     case 'end':
       return { ...s, ended: true };
     default:
@@ -327,15 +386,18 @@ export function adjacentTargets(s: Ch1State): string[] {
 }
 
 export type Ch1HintId =
-  | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return' | 'hint.try_job';
+  | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return'
+  | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep';
 
 export function currentHint(s: Ch1State): Ch1HintId | null {
   if (s.ended) return null;
+  if (carryingMedicine(s)) return 'hint.errand';
   if (carryingGoods(s)) return s.scene === 'alley' ? 'hint.stealth' : 'hint.job_deliver';
   if (job(s) === 'delivered') return 'hint.job_return';
+  if (errand(s) === 'delivered') return 'hint.errand_return';
   if (!caseAccepted(s)) return s.scene === 'duck_home' ? 'hint.leave_home' : 'hint.go_thatched';
-  if (job(s) !== 'done') return 'hint.try_job';
-  return null;
+  if (!day1Done(s)) return 'hint.go_brothers';
+  return 'hint.sleep';
 }
 
 /** BFS path (excluding start, including goal) over walkable tiles; null if unreachable. */

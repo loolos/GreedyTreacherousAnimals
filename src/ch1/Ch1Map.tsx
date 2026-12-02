@@ -40,7 +40,10 @@ const GLYPH: Record<CharacterId, string> = {
   duck_roommate: '🦆',
   rabbit_mother: '🐰',
   pig_eldest: '🐷',
+  pig_second: '🐷',
+  pig_third: '🐷',
   wolf: '🐺',
+  weasel: '🦦',
   badger_police: '獾',
 };
 

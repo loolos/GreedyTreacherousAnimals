@@ -10,7 +10,7 @@ const VERSION = 1;
 
 const SCENES = Object.keys(CH1_MAPS) as Ch1SceneId[];
 const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right'];
-const ITEMS = ['goods', 'payment'];
+const ITEMS = ['goods', 'payment', 'medicine'];
 
 export function serializeCh1(s: Ch1State): string {
   return JSON.stringify({ schemaVersion: VERSION, savedAt: new Date().toISOString(), state: s });
@@ -29,6 +29,7 @@ export function deserializeCh1(raw: string | null): Ch1State | null {
     if (!pos || !Number.isInteger(pos.x) || !Number.isInteger(pos.y) || !tileWalkable(CH1_MAPS[scene], pos)) return null;
     if (typeof s.acorns !== 'number' || !Array.isArray(s.items) || !s.items.every((i) => ITEMS.includes(i))) return null;
     if (!s.flags || typeof s.flags !== 'object') return null;
+    const heat = typeof s.heat === 'number' && Number.isInteger(s.heat) ? s.heat : null;
     if (!Object.values(s.flags).every((v) => typeof v === 'string')) return null;
     return {
       scene,
@@ -38,6 +39,7 @@ export function deserializeCh1(raw: string | null): Ch1State | null {
       acorns: s.acorns,
       items: [...s.items],
       tick: 0,
+      heat,
       ended: s.ended === true,
     };
   } catch {

@@ -10,12 +10,13 @@ import {
   newCh1Game,
   patrolRoute,
   patrolsAt,
-  sliceComplete,
+  medicineCold,
+  ERRAND_SLACK,
   stealthActive,
   type Ch1Effect,
   type Ch1State,
 } from '../../src/ch1/rules';
-import { CH1_SEQUENCES, ENDING, type Ch1EventId, type Sequence, type Step } from '../../src/ch1/script';
+import { CH1_SEQUENCES, WEASEL_DELAY, type Ch1EventId, type Sequence, type Step } from '../../src/ch1/script';
 import { deserializeCh1, serializeCh1 } from '../../src/ch1/save';
 import { ch1ZhCN, t1 } from '../../src/ch1/text';
 import { ALLEY_PATROLS, CH1_MAPS } from '../../src/ch1/world';
@@ -31,9 +32,6 @@ function play(s: Ch1State, seq: Sequence, choices: number[]): Ch1State {
         return;
       case 'ifFlag':
         (cur.flags[step.flag] === step.eq ? step.then : (step.else ?? [])).forEach(exec);
-        return;
-      case 'maybeEnd':
-        if (sliceComplete(cur)) ENDING.forEach(exec);
         return;
       default:
         cur = applyStoryStep(cur, step);
@@ -135,7 +133,7 @@ describe('chapter 1 opening', () => {
     expect(out.flags['ch1.debt_seen']).toBe('yes');
   });
 
-  it('blocks the alley without goods and the road past the thatched house', () => {
+  it('blocks the alley without goods; past the thatched house the road leads east', () => {
     let s = walk(start(), { x: 4, y: 7 });
     s = walk(s, { x: 1, y: 6 });
     const r = applyCh1(s, { type: 'step', dir: 'down' });
@@ -143,8 +141,9 @@ describe('chapter 1 opening', () => {
     s = walk(s, { x: 11, y: 3 });
     expect(s.scene).toBe('thatched');
     expect(s.flags['ch1.case_accepted']).toBe('yes');
-    s = walk(s, { x: 8, y: 4 });
-    expect(applyCh1(s, { type: 'step', dir: 'right' }).effects).toEqual([{ type: 'story', id: 'thatched_east' }]);
+    s = walk(s, { x: 9, y: 4 });
+    expect(s.scene).toBe('east_road');
+    expect(currentHint(s)).toBe('hint.go_brothers');
   });
 });
 
@@ -199,9 +198,9 @@ describe('老主顾的货', () => {
       expect(b.flags['job.goods_01']).toBe('done');
       expect(b.acorns).toBe(25);
       expect(b.items).toEqual([]);
-      expect(b.ended).toBe(false); // case not taken yet
       b = walk(b, { x: 11, y: 3 });
-      expect(b.ended).toBe(true);
+      expect(b.flags['ch1.case_accepted']).toBe('yes');
+      expect(b.ended).toBe(false); // the day only ends in bed
     }
   });
 });
@@ -252,5 +251,103 @@ describe('badger police after the delivery', () => {
   it('walking up to them with the goods still on you fails the job', () => {
     const s: Ch1State = { ...afterDelivery('threat'), flags: { 'ch1.alley_seen': 'yes', 'job.goods_01': 'accepted' }, items: ['goods'], pos: { x: 1, y: 4 } };
     expect(applyCh1(s, { type: 'interact', target: 'badger_1' }).effects).toEqual([{ type: 'caught' }]);
+  });
+});
+
+/** From the start to the east road with the case taken. */
+const toEastRoad = (): Ch1State => {
+  let s = walk(start(), { x: 4, y: 7 });
+  s = walk(s, { x: 11, y: 3 });
+  return walk(s, { x: 9, y: 4 });
+};
+
+describe('day 1: the brothers and going to bed', () => {
+  it('bed refuses until both brothers are met, then sleeping ends the day', () => {
+    let s = toEastRoad();
+    s = walk(s, { x: 3, y: 3 }, true);
+    s = act(s, { type: 'interact', target: 'pig_second' }).s;
+    expect(s.flags['ch1.met_second']).toBe('yes');
+    expect(applyCh1(s, { type: 'interact', target: 'pig_second' }).effects).toEqual([{ type: 'story', id: 'east_second_again' }]);
+    // Home before meeting 老三: bed says not yet.
+    let h = walk(walk(walk(s, { x: 0, y: 4 }), { x: 0, y: 4 }), { x: 2, y: 1 });
+    expect(h.scene).toBe('duck_home');
+    h = walk(h, { x: 1, y: 1 }, true);
+    expect(applyCh1(h, { type: 'interact', target: 'bed_1' }).effects).toEqual([{ type: 'story', id: 'home_bed_case' }]);
+    // Meet 老三 (decline the errand), then sleep.
+    s = walk(s, { x: 10, y: 3 }, true);
+    s = act(s, { type: 'interact', target: 'pig_third' }, [1]).s;
+    expect(s.flags['ch1.met_third']).toBe('yes');
+    expect(s.flags['job.errand_01']).toBe('offered');
+    expect(currentHint(s)).toBe('hint.sleep');
+    h = walk(walk(walk(s, { x: 0, y: 4 }), { x: 0, y: 4 }), { x: 2, y: 1 });
+    h = walk(h, { x: 1, y: 1 }, true);
+    const stay = act(h, { type: 'interact', target: 'bed_1' }, [1]).s;
+    expect(stay.ended).toBe(false);
+    const slept = act(h, { type: 'interact', target: 'bed_1' }, [0]).s;
+    expect(slept.ended).toBe(true);
+  });
+});
+
+describe('药要凉了', () => {
+  const accepted = (): Ch1State => {
+    let s = walk(toEastRoad(), { x: 10, y: 4 });
+    s = act(s, { type: 'interact', target: 'pig_third' }, [0]).s;
+    expect(s.items).toEqual(['medicine']);
+    expect(currentHint(s)).toBe('hint.errand');
+    return s;
+  };
+
+  /** Walks a list of tiles one step at a time, collecting effects. */
+  const route = (s: Ch1State, tiles: Pos[]) => {
+    let cur = s;
+    const fx: Ch1Effect[] = [];
+    for (const p of tiles) {
+      const r = act(cur, { type: 'step', dir: dirBetween(cur.pos, p) });
+      cur = r.s;
+      fx.push(...r.fx);
+      if (r.fx.some((e) => e.type === 'cooled') || medicineCold(cur)) return { s: cur, fx, cold: true };
+    }
+    return { s: cur, fx, cold: false };
+  };
+  const roadTo = (fromX: number, toX: number) =>
+    Array.from({ length: fromX - toX }, (_, i) => ({ x: fromX - 1 - i, y: 4 }));
+  const thatchedLeg = [{ x: 7, y: 4 }, { x: 6, y: 4 }, { x: 5, y: 4 }, { x: 4, y: 4 }];
+
+  it('the budget is the shortest route plus the slack, and the weasel costs more than the slack', () => {
+    const s = accepted();
+    expect(s.heat).toBe(10 + 4 + ERRAND_SLACK);
+    expect(WEASEL_DELAY).toBeGreaterThan(ERRAND_SLACK);
+  });
+
+  it('straight down the road the weasel holds the duck up and the medicine goes cold', () => {
+    const r = route(accepted(), [...roadTo(10, 0), ...thatchedLeg]);
+    expect(r.fx).toContainEqual({ type: 'story', id: 'east_weasel' });
+    expect(r.cold).toBe(true);
+  });
+
+  it('going round the weasel gets it there warm; 朱老大 drinks it and 老三 pays 15', () => {
+    const detour = [
+      ...roadTo(10, 7),
+      { x: 7, y: 5 }, { x: 6, y: 5 }, { x: 5, y: 5 }, { x: 5, y: 4 },
+      ...roadTo(5, 0),
+    ];
+    const r = route(accepted(), [...detour, ...thatchedLeg]);
+    expect(r.cold).toBe(false);
+    expect(r.fx).not.toContainEqual({ type: 'story', id: 'east_weasel' });
+    expect(r.fx).toContainEqual({ type: 'story', id: 'thatched_medicine' });
+    let s = r.s;
+    expect(s.flags['job.errand_01']).toBe('delivered');
+    expect(s.items).toEqual([]);
+    expect(s.heat).toBeNull();
+    expect(currentHint(s)).toBe('hint.errand_return');
+    s = walk(walk(s, { x: 9, y: 4 }), { x: 10, y: 3 }, true);
+    s = act(s, { type: 'interact', target: 'pig_third' }).s;
+    expect(s.flags['job.errand_01']).toBe('done');
+    expect(s.acorns).toBe(5 + 15);
+  });
+
+  it('saves the remaining warmth', () => {
+    const s = accepted();
+    expect(deserializeCh1(serializeCh1(s))?.heat).toBe(s.heat);
   });
 });

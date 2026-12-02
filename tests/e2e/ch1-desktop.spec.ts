@@ -55,7 +55,7 @@ function alleySolution(): ('up' | 'down' | 'left' | 'right' | 'wait')[] {
 
 const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', wait: 'q' } as const;
 
-test('chapter 1 slice: opening, the job, getting caught, retry, delivery and ending', async ({ page }) => {
+test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the brothers and bed', async ({ page }) => {
   await page.goto('./?chapter=1');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -123,12 +123,94 @@ test('chapter 1 slice: opening, the job, getting caught, retry, delivery and end
   await skip(page);
   await expect(page.getByTestId('acorns')).toContainText('25');
 
-  // 6. Thatched house: the case; slice ends.
+  // 6. Thatched house: the case.
   await walkTo(page, 11, 3);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
   await expect(dialogue(page)).toBeVisible();
   await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('往东走，去木头屋见朱老二，砖头屋见朱老三。');
+
+  // 7. East road: 老二, then 老三 (decline the errand for now).
+  await walkTo(page, 9, 4);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'east_road', { timeout: 15000 });
+  await walkTo(page, 3, 3);
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'narration', { timeout: 8000 });
+  await skip(page);
+  await walkTo(page, 10, 3);
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await expect(page.getByTestId('choices')).toBeVisible();
+  await shot(page, 'ch1-04-third');
+  await page.getByTestId('choice-1').click();
+  await skip(page);
+  await expect(page.getByTestId('hint')).toHaveText('该见的都见了。回家睡觉，或者先去接点活儿。');
+
+  // 8. Home to bed: day 1 ends.
+  await walkTo(page, 0, 4);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await walkTo(page, 0, 4);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
+  await walkTo(page, 2, 1);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 15000 });
+  await walkTo(page, 1, 1);
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  await skip(page);
+  await page.getByTestId('choice-0').click();
+  await skip(page);
   await expect(page.getByTestId('ch1-end')).toBeVisible({ timeout: 8000 });
   await expect(page.getByTestId('ch1-tbc')).toHaveText('未完待续');
-  await shot(page, 'ch1-04-end');
+  await shot(page, 'ch1-05-end');
+});
+
+test('药要凉了: the weasel makes the medicine go cold; retry and go round him', async ({ page }) => {
+  await page.goto('./?chapter=1');
+  const state: Ch1State = {
+    ...newCh1Game(),
+    scene: 'east_road',
+    pos: { x: 10, y: 4 },
+    facing: 'up',
+    flags: { 'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.case_accepted': 'yes', 'ch1.met_second': 'yes' },
+  };
+  await page.evaluate((s) => {
+    localStorage.clear();
+    localStorage.setItem('gta.ch1.save', JSON.stringify({ schemaVersion: 1, savedAt: new Date().toISOString(), state: s }));
+  }, state);
+  await page.reload();
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'east_road');
+
+  // Accept the errand from 老三.
+  await page.keyboard.press('e');
+  await skip(page);
+  await page.getByTestId('choice-0').click();
+  await skip(page);
+  await expect(page.getByTestId('heat')).toContainText('17');
+
+  // Straight down the road: the weasel stops the duck, then the medicine goes cold.
+  await walkTo(page, 0, 4);
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'weasel', { timeout: 8000 });
+  await skip(page);
+  await walkTo(page, 0, 4);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await walkTo(page, 4, 4);
+  await expect(page.getByTestId('fail')).toBeVisible({ timeout: 8000 });
+  await expect(page.getByTestId('fail')).toContainText('药凉了');
+  await shot(page, 'ch1-06-cold');
+  await page.getByTestId('retry').click();
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'east_road');
+  await expect(page.getByTestId('heat')).toContainText('17');
+
+  // Round the weasel to the south.
+  const keys = ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowUp'];
+  for (const k of keys) {
+    await page.keyboard.press(k);
+    await page.waitForTimeout(260);
+  }
+  await expectAt(page, 5, 4);
+  await walkTo(page, 0, 4);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await walkTo(page, 4, 4);
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'duck_detective', { timeout: 8000 });
+  await skip(page);
+  await expect(page.getByTestId('fail')).toBeHidden();
+  await expect(page.getByTestId('hint')).toHaveText('回砖头屋找朱老三领报酬。');
 });

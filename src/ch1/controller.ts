@@ -11,14 +11,15 @@ import {
   approachPos,
   checkAutoTrigger,
   findCh1Path,
+  medicineCold,
   npcsIn,
   patrolsAt,
-  sliceComplete,
   stealthActive,
+  trialActive,
   type Ch1Command,
   type Ch1State,
 } from './rules';
-import { CH1_SEQUENCES, ENDING, type Ch1EventId, type Sequence, type Speaker, type Step } from './script';
+import { CH1_SEQUENCES, type Ch1EventId, type Sequence, type Speaker, type Step } from './script';
 import { saveCh1 } from './save';
 import { music } from '../audio/music';
 import { t1, type Ch1TextId } from './text';
@@ -43,6 +44,8 @@ export interface Ch1View {
   readonly toast: Ch1TextId | null;
   readonly fade: boolean;
   readonly failed: boolean;
+  /** Why the current attempt failed: seen by the police, or the medicine went cold. */
+  readonly failReason: 'caught' | 'cold';
   readonly tapMarker: Pos | null;
   readonly stepMs: number;
 }
@@ -84,10 +87,11 @@ export class Ch1Controller {
       toast: null,
       fade: initial.ended,
       failed: false,
+      failReason: 'caught',
       tapMarker: null,
       stepMs: reduced ? 0 : STEP_MS,
     };
-    if (stealthActive(initial)) this.checkpoint = initial;
+    if (trialActive(initial)) this.checkpoint = initial;
   }
 
   subscribe = (fn: () => void): (() => void) => {
@@ -121,9 +125,11 @@ export class Ch1Controller {
     const patch: { -readonly [K in keyof Ch1View]?: Ch1View[K] } = { game, camera: game.pos };
     if (prev.scene !== game.scene) {
       patch.sceneKey = this.view.sceneKey + 1;
-      this.checkpoint = stealthActive(game) ? game : null;
+      // A stealth area restarts at its entrance; the errand restarts where the medicine was handed over.
+      if (stealthActive(game)) this.checkpoint = game;
     }
-    if (!stealthActive(game)) this.checkpoint = null;
+    if (!trialActive(game)) this.checkpoint = null;
+    else if (!this.checkpoint) this.checkpoint = game;
     this.set(patch);
     if (!this.view.busy) this.persist();
   }
@@ -138,18 +144,19 @@ export class Ch1Controller {
     if (r.state !== this.view.game) this.setGame(r.state);
     for (const e of r.effects) {
       if (e.type === 'story') this.queueStory(e.id);
-      if (e.type === 'caught') this.fail();
+      if (e.type === 'caught') this.fail('caught');
+      if (e.type === 'cooled') this.fail('cold');
     }
     return r;
   }
 
-  private fail() {
+  private fail(reason: Ch1View['failReason']) {
     this.path = [];
     this.heldDir = null;
     this.pendingInteract = null;
     this.stopTicker();
     music.playSting('09');
-    this.set({ failed: true, tapMarker: null });
+    this.set({ failed: true, failReason: reason, tapMarker: null });
   }
 
   /** 「重来」: back to where this stealth attempt started. */
@@ -315,6 +322,7 @@ export class Ch1Controller {
     const r = checkAutoTrigger(this.view.game);
     this.setGame(r.state);
     this.persist();
+    if (medicineCold(this.view.game)) return this.fail('cold');
     for (const e of r.effects) if (e.type === 'story') this.queueStory(e.id);
   }
 
@@ -365,9 +373,6 @@ export class Ch1Controller {
       }
       case 'ifFlag':
         return this.run(this.view.game.flags[step.flag] === step.eq ? step.then : (step.else ?? []));
-      case 'maybeEnd':
-        if (sliceComplete(this.view.game)) return this.run(ENDING);
-        return;
       case 'toast':
         this.showToast(step.text);
         return;
