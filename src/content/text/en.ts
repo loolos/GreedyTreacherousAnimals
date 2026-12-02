@@ -14,6 +14,8 @@ export const en: Record<TextId, string> = {
   'ui.start.chapter1_continue': 'Continue Chapter 1',
   'ui.start.chapter1_new': 'Chapter 1 from the start',
   'ui.start.corrupt': 'Your save is damaged and cannot be continued. Tap “Start” to begin again.',
+  'ui.viewer.open': 'View the full picture',
+  'ui.viewer.close': 'Close the picture',
   'ui.cg.reset': 'Reset the picture',
   'ui.cg.hint': 'Pinch to zoom, drag to look around',
   'ui.menu.open': 'Menu',

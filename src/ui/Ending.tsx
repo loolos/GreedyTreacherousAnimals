@@ -1,5 +1,7 @@
 import { resolveAsset } from '../assets/resolver';
 import { t } from '../content/text';
+import { useState } from 'react';
+import { ImageViewer } from './ImageViewer';
 import { MusicToggle } from './MusicToggle';
 
 /**
@@ -11,16 +13,20 @@ export function Ending({ onRestart, onChapter1 }: { onRestart: () => void; onCha
   const full = t('ui.ending.title');
   const words = full.split(' ');
   const poster = resolveAsset('cover.gta_grid');
+  const [viewing, setViewing] = useState(false);
   return (
     <div className={`ending${poster ? ' ending-has-poster' : ''}`} data-testid="ending">
       {poster && (
         <>
           <div className="ending-backdrop" aria-hidden="true" style={{ backgroundImage: `url("${poster}")` }} />
           <div className="ending-poster-wrap">
-            <img className="ending-poster" src={poster} alt="" aria-hidden="true" draggable={false} />
+            <button className="ending-poster-btn" data-testid="ending-poster" aria-label={t('ui.viewer.open')} onClick={() => setViewing(true)}>
+              <img className="ending-poster" src={poster} alt="" aria-hidden="true" draggable={false} />
+            </button>
           </div>
         </>
       )}
+      {viewing && poster && <ImageViewer url={poster} onClose={() => setViewing(false)} />}
       <MusicToggle floating />
       <div className="ending-text">
         <h1 className="ending-title fade-step s1" data-testid="ending-title" aria-label={full}>

@@ -13,6 +13,13 @@ test('desktop keyboard playthrough (WASD / arrows + E / Space / Enter)', async (
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await shot(page, 'desktop-01-start');
+  // The cover can be looked at whole.
+  await page.getByTestId('view-cover').click();
+  await expect(page.getByTestId('image-viewer')).toBeVisible();
+  await page.mouse.wheel(0, -300);
+  await expect(page.getByTestId('cg-frame')).not.toHaveAttribute('data-zoom', '1.00');
+  await page.getByTestId('image-viewer-close').click();
+  await expect(page.getByTestId('image-viewer')).toHaveCount(0);
   await page.getByTestId('btn-new').click();
   await readLine(page, '森林边上，太阳快落山了。', 'key');
   await readLine(page, '天快黑了。收完这三垄，就回家给孩子们做饭。', 'key');
@@ -64,6 +71,11 @@ test('desktop keyboard playthrough (WASD / arrows + E / Space / Enter)', async (
   await expect(page.getByTestId('ending-restart')).toHaveCSS('opacity', '0');
   await expect(page.getByTestId('ending-restart')).toHaveCSS('opacity', '1', { timeout: 10_000 });
   await expect(page.getByTestId('ending-chapter1')).toBeVisible();
+  // The poster opens full screen (zoomable) and closes again.
+  await page.getByTestId('ending-poster').click();
+  await expect(page.getByTestId('image-viewer')).toBeVisible();
+  await page.getByTestId('image-viewer-close').click();
+  await expect(page.getByTestId('image-viewer')).toHaveCount(0);
   await shot(page, 'desktop-05-ending');
   await page.getByTestId('ending-restart').click();
   await expect(page.getByTestId('dialogue-text')).toBeVisible();
