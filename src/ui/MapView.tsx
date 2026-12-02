@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
-import { resolvePortrait } from '../assets/resolver';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { resolvePortrait, resolveSprite, spriteUrls, type SpriteFrame } from '../assets/resolver';
 import type { GameState } from '../domain/state';
 import type { MapObject, Pos, SceneMap } from '../domain/types';
 import { DOOR_POS, HOUSE_RECT } from '../content/maps/world';
@@ -190,10 +190,41 @@ function House({ open, T, voices }: { open: boolean; T: number; voices: boolean 
   );
 }
 
+/**
+ * Walk frame for an actor: each tile step shows one step pose, then returns to idle,
+ * so consecutive steps play idle, step_left, idle, step_right (CHARACTER_ASSET_SPEC).
+ */
+function useWalkFrame(actor: ActorView, ms: number): SpriteFrame {
+  const [frame, setFrame] = useState<SpriteFrame>('idle');
+  const steps = useRef(0);
+  const last = useRef(actor.pos);
+  useEffect(() => {
+    const prev = last.current;
+    last.current = actor.pos;
+    if (prev.x === actor.pos.x && prev.y === actor.pos.y) return;
+    // Teleports (scene change, cutscene jumps) and reduced motion don't animate.
+    if (!ms || Math.abs(prev.x - actor.pos.x) + Math.abs(prev.y - actor.pos.y) !== 1) {
+      setFrame('idle');
+      return;
+    }
+    steps.current += 1;
+    setFrame(steps.current % 2 ? 'step_left' : 'step_right');
+    const timer = setTimeout(() => setFrame('idle'), Math.max(60, ms * 0.6));
+    return () => clearTimeout(timer);
+  }, [actor.pos, ms]);
+  return frame;
+}
+
 function Token({
   actor, character, expr, T, ms, label,
 }: { actor: ActorView; character: string; expr: string; T: number; ms: number; label: string }) {
-  const p = resolvePortrait(character, expr);
+  const frame = useWalkFrame(actor, ms);
+  const sprite = resolveSprite(character, actor.facing, frame);
+  const [spriteFailed, setSpriteFailed] = useState(false);
+  useEffect(() => {
+    for (const url of spriteUrls(character)) new Image().src = url;
+  }, [character]);
+
   const style: CSSProperties = {
     width: T,
     height: T,
@@ -201,8 +232,27 @@ function Token({
     transition: ms ? `transform ${ms}ms linear, opacity 400ms ease` : 'none',
     opacity: actor.hidden ? 0 : 1,
   };
+  const common = {
+    style,
+    'data-testid': `token-${character}`,
+    'data-x': actor.pos.x,
+    'data-y': actor.pos.y,
+    'data-hidden': actor.hidden,
+  };
+
+  if (sprite && !spriteFailed) {
+    return (
+      <div className={`token token-sprite token-${character} facing-${actor.facing}`} data-frame={frame} {...common}>
+        <div className="token-shadow" />
+        <img className="token-sprite-img" src={sprite} alt={label} draggable={false} onError={() => setSpriteFailed(true)} />
+      </div>
+    );
+  }
+
+  // No map sprite yet (e.g. wolf): round portrait token with a facing arrow (GAME_DESIGN §10A).
+  const p = resolvePortrait(character, expr);
   return (
-    <div className={`token token-${character} facing-${actor.facing}`} style={style} data-testid={`token-${character}`} data-x={actor.pos.x} data-y={actor.pos.y} data-hidden={actor.hidden}>
+    <div className={`token token-${character} facing-${actor.facing}`} {...common}>
       <div className="token-shadow" />
       <div className="token-dir" />
       <div className="token-face">
