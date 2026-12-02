@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './fixtures';
 import { startBrawl, type BrawlCommand } from '../../src/ch1/brawl';
 import { applyCh1, brawlSetup, newCh1Game, type Ch1State } from '../../src/ch1/rules';
-import { solveBrawl } from '../unit/brawlSolver';
+import { solveBrawl, stallBrawl } from '../unit/brawlSolver';
 import { shot } from './helpers';
 
 const dialogue = (page: Page) => page.getByTestId('dialogue');
@@ -77,6 +77,12 @@ async function fight(page: Page, game: Ch1State, id: 'wolf_alley' | 'bridge' | '
   const moves = solveBrawl(startBrawl(brawlSetup(game, id)));
   if (!moves) throw new Error('fight not solvable');
   await expect(page.getByTestId('hp')).toBeVisible({ timeout: 8000 });
+  // The save's first fight opens with the how-to popup.
+  const tutorial = page.getByTestId('brawl-tutorial');
+  if (await tutorial.isVisible()) {
+    await shot(page, 'ch1-brawl-tutorial');
+    await page.getByTestId('brawl-tutorial-ok').click();
+  }
   for (const m of moves as BrawlCommand[]) {
     const before = await page.getByTestId('map').getAttribute('data-beat');
     await page.keyboard.press(m.type === 'wait' ? 'q' : m.type === 'step' ? KEYS[m.dir] : 'q');
@@ -318,6 +324,31 @@ test('汤要凉了: dawdling lets the soup go cold; retry and fight the weasel o
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'weasel', { timeout: 8000 });
   await skip(page);
   await expect(page.getByTestId('choices')).toBeVisible();
+  await page.getByTestId('choice-0').click();
+  await skip(page);
+
+  // Brawling too long cools the soup as well: stall until it fails, then retry from the errand start.
+  await page.getByTestId('brawl-tutorial-ok').click();
+  {
+    const x0 = Number(await player(page).getAttribute('data-x'));
+    const y0 = Number(await player(page).getAttribute('data-y'));
+    const g = { ...state, pos: { x: x0, y: y0 }, items: ['medicine' as const], flags: { ...state.flags, 'job.errand_01': 'accepted' } };
+    const stall = stallBrawl(startBrawl(brawlSetup(g, 'weasel_yard')), 30);
+    if (!stall) throw new Error('cannot stall the weasel fight');
+    for (const m of stall) {
+      if (await page.getByTestId('fail').isVisible()) break;
+      const before = await page.getByTestId('map').getAttribute('data-beat');
+      await page.keyboard.press(m.type === 'step' ? KEYS[m.dir] : 'q');
+      await expect(page.getByTestId('map')).not.toHaveAttribute('data-beat', before ?? '', { timeout: 3000 });
+    }
+  }
+  await expect(page.getByTestId('fail')).toContainText('汤凉了');
+  await page.getByTestId('retry').click();
+  await expect(page.getByTestId('hp')).toBeHidden({ timeout: 8000 });
+  await expect(page.getByTestId('heat')).toContainText('16');
+  await walkTo(page, 4, 4);
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'weasel', { timeout: 8000 });
+  await skip(page);
   await page.getByTestId('choice-0').click();
   await skip(page);
   const x = Number(await player(page).getAttribute('data-x'));

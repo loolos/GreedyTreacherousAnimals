@@ -308,6 +308,22 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
           </div>
         </div>
       )}
+      {view.brawlTutorial && (
+        <div className="modal-backdrop" data-testid="brawl-tutorial-backdrop">
+          <div className="modal c1-tutorial" role="dialog" aria-modal="true" data-testid="brawl-tutorial">
+            <h2 className="modal-title">{t1('ui.tutorial.title')}</h2>
+            <ul className="c1-tutorial-list">
+              {(['ui.tutorial.push', 'ui.tutorial.wall', 'ui.tutorial.nerve', 'ui.tutorial.red', 'ui.tutorial.hp', 'ui.tutorial.items'] as const).map((id) => (
+                <li key={id}>{t1(id)}</li>
+              ))}
+              {game.heat !== null && <li className="c1-tutorial-warn">{t1('ui.tutorial.soup')}</li>}
+            </ul>
+            <button className="btn" data-testid="brawl-tutorial-ok" onClick={() => ctrl.closeBrawlTutorial()}>
+              {t1('ui.tutorial.ok')}
+            </button>
+          </div>
+        </div>
+      )}
       {menuOpen && (
         <div className="modal-backdrop" onClick={() => { setMenuOpen(false); setNotesOpen(false); }}>
           <div className={notesOpen ? 'modal c1-notes' : 'modal'} role="dialog" aria-modal="true" data-testid="menu" onClick={(e) => e.stopPropagation()}>

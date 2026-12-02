@@ -25,6 +25,8 @@ export type FlagKey =
   /** The weasel has hold of the duck on the errand ('yes' until fought off or slipped). */
   | 'ch1.weasel_cling'
   | 'ch1.weasel_beaten'
+  /** The first-fight how-to popup has been shown in this save. */
+  | 'ch1.brawl_tutorial'
   | 'job.errand_01'
   | 'job.clear_01'
   | 'job.goods_01'
@@ -107,6 +109,8 @@ const TALKED: Step = { k: 'set', flag: 'ch1.police_talked', value: 'yes' };
 
 /** Steps of warmth lost each time the duck fails to slip away from the weasel, and for fighting him. */
 export const WEASEL_DELAY = 2;
+/** Extra warmth when the weasel fight starts; every fight turn then costs one. The quickest win takes 6 turns. */
+export const WEASEL_FIGHT_ALLOWANCE = 8;
 /** Chance that trying to slip past the weasel works (作者 2026-12-02：躲开有 60% 会失败). */
 export const DODGE_CHANCE = 0.4;
 
@@ -119,13 +123,13 @@ const WEASEL_CHOICE: Sequence = [
         text: 'east.weasel.choice.fight',
         then: [
           duck('annoyed', 'east.weasel.fight.1'),
+          // 打架时每一回合汤都凉一点（作者 2026-12-02：缠斗太久也会失败）；开打先给一点余量。
+          { k: 'heat', delta: WEASEL_FIGHT_ALLOWANCE },
           { k: 'brawl', id: 'weasel_yard' },
           weasel('fearful', 'east.weasel.fight.2'),
           nar('east.weasel.fight.3'),
           { k: 'set', flag: 'ch1.weasel_cling', value: 'no' },
           { k: 'set', flag: 'ch1.weasel_beaten', value: 'yes' },
-          { k: 'heat', delta: -WEASEL_DELAY },
-          { k: 'toast', text: 'ui.toast.heat_lost' },
         ],
       },
       {
