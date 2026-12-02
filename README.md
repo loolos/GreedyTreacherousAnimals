@@ -2,12 +2,27 @@
 
 > Small animals. Big crimes.
 
-一款单人、俯视角、走格子、回合制的森林动物叙事 RPG。世界外表是温馨的水彩童话，内里却充满贪婪、背叛与黑色幽默。玩家扮演拥有固定身份、动机与秘密的动物，沿其个人故事探索森林；以序章“小兔子乖乖”开场——表面慈爱的兔妈妈，其实另有一门见不得光的生意。当前里程碑只做序章（田地与兔子家门前两个场景）；首版的其余地图和第一章在序章完成后再设计。
+### ▶ [在线试玩序章「小兔子乖乖」](https://loolos.github.io/GreedyTreacherousAnimals/)
+
+https://loolos.github.io/GreedyTreacherousAnimals/ ，手机和电脑浏览器都能玩，无需安装，进度自动保存在本机浏览器里。
+
+## 这是什么游戏
+一款单人、俯视角、走格子的森林动物叙事 RPG。世界外表是温馨的水彩童话，内里却充满贪婪、背叛与黑色幽默。玩家扮演拥有固定身份、动机与秘密的动物，沿着各自的故事探索森林。
+
+游戏以序章「小兔子乖乖」开场：表面慈爱的兔妈妈在傍晚收完胡萝卜回家，却发现一只狼正堵在自家门口……她其实另有一门见不得光的生意。
 
 ## 当前状态
-**P1 序章「小兔子乖乖」已实现**（待作者验收）：田地与兔子家门前两个场景，从第一幕玩到「未完待续」。地图图块、地图小人与物品图标为占位，对话头像与 CG 使用现有 Draft 素材。序章之外的内容尚未设计。
+- **序章已可玩**（待作者验收）：田地与兔子家门前两个场景，三幕剧情，从开场一直玩到「未完待续」，几分钟就能通关。
+- 地图图块和物品图标暂用占位，对话头像与剧情插画使用现有 Draft 素材。
+- 第一章「三只小猪的遗产」（鸭子私家侦探主角）还在剧情和美术设计阶段，尚未开始实现，见 [GAME_DESIGN.md](docs/GAME_DESIGN.md) §17。
 
-## 运行
+## 怎么玩
+- **手机（竖屏优先）**：点击地面，兔妈妈会自动走过去；点击胡萝卜、稻草人等，她会走到旁边并交互。对话时点任意处继续。
+- **电脑**：WASD / 方向键移动；E、空格或回车交互、继续对话；也可以用鼠标点击。Esc 打开菜单。
+- 顶部是一条提示、篮子（点开看物品名称与说明）和菜单（菜单里有「重新开始」）。
+- 每次收获、换场景、剧情推进时自动存档。开始画面的「继续」从存档恢复；「开始」或「重新开始」会清除存档。
+
+## 本地运行
 需要 Node.js 22.12 或更高版本（CI 使用 22）。
 ```bash
 npm install
@@ -18,12 +33,6 @@ npm run build      # 类型检查并构建到 dist/
 ```
 首次运行端到端测试前执行 `npx playwright install chromium`。若无法下载浏览器，可用本机 Chrome / Chromium：
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome npm run test:e2e`。
-
-## 怎么玩
-- **手机（竖屏优先）**：点击地面，兔妈妈会自动走过去；点击胡萝卜、稻草人等，她会走到旁边并交互。对话时点任意处继续。
-- **桌面**：WASD / 方向键移动；E、空格或回车交互、继续对话；也可以用鼠标点击。Esc 打开菜单。
-- 顶部是一条提示、篮子（点开看物品名称与说明）和菜单（菜单里有「重新开始」）。
-- 游戏会在每次收获、换场景、剧情推进时自动存档（浏览器 localStorage）。开始画面的「继续」从存档恢复；「开始」或「重新开始」会清除存档。
 
 ## 代码结构
 ```
@@ -38,7 +47,7 @@ tests/e2e/        Playwright
 所有显示文本都在 `src/content/text/zh-CN.ts`，以稳定 ID 引用；改台词改这里，改顺序、说话人、表情改 `src/content/script/prologue.ts`。
 
 ## 部署
-推送到 `main` 时，`.github/workflows/deploy.yml` 会先跑单元测试，再构建并通过 GitHub Actions 发布到 GitHub Pages（Vite base 为 `/GreedyTreacherousAnimals/`）。首次使用需在仓库 **Settings → Pages → Source** 选择 **GitHub Actions**；仓库需为公开（或账户支持私有仓库 Pages）。
+推送到 `main` 时，`.github/workflows/deploy.yml` 会先跑单元测试，再构建并通过 GitHub Actions 发布到 GitHub Pages：<https://loolos.github.io/GreedyTreacherousAnimals/>（Vite base 为 `/GreedyTreacherousAnimals/`）。仓库 **Settings → Pages → Source** 需保持为 **GitHub Actions**。
 
 ## 文档
 - [游戏设计文档（GAME_DESIGN.md）](docs/GAME_DESIGN.md)：首版范围（当前里程碑以 §0A 序章为准，首版以 §0 为准）及远期愿景

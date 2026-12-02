@@ -17,6 +17,10 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ kind: 'start' });
   const [run, setRun] = useState(0);
 
+  // A save that already reached the ending has nothing left to continue:
+  // the start screen then offers only 「开始」.
+  const canContinue = boot.status === 'ok' && boot.state.act !== 'done';
+
   const startNew = () => {
     clearSave(storage);
     setRun((n) => n + 1);
@@ -26,10 +30,10 @@ export function App() {
   if (screen.kind === 'start') {
     return (
       <StartScreen
-        canContinue={boot.status === 'ok'}
+        canContinue={canContinue}
         notice={boot.status === 'corrupt'}
         onNew={startNew}
-        onContinue={() => boot.status === 'ok' && setScreen({ kind: 'game', state: boot.state, run })}
+        onContinue={() => canContinue && boot.status === 'ok' && setScreen({ kind: 'game', state: boot.state, run })}
       />
     );
   }

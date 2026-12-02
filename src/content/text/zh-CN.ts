@@ -1,6 +1,6 @@
 /**
  * 简体中文文本表。所有显示文本都在这里，以稳定 ID 引用，便于以后增加其他语言。
- * 注意：游戏文本中不得出现「毒品」一词（见 docs/PROLOGUE_SCRIPT.md），tests/unit/text.test.ts 会检查。
+ * 注意：游戏文本中不得出现「毒品」一词（见 docs/PROLOGUE_SCRIPT.md），tests/unit/content.test.ts 会检查。
  */
 export const zhCN = {
   // —— 开始画面 / 菜单 / 通用 ——
