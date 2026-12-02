@@ -125,3 +125,13 @@
 .c1-shop-text { flex: 1; min-width: 0; }
 .c1-shop-text .item-desc { margin: 2px 0 0; font-size: 0.85rem; }
 .c1-shop-row .btn { white-space: nowrap; padding: 0.4em 0.8em; font-size: 0.95rem; }
+
+/* Phones: chapter 1 has more HUD badges, so the hint gets its own full-width
+   row (two lines fit even the fight hint) instead of a narrow column. */
+@media (max-width: 899px) {
+  .c1 .hud { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+  .c1 .hud .hint { order: 1; flex-basis: 100%; }
+}
+@media (max-width: 349px) {
+  .c1 .hud .hint { font-size: 0.85rem; }
+}

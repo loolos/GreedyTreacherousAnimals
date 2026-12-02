@@ -145,7 +145,7 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
   await expect(page.getByTestId('ending-title')).toHaveAttribute('aria-label', 'Greedy Treacherous Animals');
   await expect(ending).toContainText('贪婪而狡诈的动物');
   await expect(ending).toContainText('Small animals. Big crimes.');
-  await expect(page.getByTestId('ending-tbc')).toHaveText('未完待续');
+  await expect(page.getByTestId('ending-tbc')).toHaveCount(0);
   await expect(page.getByTestId('ending-restart')).toBeVisible();
   await shot(page, 'mobile-08-ending');
 

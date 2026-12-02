@@ -30,7 +30,6 @@ export const zhCN = {
   'ui.ending.title': 'Greedy Treacherous Animals',
   'ui.ending.title_zh': '贪婪而狡诈的动物',
   'ui.ending.subtitle': 'Small animals. Big crimes.',
-  'ui.ending.tbc': '未完待续',
   'ui.ending.restart': '重新开始',
   'ui.ending.chapter1': '进入第一章',
 

@@ -4,7 +4,7 @@ import { MusicToggle } from './MusicToggle';
 
 /**
  * Black screen → the cast poster fades in → "GTA" → each letter unfolds into Greedy Treacherous Animals
- * → 中文名 → subtitle → 未完待续 → 重新开始, one by one (CSS delays).
+ * → 中文名 → subtitle → 进入第一章 / 重新开始, one by one (CSS delays).
  * Portrait: poster on top, text below. Landscape: poster left, text right, blurred poster behind.
  */
 export function Ending({ onRestart, onChapter1 }: { onRestart: () => void; onChapter1?: () => void }) {
@@ -33,15 +33,12 @@ export function Ending({ onRestart, onChapter1 }: { onRestart: () => void; onCha
         </h1>
         <p className="ending-title-zh fade-step s2">{t('ui.ending.title_zh')}</p>
         <p className="ending-subtitle fade-step s3">{t('ui.ending.subtitle')}</p>
-        <p className="ending-tbc fade-step s4" data-testid="ending-tbc">
-          {t('ui.ending.tbc')}
-        </p>
         {onChapter1 && (
-          <button className="btn fade-step s5" data-testid="ending-chapter1" onClick={onChapter1}>
+          <button className="btn fade-step s4 ending-first-btn" data-testid="ending-chapter1" onClick={onChapter1}>
             {t('ui.ending.chapter1')}
           </button>
         )}
-        <button className="btn btn-ghost fade-step s5" data-testid="ending-restart" onClick={onRestart}>
+        <button className={`btn btn-ghost fade-step s4${onChapter1 ? '' : ' ending-first-btn'}`} data-testid="ending-restart" onClick={onRestart}>
           {t('ui.ending.restart')}
         </button>
       </div>
