@@ -41,11 +41,12 @@
 | badger_police.sprites | characters/badger_police/sprites/ | 12 | Draft（2026-12-02 导入，已接入小巷巡逻；提灯未画出，待作者验收） | P0 | 獾警察四方向 idle + step，小巷巡逻用（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md)） |
 | weasel.portraits | characters/weasel/portraits/ | 3 | Draft（2026-12-02 导入，512×512，待作者验收） | P1 | 黄鼠狼（流浪汉）对话：差事「谁的地盘」「药要凉了」（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
 | weasel.sprites | characters/weasel/sprites/ | 12 | Draft（2026-12-02 导入，腰间罐头未画出，待作者验收） | P1 | 黄鼠狼四方向 idle + step（第一章，需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.8） |
-| mouse_townsfolk_m / _f.portraits | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ portraits/ | 2+2 | Missing | P2 | 群演田鼠居民对话；衣服用换色键平涂（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.9） |
-| mouse_townsfolk_m / _f.sprites | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ sprites/ | 12+12 | Missing | P2 | 群演田鼠居民四方向 idle + step（§2.9） |
-| boar_worker.portraits | characters/boar_worker/portraits/ | 2 | Missing | P2 | 群演野猪工人对话（§2.9） |
-| boar_worker.sprites | characters/boar_worker/sprites/ | 12 | Missing | P2 | 群演野猪工人四方向 idle + step（§2.9） |
-| pigeon.sprites | characters/pigeon/sprites/ | 20 | Missing | P2 | 群演鸽子：12 张踱步 + 8 张飞走（§2.9） |
+| mouse_townsfolk_m / _f.portraits | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ portraits/ | 6+6 | Draft（2026-12-02 导入，512×512，每人 6 个表情，待作者验收） | P2 | 群演田鼠居民对话；衣服用换色键平涂（需求见 [CH1_ART_REQUESTS.md](CH1_ART_REQUESTS.md) §2.9） |
+| mouse_townsfolk_m / _f.sprites | characters/mouse_townsfolk_m/、mouse_townsfolk_f/ sprites/ | 12+12 | Draft（2026-12-02 导入，待作者验收） | P2 | 群演田鼠居民四方向 idle + step（§2.9） |
+| boar_worker.portraits | characters/boar_worker/portraits/ | 6 | Draft（2026-12-02 导入，512×512，待作者验收） | P2 | 群演野猪工人对话（§2.9） |
+| boar_worker.sprites | characters/boar_worker/sprites/ | 12 | Draft（2026-12-02 导入；肩上麻袋未画出，待作者验收） | P2 | 群演野猪工人四方向 idle + step（§2.9） |
+| pigeon.portraits | characters/pigeon/portraits/ | 6 | Draft（2026-12-02 导入，需求外加做，黑底换成纸色） | P2 | 鸽子头像（原需求没有，作者额外提供） |
+| pigeon.sprites | characters/pigeon/sprites/ | 20 | Draft（2026-12-02 导入，待作者验收） | P2 | 群演鸽子：12 张踱步 + 8 张飞走（§2.9） |
 | ch1.tiles（鸭子家、小街、茅草屋、小巷） | scenery/ninja_tiles.png（共用图集） | — | Draft（2026-12-02 改用 Ninja Adventure 图块，CC0，待作者验收） | P0 | 第一章地图地面、建筑与家具（床、书桌、柜子、执照相框、柜台、木箱、茅草屋） |
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
@@ -225,3 +226,14 @@ tools/art/                     # 统一导出脚本（头像归一化、行走�
 - 头像：作者上传 `art_source/sheets/weasel_portraits.png`（三格），按 §2.8 切为 neutral（贼兮兮的讨好笑）、angry（龇牙炸毛）、fearful（抱头、眼泪汪汪），存 `art_source/portraits/weasel/`，用 `normalize_portraits.py` 导出 512×512 WebP。左耳缺口已画出。
 - 行走图：原图存 `art_source/sprites/weasel/sprite_sheet.png`（3 列 × 4 行纯黑底）。与獾警察一样，第 3 行朝右、第 4 行朝左，导出时用 `--rows south,north,east,west`，左右两向是分别画的，不是镜像。用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。
 - 已在解析层登记，第一章实现黄鼠狼差事时直接可用。需求中右胯的铁皮罐头这版没有画出，如需要可补图。
+
+### 2026-12-02 — 群演：田鼠居民（男、女）、野猪工人、鸽子
+- 头像：四张 3 × 2 表情图存 `art_source/sheets/<id>_portraits.png`，等分切格后存 `art_source/portraits/<id>/`，用 `normalize_portraits.py` 导出 512×512 WebP（原格约 440–470px，放大约 1.1–1.4 倍）。每人 6 个表情，§2.9 只要求 2 个，多出的一并保留：
+  - `mouse_townsfolk_m`：neutral、happy、surprised、nervous、suspicious、scared
+  - `mouse_townsfolk_f`：neutral、laughing、surprised、nervous、angry、scared
+  - `boar_worker`：neutral、laughing、surprised、nervous、angry、thinking
+  - `pigeon`：neutral、laughing、surprised、nervous、angry、thinking（需求里鸽子没有头像，作者额外提供；原图是黑底，导入时把黑底换成纸色，和其他头像一致）
+- 行走图：原图存 `art_source/sprites/<id>/sprite_sheet.png`（3 列 × 4 行纯黑底），用 `tools/art/extract_sprites_black.py` 导出 12 帧 128×128 透明 PNG。左右两行的顺序各张不同，按实际朝向导出：男田鼠、鸽子为 `--rows south,north,west,east`；女田鼠、野猪工人为 `--rows south,north,east,west`。
+- 鸽子：踱步图用 `--height-frac 0.4`，只占画布下部约 40% 高度。飞走图存 `art_source/sprites/pigeon/fly_sheet.png`（2 列 × 4 行：正、背、右、左），导出为 `<方向>_fly_1.png`、`<方向>_fly_2.png` 共 8 张，用 `--frames fly_1,fly_2 --scale 0.22 --lift 32`（与踱步同比例，身体抬高 1/4 格）。为此给脚本加了 `--frames`、`--height-frac`、`--scale`、`--lift` 四个参数。
+- 已在解析层登记头像和四方向行走图，还没接进地图；飞走帧只有文件，等做鸽子飞走时再接。
+- 与需求的出入：野猪工人肩上的麻袋没有画出（只有毛巾）；女田鼠和野猪工人的衣服带水彩纹理，不是纯平涂换色键，以后做换色遮罩时可能要按色相范围抠。

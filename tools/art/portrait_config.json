@@ -88,6 +88,46 @@
       ],
       "scale": 1.0
     },
+    "mouse_townsfolk_m": {
+      "_comment": "源图是从 art_source/sheets/mouse_townsfolk_m_portraits.png 等分切出的画框内部",
+      "trim": false,
+      "inset": 0.0,
+      "focus": [
+        0.5,
+        0.4
+      ],
+      "scale": 1.0
+    },
+    "mouse_townsfolk_f": {
+      "_comment": "源图是从 art_source/sheets/mouse_townsfolk_f_portraits.png 等分切出的画框内部",
+      "trim": false,
+      "inset": 0.0,
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "scale": 1.0
+    },
+    "boar_worker": {
+      "_comment": "源图是从 art_source/sheets/boar_worker_portraits.png 等分切出的画框内部",
+      "trim": false,
+      "inset": 0.0,
+      "focus": [
+        0.5,
+        0.3
+      ],
+      "scale": 1.0
+    },
+    "pigeon": {
+      "_comment": "源图是从 art_source/sheets/pigeon_portraits.png 等分切出的画框内部；原图黑底已换成纸色",
+      "trim": false,
+      "inset": 0.0,
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "scale": 1.0
+    },
     "badger_police": {
       "_comment": "源图是从 art_source/sheets/badger_police_portraits.png 切出的画框内部",
       "trim": false,
