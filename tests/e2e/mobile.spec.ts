@@ -104,12 +104,14 @@ test('full prologue on a portrait phone, by tapping', async ({ page }) => {
 
   // Act 3: walk towards the wolf.
   await tap(page, 4, 4);
-  await readLine(page, '大、大姐！您回来了……', 'tap', { speaker: 'wolf', portrait: 'right' });
+  await readLine(page, '哟，大姐，您可算回来了。', 'tap', { speaker: 'wolf', portrait: 'right' });
   await expect(game(page)).toHaveAttribute('data-act', '3');
   await readLine(page, '我说过多少次，不许到这儿来。', 'tap', { portrait: 'left' });
-  await readLine(page, /上回的货早就没了/, 'tap');
+  await readLine(page, /上回的货早没了/, 'tap');
   await readLine(page, '所以你就跑到我家门口，对着我的孩子唱儿歌？', 'tap');
-  await readLine(page, '我、我就是想快点……', 'tap');
+  await readLine(page, /唱儿歌怎么了/, 'tap');
+  // The carrot comes out: only from here on is the wolf scared.
+  await readLine(page, '兔妈妈从篮子里抽出一根胡萝卜，抵住了狼。', 'tap', { speaker: 'narration' });
 
   // CG with the normal dialogue box overlaid, no portrait.
   await expect(page.getByTestId('cg')).toBeVisible();
