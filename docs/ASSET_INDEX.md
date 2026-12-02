@@ -40,6 +40,23 @@
 
 Placeholder 表示游戏已在用占位，正式图仍待制作；替换后改为 Draft / Ready。优先级 P0/P1 在本表表示美术批次建议，不是功能开发门槛（与 GAME_DESIGN §12 的阶段编号无关）。行走帧命名与播放顺序（idle、step_left、idle、step_right）以 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md) 为准。小兔子不需要任何素材。地图移动参考图已生成，但不是正式透明小人。参考图（reference）不计入正式素材，不得标为 Ready。
 
+## 素材目录
+```
+public/assets/                 # 随游戏发布
+  characters/<id>/             # rabbit_mother、wolf、duck_detective
+    character.md               # 角色说明（如有）
+    portraits/                 # 表情头像
+    sprites/                   # 四方向地图小人
+    reference/                 # 参考图，非正式素材
+  story/
+    prologue/                  # 序章剧情插画（Story CG）
+    covers/                    # 封面图
+  reference/sprites/           # 行走概念参考图，非正式素材
+art_source/                    # 原图（portraits/、sprites/、covers/），不随游戏发布
+tools/art/                     # 统一导出脚本（头像归一化、行走图切割）
+```
+导出流程见 [CHARACTER_ASSET_SPEC.md](CHARACTER_ASSET_SPEC.md)“素材统一化流程”。各素材的状态以上表为准。
+
 ## P1 占位记录（2026-12-01）
 序章实现中，缺图资源统一经资源解析层（`src/assets/resolver.ts`）处理：只有登记在其中、且实际存在于 `public/` 的文件（头像 16 张、CG 1 张）才按路径加载；其他逻辑 ID 一律视为缺图，渲染占位，不出现破图。图片加载失败时依次回退到默认表情（兔妈妈 neutral、狼 wary），再回退到 Emoji。正式图到位后，在解析层登记路径即可替换，无需改剧情或规则代码。
 
