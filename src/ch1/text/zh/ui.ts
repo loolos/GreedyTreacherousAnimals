@@ -59,7 +59,7 @@ export const ZH_UI = {
   'ui.end.title': '第一章 · 谁怕大坏狼',
   'ui.chapter.label': '第一章',
   'ui.chapter.title': '谁怕大坏狼',
-  'ui.end.tbc': '未完待续',
+  'ui.end.tbc': '第一章完',
   'ui.end.restart': '重新开始',
   'ui.end.title_screen': '返回标题',
   'ui.toast.goods': '获得：货',

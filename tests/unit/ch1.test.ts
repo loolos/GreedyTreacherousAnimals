@@ -868,7 +868,7 @@ describe('day 3', () => {
     s = r.s;
     expect(s.flags['ch1.d3.origin_told']).toBe('yes');
     expect(s.acorns).toBe(80);
-    // 主线结束，但还能四处走走：各人讲后来的事，回家上床才「未完待续」。
+    // 主线结束，但还能四处走走：各人讲后来的事，回家上床才「第一章完」。
     expect(s.ended).toBe(false);
     expect(s.flags['ch1.epilogue']).toBe('yes');
     expect(s.scene).toBe('thatched');

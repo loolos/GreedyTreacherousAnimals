@@ -61,7 +61,7 @@ export const EN_UI: Record<keyof typeof ZH_UI, string> = {
   'ui.end.title': 'Chapter 1 · Who’s Afraid of the Big Bad Wolf?',
   'ui.chapter.label': 'Chapter 1',
   'ui.chapter.title': 'Who’s Afraid of the Big Bad Wolf?',
-  'ui.end.tbc': 'To be continued',
+  'ui.end.tbc': 'End of Chapter 1',
   'ui.end.restart': 'Play again',
   'ui.end.title_screen': 'Back to title',
   'ui.toast.goods': 'Got: the goods',
