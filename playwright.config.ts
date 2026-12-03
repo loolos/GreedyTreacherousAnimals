@@ -11,8 +11,9 @@ const PORT = 5179;
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 120_000,
-  fullyParallel: false,
-  workers: 1,
+  // Every test starts its own page with its own save, so they can run side by side (CI runners have 4 cores; leave one for the dev server).
+  fullyParallel: true,
+  workers: 3,
   reporter: [['list']],
   use: {
     baseURL: `http://localhost:${PORT}/GreedyTreacherousAnimals/`,
