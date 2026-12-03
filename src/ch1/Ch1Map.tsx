@@ -5,7 +5,8 @@ import { AssetImage } from '../ui/AssetImage';
 import { ch1Scenery } from '../scenery/ch1';
 import { SceneryCanvas, useAtlas } from '../scenery/SceneryCanvas';
 import { isNight, npcsIn, objectShown, patrolsOf, questMark, stealthActive, visionTiles, type Ch1State, type QuestMark } from './rules';
-import { CH1_MAPS, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
+import { CH1_MAPS, ruinedMap, type Ch1Map as MapData, type Ch1ObjectKind, type CharacterId } from './world';
+import type { Ch1Actor } from './controller';
 import { t1, type Ch1TextId } from './text';
 import type { BrawlEvent, BrawlState } from './brawl';
 
@@ -22,6 +23,9 @@ interface Props {
   readonly brawl?: BrawlState | null;
   readonly brawlBeat?: number;
   readonly brawlEvents?: readonly BrawlEvent[];
+  /** Cutscene walkers; an NPC with the same id gives way to his actor. */
+  readonly actors?: Readonly<Record<string, Ch1Actor>>;
+  readonly actorMs?: number;
 }
 
 /** Hit effects: the word that pops up over whoever was hit, and whether he flashes and shakes. */
@@ -75,9 +79,10 @@ const GLYPH: Record<CharacterId, string> = {
   boar_worker: '🐗',
   pigeon: '🐦',
   cat_lady: '🐈‍⬛',
+  pig_father: '🐷',
 };
 
-export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, tapFlash, onTap, brawl, brawlBeat = 0, brawlEvents = [] }: Props) {
+export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, tapFlash, onTap, brawl, brawlBeat = 0, brawlEvents = [], actors = {}, actorMs = 0 }: Props) {
   // Alternate between two identical animations so every new hit restarts it.
   const hitPhase = brawlBeat % 2 ? 'a' : 'b';
   const fxFor = (who: string) => {
@@ -85,7 +90,8 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
     return e ? { type: e.type, ...FX[e.type]! } : null;
   };
   const duckFx = brawl ? fxFor('duck') : null;
-  const map: MapData = CH1_MAPS[game.scene];
+  // 章末：茅草屋、木头屋被毁之后，院子跟着变成废墟。
+  const map: MapData = ruinedMap(CH1_MAPS[game.scene], !!game.flags['ch1.end.thatch_down'], !!game.flags['ch1.end.wood_down']);
   const usableH = Math.max(stage.height - reserveBottom, T * 3);
   const ox = axisOffset(camera.x, T, map.width, stage.width);
   const oy = axisOffset(camera.y, T, map.height, usableH);
@@ -186,7 +192,10 @@ export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs
               </div>
             ),
           )}
-        {npcsIn(game).filter((n) => !brawl?.foes.some((f) => f.id === n.id || f.kind === n.character)).map((n) => (
+        {Object.entries(actors).map(([id, a]) =>
+          a.hidden ? null : <Token key={`actor-${id}`} id={`actor-${id}`} character={a.character} pos={a.pos} facing={a.facing} T={T} ms={actorMs} />,
+        )}
+        {npcsIn(game).filter((n) => !(n.id in actors) && !brawl?.foes.some((f) => f.id === n.id || f.kind === n.character)).map((n) => (
           <Token key={n.id} id={n.id} character={n.character} pos={n.pos} facing={n.facing} T={T} ms={0} mark={brawl ? null : questMark(game, n.id)} />
         ))}
         {patrols.map((p) => (

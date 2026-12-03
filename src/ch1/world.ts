@@ -11,12 +11,15 @@ export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'bridge
 export type Ch1Tile =
   | 'floor' | 'wall' | 'grass' | 'flowers' | 'path' | 'cobble' | 'tree' | 'bush'
   | 'crate' | 'house' | 'shop' | 'thatch' | 'mill' | 'woodhouse' | 'brickhouse'
-  | 'townhouse' | 'oldhouse' | 'lamp';
+  | 'townhouse' | 'oldhouse' | 'lamp'
+  /** 章末：被狼吹散的茅草屋、砸烂的木头屋留下的废墟。 */
+  | 'ruin_thatch' | 'ruin_wood';
 
 export const CH1_WALKABLE: Readonly<Record<Ch1Tile, boolean>> = {
   floor: true, grass: true, flowers: true, path: true, cobble: true,
   wall: false, tree: false, bush: false, crate: false, house: false, shop: false, thatch: false, mill: false,
   woodhouse: false, brickhouse: false, townhouse: false, oldhouse: false, lamp: false,
+  ruin_thatch: false, ruin_wood: false,
 };
 
 export type Ch1ObjectKind =
@@ -52,7 +55,9 @@ export interface Ch1Map {
 export type CharacterId =
   | 'duck_detective' | 'duck_roommate' | 'rabbit_mother' | 'pig_eldest' | 'pig_second' | 'pig_third'
   | 'wolf' | 'weasel' | 'badger_police'
-  | 'mouse_townsfolk_m' | 'mouse_townsfolk_f' | 'boar_worker' | 'pigeon' | 'cat_lady';
+  | 'mouse_townsfolk_m' | 'mouse_townsfolk_f' | 'boar_worker' | 'pigeon' | 'cat_lady'
+  /** 猪老爷子（已故）：只在回忆对白里说话。 */
+  | 'pig_father';
 
 export interface NpcPlacement {
   readonly id:
@@ -344,3 +349,23 @@ export const YARD_PATROLS: readonly PatrolDef[] = [
 
 /** How many tiles ahead a patrol sees (blocked by anything not walkable). */
 export const VISION_RANGE = 3;
+
+const ruinCache = new Map<string, Ch1Map>();
+/**
+ * The 猪家 yard as it stands during the chapter end: the thatched cottage blown away, then the wood
+ * house smashed (作者 2026-12-02: 房子毁了之后场景要跟着变). Only the picture changes; nobody walks there any more.
+ */
+export function ruinedMap(map: Ch1Map, thatch: boolean, wood: boolean): Ch1Map {
+  if (map.id !== 'thatched' || (!thatch && !wood)) return map;
+  const key = `${thatch}${wood}`;
+  let r = ruinCache.get(key);
+  if (!r) {
+    const tiles = map.tiles.map((row) =>
+      row.map((t) => (thatch && t === 'thatch' ? 'ruin_thatch' : wood && t === 'woodhouse' ? 'ruin_wood' : t)),
+    );
+    const objects = map.objects.filter((o) => !(thatch && o.kind === 'cracks') && !(wood && o.kind === 'wooddoor'));
+    r = { ...map, tiles, objects };
+    ruinCache.set(key, r);
+  }
+  return r;
+}

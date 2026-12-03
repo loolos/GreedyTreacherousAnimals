@@ -62,6 +62,16 @@ export function ch1Scenery(map: Ch1Map): Scenery {
           grass(ground, x, y, false);
           props.push({ s: 'lamp_post', x, y });
           break;
+        case 'ruin_thatch':
+          // Blown away: straw and scrap paper all over the bare ground.
+          ground.push({ s: dirtTile(() => true, x, y), x, y });
+          props.push(detail(pick(['hay_bale', 'twigs', 'letter', 'twigs'], x, y), x, y, 0.8));
+          break;
+        case 'ruin_wood':
+          // Smashed: broken planks and logs.
+          ground.push({ s: dirtTile(() => true, x, y), x, y });
+          props.push(detail(pick(['logs', 'crate1', 'twigs', 'logs'], x, y), x, y, 0.85));
+          break;
         default:
           // house / shop / thatch: grass underneath; the building is a prop (below)
           grass(ground, x, y, false);

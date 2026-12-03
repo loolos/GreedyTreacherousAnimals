@@ -5,7 +5,7 @@ import type { Dir } from '../domain/types';
 import type { KeyValueStorage } from '../persistence/save';
 import { Portrait } from '../ui/Portrait';
 import { prefersReducedMotion, useElementSize } from '../ui/useElementSize';
-import { Ch1Controller, type Ch1Dialogue } from './controller';
+import { ACTOR_MS, Ch1Controller, type Ch1Dialogue } from './controller';
 import { Ch1MapView } from './Ch1Map';
 import { canUse, type BrawlItem } from './brawl';
 import { canBuy, caseNotes, currentHint, isNight, SHOP_PRICES, stealthActive, type Ch1State } from './rules';
@@ -186,6 +186,8 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             brawl={brawl}
             brawlBeat={view.brawlBeat}
             brawlEvents={view.brawlEvents}
+            actors={view.actors}
+            actorMs={view.stepMs ? ACTOR_MS : 0}
           />
         )}
         {zoomable && (

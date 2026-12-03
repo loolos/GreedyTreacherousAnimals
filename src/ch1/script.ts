@@ -57,6 +57,9 @@ export type FlagKey =
   // 第 2 天夜里（可选）与第 3 天
   /** 夜里摸进砖头屋书房看过了。 */
   | 'ch1.d2.study'
+  /** Chapter end: the thatched cottage is blown away / the wood house smashed (the yard shows ruins). */
+  | 'ch1.end.thatch_down'
+  | 'ch1.end.wood_down'
   /** The duck has climbed into the study once: 老三 went in after him, so the yard is empty from then on. */
   | 'ch1.d2.study_entered'
   | 'ch1.clue.will_draft'
@@ -110,6 +113,12 @@ export type Step =
   | { readonly k: 'warp'; readonly scene: Ch1SceneId; readonly pos: Pos; readonly facing: Dir }
   /** Full-screen story illustration behind the dialogue; null takes it down. */
   | { readonly k: 'cg'; readonly asset: string | null }
+  /**
+   * A walker in a cutscene (作者 2026-12-02: 狼得走过来). Appears at path[0] and walks the rest, one tile
+   * per beat; `facing` turns him at the end; `hide` sends him indoors. An NPC with the same id gives way
+   * to him. `together` starts the walk without waiting, so the next walker can go at the same time.
+   */
+  | { readonly k: 'actor'; readonly id: string; readonly character: CharacterId; readonly path: readonly Pos[]; readonly facing?: Dir; readonly hide?: true; readonly together?: true }
   /** The chapter's title card on black (shown once, before the opening). */
   | { readonly k: 'title' }
   | { readonly k: 'end' };
@@ -258,6 +267,8 @@ const DAY2_MORNING: Sequence = [
 const woman = (text: Ch1TextId): Step => ({ k: 'say', who: 'woman', text });
 /** 猫小姐露面以后（第 3 天交首饰时开门），对话里才用她的头像。 */
 const cat = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'cat_lady', expr, text });
+/** 猪老爷子：只在回忆里。 */
+const father = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_father', expr, text });
 const eldest = pig;
 const mouseF = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'mouse_townsfolk_f', expr, text });
 const mouseM = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'mouse_townsfolk_m', expr, text });
@@ -315,21 +326,43 @@ const CHAPTER_END: Sequence = [
   eldest('angry', 'end3.0a'),
   // 知道了自己不是亲生的，老大多一句（作者 2026-12-02）。
   { k: 'ifFlag', flag: 'ch1.d3.origin_told', eq: 'yes', then: [eldest('angry', 'end3.0a2')] },
-  // 鸭子拿了报酬正要走，在院门口被狼挤开，靠在门柱上看完全程（三张章末插画里都没有他）。
+  // 鸭子拿了报酬走到院门口，被狼挤开，靠在门柱上看完全程。狼在地图上走过来、毁房子，房子毁了院子跟着变（作者 2026-12-02）。
+  { k: 'fade', on: true },
+  { k: 'warp', scene: 'thatched', pos: { x: 8, y: 7 }, facing: 'right' },
+  { k: 'fade', on: false },
   nar('end3.0b'),
+  { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 9, y: 8 }, { x: 9, y: 7 }], facing: 'left' },
   wolf('menacing', 'end3.0c'),
+  { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 9, y: 7 }, { x: 9, y: 6 }, { x: 9, y: 5 }, { x: 9, y: 4 }, { x: 8, y: 4 }, { x: 7, y: 4 }, { x: 6, y: 4 }, { x: 5, y: 4 }, { x: 4, y: 4 }], facing: 'down' },
   nar('end3.1'),
   wolf('menacing', 'end3.2'),
   eldest('angry', 'end3.3'),
   wolf('furious', 'end3.4'),
   nar('end3.4b'),
+  { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 4, y: 4 }], facing: 'up' },
+  nar('end3.4c'),
   { k: 'cg', asset: 'ch1.ending_blow' },
   nar('end3.5'),
+  { k: 'cg', asset: null },
+  { k: 'set', flag: 'ch1.end.thatch_down', value: 'yes' },
+  // 老大逃进老二的木头屋，老二也缩了进去；狼追过去。
+  { k: 'actor', id: 'pig_eldest', character: 'pig_eldest', path: [{ x: 4, y: 5 }, { x: 4, y: 6 }, { x: 5, y: 6 }, { x: 6, y: 6 }, { x: 7, y: 6 }, { x: 8, y: 6 }, { x: 8, y: 5 }, { x: 9, y: 5 }, { x: 10, y: 5 }, { x: 11, y: 5 }, { x: 11, y: 4 }, { x: 11, y: 3 }], facing: 'up', hide: true },
+  { k: 'actor', id: 'pig_second', character: 'pig_second', path: [{ x: 10, y: 3 }, { x: 11, y: 3 }], facing: 'up', hide: true },
+  nar('end3.5b'),
+  { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 4, y: 4 }, { x: 5, y: 4 }, { x: 6, y: 4 }, { x: 7, y: 4 }, { x: 8, y: 4 }, { x: 9, y: 4 }, { x: 10, y: 4 }, { x: 11, y: 4 }], facing: 'up' },
+  wolf('furious', 'end3.5c'),
   { k: 'cg', asset: 'ch1.ending_smash' },
   nar('end3.6'),
   second('shocked', 'end3.7'),
   third('panicked', 'end3.8'),
   { k: 'cg', asset: null },
+  { k: 'set', flag: 'ch1.end.wood_down', value: 'yes' },
+  // 老大、老二一起逃向砖头屋，老三在门口招手，三个都进了屋。
+  { k: 'actor', id: 'pig_third', character: 'pig_third', path: [{ x: 17, y: 3 }], facing: 'left' },
+  { k: 'actor', id: 'pig_eldest', character: 'pig_eldest', path: [{ x: 11, y: 3 }, { x: 12, y: 3 }, { x: 13, y: 3 }, { x: 14, y: 3 }, { x: 15, y: 3 }, { x: 16, y: 3 }], facing: 'up', hide: true, together: true },
+  { k: 'actor', id: 'pig_second', character: 'pig_second', path: [{ x: 11, y: 4 }, { x: 12, y: 4 }, { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 16, y: 4 }, { x: 16, y: 3 }], facing: 'up', hide: true },
+  { k: 'actor', id: 'pig_third', character: 'pig_third', path: [{ x: 17, y: 3 }], facing: 'up', hide: true },
+  { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 11, y: 4 }, { x: 12, y: 4 }, { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 16, y: 4 }], facing: 'up' },
   nar('end3.9'),
   // 呼应原版童话：狼从烟囱进来就掉进开水锅（作者 2026-12-02）。
   third('smug', 'end3.9b'),
@@ -349,14 +382,19 @@ const CHAPTER_END: Sequence = [
   { k: 'cg', asset: null },
   wolf('stunned', 'end3.15'),
   wolf('gleeful', 'end3.16'),
-  // 借据一式两份：狼家那份早丢了；这份是老爷子自己收着、塞在茅草屋墙缝里的（作者 2026-12-02）。
+  // 借据一式两份：狼家那份早丢了；老爷子那份夹在旧纸堆里，被老大当废纸塞进了茅草屋墙缝挡风（作者 2026-12-02）。
   wolf('gleeful', 'end3.16b'),
   wolf('gleeful', 'end3.17'),
   nar('end3.18'),
   { k: 'fade', on: true },
+  // 三幕之后，鸭子的旁白交代来龙去脉（作者 2026-12-02）。
   duck('thinking', 'end3.19'),
+  duck('thinking', 'end3.19b'),
+  duck('thinking', 'end3.19c'),
   duck('thinking', 'end3.20'),
   duck('neutral', 'end3.21'),
+  duck('thinking', 'end3.21b'),
+  duck('thinking', 'end3.21c'),
   duck('annoyed', 'end3.22'),
   { k: 'end' },
 ];
@@ -1080,6 +1118,14 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     // 拿到首饰，她终于开门露面：从这里起对话显示她的头像（作者 2026-12-02）。
     nar('d3.lady.reveal'),
     cat('wary', 'd3.lady.reveal2'),
+    // 露面之后先自我介绍，把她和老三、北街小楼的关系交代清楚（作者 2026-12-02）。
+    duck('suspicious', 'd3.lady.who'),
+    cat('neutral', 'd3.lady.intro.1'),
+    cat('neutral', 'd3.lady.intro.2'),
+    cat('wary', 'd3.lady.intro.3'),
+    duck('thinking', 'd3.lady.intro.4'),
+    cat('smug', 'd3.lady.intro.5'),
+    cat('cold', 'd3.lady.intro.6'),
     // 交首饰时她才回忆老爷子送首饰盒的那一夜（作者 2026-12-02：回忆图放在这里，不放第 2 天夜里）。
     { k: 'cg', asset: 'ch1.flashback_jewelry' },
     cat('sad', 'd2.night.win.16b'),
@@ -1096,6 +1142,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('suspicious', 'd3.lady.8'),
     cat('cold', 'd3.lady.9'),
     cat('cold', 'd3.lady.10'),
+    duck('suspicious', 'd3.lady.10b'),
+    cat('smug', 'd3.lady.10c'),
     nar('d3.lady.11'),
     cat('smug', 'd3.lady.12'),
     { k: 'set', flag: 'ch1.d3.lady_gone', value: 'yes' },
@@ -1127,13 +1175,33 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     third('panicked', 'conf.5'),
     duck('neutral', 'conf.6'),
     third('shocked', 'conf.7'),
+    // 来龙去脉（作者 2026-12-02）：先由老三讲清楚为什么、怎么请来猫小姐、怎么拿货逼遗嘱，
+    // 再放回忆插画，插画里是那晚老三和老爷子的对话；老三也是那一刻才知道大哥不是亲生的。
+    third('neutral', 'conf.7a'),
+    third('neutral', 'conf.7b'),
+    third('angry', 'conf.7c'),
+    third('angry', 'conf.7d'),
+    duck('suspicious', 'conf.7e'),
+    third('neutral', 'conf.7f'),
+    third('neutral', 'conf.7g'),
+    third('smug', 'conf.7h'),
+    duck('thinking', 'conf.7i'),
+    third('neutral', 'conf.7j'),
     { k: 'cg', asset: 'ch1.flashback_will' },
+    nar('conf.fb.0'),
+    third('smug', 'conf.fb.1'),
+    father('uneasy', 'conf.fb.2'),
+    third('neutral', 'conf.fb.3'),
+    father('neutral', 'conf.fb.4'),
+    father('uneasy', 'conf.fb.5'),
+    third('shocked', 'conf.fb.6'),
+    nar('conf.fb.7'),
+    { k: 'cg', asset: null },
     third('panicked', 'conf.8'),
     third('panicked', 'conf.9'),
     third('panicked', 'conf.10'),
     duck('suspicious', 'conf.10b'),
     third('panicked', 'conf.10c'),
-    { k: 'cg', asset: null },
     { k: 'set', flag: 'ch1.d3.confronted', value: 'yes' },
     third('panicked', 'conf.11'),
     {
