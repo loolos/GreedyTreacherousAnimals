@@ -1228,9 +1228,13 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   d3_report: [
     eldest('angry', 'rep.1'),
     duck('neutral', 'rep.2'),
+    duck('neutral', 'rep.2b'),
     eldest('shocked', 'rep.3'),
     duck('neutral', 'rep.4'),
+    duck('neutral', 'rep.4b'),
+    eldest('suspicious', 'rep.4c'),
     duck('neutral', 'rep.5'),
+    eldest('angry', 'rep.5b'),
     eldest('angry', 'rep.6'),
     {
       k: 'ifFlag',
