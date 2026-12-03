@@ -28,7 +28,8 @@ export interface SongDef extends TrackDef {
  * 转码时已经把响度拉到 -16 LUFS。
  */
 export const SONGS = {
-  '01': { file: 'assets/music/01.mp3', loop: true, volume: 0.8 }, // 童话绘本：标题、序章田野
+  // 童话绘本：标题、序章田野。从片头一直循环到兔妈妈回家碰见狼，中间不停、不换曲（作者 2026-12-03）。
+  '01': { file: 'assets/music/01.mp3', loop: true, volume: 0.8, plays: Infinity },
   '02': { file: 'assets/music/02.mp3', loop: false, volume: 0.9 }, // GTA 揭幕：序章片尾、第一章「第一章完」
   '03': { file: 'assets/music/03.mp3', loop: true, volume: 0.7 }, // 小镇白天：大地图闲逛
   '04': { file: 'assets/music/04.mp3', loop: true, volume: 0.75 }, // 黑色侦探爵士：调查、和嫌疑人对话
@@ -36,6 +37,7 @@ export const SONGS = {
   '06': { file: 'assets/music/06.mp3', loop: true, volume: 0.7, plays: 2 }, // 车库摇滚：对峙、威胁/揍狼
   '07': { file: 'assets/music/07.mp3', loop: true, volume: 0.75 }, // 慵懒波萨诺瓦：兔妈妈的店
   '08': { file: 'assets/music/08.mp3', loop: true, volume: 0.75 }, // 抒情：情感揭示、夜晚的家（目前剧情还没用到）
+  // na-peaceful / na-sunny 原本在 01 曲池里轮换，现在序章田野只放 01，暂时没用到。
   'na-peaceful': { file: 'assets/music/na-peaceful.mp3', loop: true, volume: 0.7, plays: 2 },
   'na-sunny': { file: 'assets/music/na-sunny.mp3', loop: true, volume: 0.7 },
   'na-calm-village': { file: 'assets/music/na-calm-village.mp3', loop: true, volume: 0.7 },
@@ -56,7 +58,7 @@ export type SongId = keyof typeof SONGS;
  * 两首之间停 GAP_MS，只留环境音。只有一首且 loop=false 的（片尾）就只放一遍。
  */
 export const POOLS: Readonly<Record<CueId, readonly SongId[]>> = {
-  '01': ['01', 'na-peaceful', 'na-sunny'],
+  '01': ['01'],
   '02': ['02'],
   '03': ['03', 'na-calm-village', 'na-village'],
   '04': ['04', 'na-mystical', 'na-lost-village'],
@@ -84,7 +86,7 @@ export const STINGS: Readonly<Record<StingId, TrackDef>> = {
   '12': { file: 'assets/music/12.mp3', loop: false, volume: 0.85 }, // 惊天反转
 };
 
-/** 序章：标题/田野 01；狼在门口 04；第三幕对峙 06；片尾 02。 */
+/** 序章：标题/田野 01（片头和采胡萝卜同一段、不间断）；狼在门口 04；第三幕对峙 06；片尾 02。 */
 export function prologueCue(s: { readonly scene: SceneId; readonly act: Act; readonly story: StoryEventId | null }): CueId {
   if (s.act === 'done') return '02';
   if (s.story === 'act3') return '06';
