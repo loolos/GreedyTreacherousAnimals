@@ -8,7 +8,7 @@ A single-player, top-down, grid-based story RPG about forest animals: a cozy wat
 
 **Status:** the prologue “Little Bunnies, Open the Door” and all of Chapter 1, “Who’s Afraid of the Big Bad Wolf?”, are playable on phones and desktop browsers. Progress saves automatically.
 
-**Languages:** English (default) and Simplified Chinese. Switch with the 🌐 button on the title screen or in the in-game menu; the choice is remembered.
+**Languages:** English (default), Simplified Chinese and Traditional Chinese. The 🌐 button on the title screen or in the in-game menu cycles through them; the choice is remembered.
 
 ## Running locally
 Requires Node.js 22.12 or newer.
@@ -27,7 +27,7 @@ All on-screen text lives in text tables keyed by stable ids; nothing is hard-cod
 - Chapter 1: `src/ch1/text/zh/` (Chinese) and `src/ch1/text/en/` (English), one file per part of the chapter with the same name in both folders
 - Language state: `src/i18n/lang.ts` (`t()` / `t1()` look lines up in the current language)
 
-The English tables are typed against the Chinese ones, so adding a Chinese line without its English counterpart fails the type check. Characters have English names in the English version: Judy (兔妈妈), Lupo the wolf (狼), Drake the duck detective (鸭子), Hector, Barnaby and Percy Hogg (猪老大, 猪老二, 猪老三), and so on; the full list is at the top of `src/ch1/text/index.ts`.
+The English tables are typed against the Chinese ones, so adding a Chinese line without its English counterpart fails the type check. The Traditional Chinese tables (`src/content/text/zh-TW.ts`, `src/ch1/text/zh-TW.ts`) are generated from the Simplified ones with OpenCC (Taiwan wording): after changing Chinese text run `npm run i18n:tw`; the unit tests fail if they are out of date. Hand fixes for the conversion go in `src/i18n/zhTW.overrides.ts`. Characters have English names in the English version: Judy (兔妈妈), Lupo the wolf (狼), Drake the duck detective (鸭子), Hector, Barnaby and Percy Hogg (猪老大, 猪老二, 猪老三), and so on; the full list is at the top of `src/ch1/text/index.ts`.
 
 ## Documents
 The design documents are written in Chinese.

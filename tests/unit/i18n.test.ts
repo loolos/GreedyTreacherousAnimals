@@ -27,7 +27,22 @@ describe('language switch', () => {
     expect(fn).toHaveBeenCalledTimes(1);
     setLang('zh'); // no change, no notification
     expect(fn).toHaveBeenCalledTimes(1);
+    toggleLang();
+    expect(getLang()).toBe('zh-TW');
+    expect(t('ui.start.new')).toBe('開始');
+    expect(t1('speaker.duck_detective')).toBe('鴨子');
+    toggleLang();
+    expect(getLang()).toBe('en');
+    expect(fn).toHaveBeenCalledTimes(3);
     off();
+  });
+
+  it('the language button names the language it switches to', () => {
+    expect(t('ui.lang.switch')).toBe('简体中文');
+    setLang('zh');
+    expect(t('ui.lang.switch')).toBe('繁體中文');
+    setLang('zh-TW');
+    expect(t('ui.lang.switch')).toBe('English');
   });
 
   it('remembers the choice in localStorage', async () => {
@@ -41,6 +56,9 @@ describe('language switch', () => {
     vi.resetModules();
     const fresh = await import('../../src/i18n/lang');
     expect(fresh.getLang()).toBe('zh');
+    setLang('zh-TW');
+    vi.resetModules();
+    expect((await import('../../src/i18n/lang')).getLang()).toBe('zh-TW');
     store.set(LANG_KEY, 'klingon');
     vi.resetModules();
     expect((await import('../../src/i18n/lang')).getLang()).toBe('en');

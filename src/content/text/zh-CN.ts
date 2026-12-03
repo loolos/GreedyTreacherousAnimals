@@ -1,5 +1,6 @@
 /**
  * 简体中文文本表。所有显示文本都在这里，以稳定 ID 引用，便于以后增加其他语言。
+ * 繁体中文表 zh-TW.ts 由本表自动生成：改了这里要运行 `npm run i18n:tw`（单元测试会检查是否同步）。
  * 注意：游戏文本中不得出现「毒品」一词（见 docs/PROLOGUE_SCRIPT.md），tests/unit/content.test.ts 会检查。
  */
 export const zhCN = {
@@ -37,8 +38,8 @@ export const zhCN = {
   'ui.menu.restart_ch1_confirm': '进度会被清除，确定重新开始第一章吗？',
   'ui.music.on': '打开音乐',
   'ui.music.off': '关闭音乐',
-  'ui.lang.switch': 'English',
-  'ui.lang.switch_label': 'Switch to English',
+  'ui.lang.switch': '繁體中文',
+  'ui.lang.switch_label': '切换到繁体中文',
   'ui.update.button': '有新版本 · 点我更新',
   'ui.update.label': '有新版本，点击更新',
   'ui.update.updating': '更新中…',

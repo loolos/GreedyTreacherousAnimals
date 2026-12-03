@@ -2,7 +2,8 @@ import { t } from '../content/text';
 import { toggleLang, useLang } from '../i18n/lang';
 
 /**
- * Switches between English and Chinese; the choice is remembered (src/i18n/lang.ts).
+ * Cycles English → 简体中文 → 繁體中文; the label names the language it switches to.
+ * The choice is remembered (src/i18n/lang.ts).
  * In menus it is a regular button; on the title screen it floats in the top-left corner.
  */
 export function LangToggle({ floating = false }: { floating?: boolean }) {
