@@ -542,6 +542,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('suspicious', 'east.third.offer.why'),
     third('neutral', 'east.third.offer.why.1'),
     third('neutral', 'east.third.offer.why.2'),
+    // 口误伏笔：他亲手送给父亲的「药」害死了父亲，第 3 天对质时鸭子会点破（作者 2026-12-02）。
+    duck('thinking', 'east.third.offer.why.3'),
     ...ERRAND_OFFER,
   ],
   east_third_again: [third('neutral', 'east.third.again'), ...ERRAND_OFFER],
@@ -1083,6 +1085,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     third('panicked', 'conf.8'),
     third('panicked', 'conf.9'),
     third('panicked', 'conf.10'),
+    duck('suspicious', 'conf.10b'),
+    third('panicked', 'conf.10c'),
     { k: 'cg', asset: null },
     { k: 'set', flag: 'ch1.d3.confronted', value: 'yes' },
     third('panicked', 'conf.11'),
