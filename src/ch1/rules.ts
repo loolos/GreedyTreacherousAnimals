@@ -186,6 +186,8 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   // 送汤路上必定拦路，做没做「谁的地盘」都一样（作者 2026-12-02）。
   if (npc.id === 'weasel') return carryingMedicine(s) && !s.flags['ch1.weasel_beaten'];
   // 第 2 天：狼在猪家院里闹完，被轰到镇子西头（他在别处有事时不在）。
+  // 尾声：狼揣着借据在院里，等着明天进城告状。
+  if (npc.id === 'wolf_epi') return !!s.flags['ch1.epilogue'];
   if (npc.id === 'wolf_yard') return day(s) === 2 && !s.flags['ch1.d2.wolf_scene'];
   if (npc.id === 'wolf_town') {
     return day(s) === 2 && s.flags['ch1.d2.wolf_scene'] === 'yes' && !npcVisible(NPCS.find((n) => n.id === 'wolf')!, s) && clearJob(s) !== 'accepted';
@@ -408,13 +410,13 @@ export function approachPos(s: Ch1State, target: string): Pos | null {
 function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
   switch (o.kind) {
     case 'bed':
-      if (day(s) === 3) return 'd3_bed';
+      if (day(s) === 3) return s.flags['ch1.epilogue'] ? 'epi_bed' : 'd3_bed';
       if (day(s) === 2) return day2Done(s) ? 'd2_sleep' : 'd2_bed';
       return day1Done(s) ? 'home_sleep' : caseAccepted(s) ? 'home_bed_case' : 'home_bed';
     case 'desk': return 'home_bills';
     case 'fridge': return 'home_fridge';
     case 'license': return 'home_license';
-    case 'counter': return rabbitEvent(s);
+    case 'counter': return epilogue(s, 'rabbit', rabbitEvent(s));
     case 'cracks': return 'thatched_cracks';
     case 'olddoor':
       if (day(s) === 3) {
@@ -476,7 +478,24 @@ function rabbitEvent(s: Ch1State): Ch1EventId {
   return 'street_done';
 }
 
+/** 尾声里各人说后来的事；还没交的活（交任务、正在跑的腿）照旧（作者 2026-12-03）。 */
+const EPILOGUE_EVENTS: Partial<Record<NpcPlacement['id'], Ch1EventId>> = {
+  roommate: 'epi_roommate', rabbit: 'epi_rabbit', pig_eldest: 'epi_eldest', pig_second: 'epi_second', pig_third: 'epi_third',
+  wolf_epi: 'epi_wolf', mouse_f: 'epi_mouse_f', mouse_m: 'epi_mouse_m', mouse_m_home: 'epi_mouse_m', boar: 'epi_boar', pigeon: 'epi_pigeon',
+};
+const EPILOGUE_KEEP: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['boar_ladder', 'd2_mouse_m_fetch', 'side_dinner_waiting']);
+
+function epilogue(s: Ch1State, id: NpcPlacement['id'], ev: Ch1EventId | null): Ch1EventId | null {
+  if (!s.flags['ch1.epilogue']) return ev;
+  if (ev && (TURN_IN_EVENTS.has(ev) || EPILOGUE_KEEP.has(ev))) return ev;
+  return EPILOGUE_EVENTS[id] ?? ev;
+}
+
 function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
+  return epilogue(s, id, baseNpcEvent(s, id));
+}
+
+function baseNpcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
   switch (id) {
     case 'roommate': return day(s) === 3 ? 'd3_roommate' : day(s) === 2 ? 'd2_roommate' : 'home_roommate';
     case 'rabbit': return rabbitEvent(s);
@@ -498,6 +517,7 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
       return day(s) === 2 ? 'd2_second' : 'east_second_again';
     case 'pig_third': return thirdEvent(s);
     case 'wolf_yard': return 'd2_wolf_scene';
+    case 'wolf_epi': return 'epi_wolf';
     case 'pig_second_sleep': return s.flags['ch1.d2.wood_sleeptalk'] ? 'wood_bed_again' : 'wood_bed';
     case 'wolf_town': return s.flags['ch1.d2.wolf_talked'] ? 'd2_wolf_again' : 'd2_wolf_talk';
     case 'pigeon': return s.flags['ch1.d2.rumor'] ? 'd2_pigeon_again' : 'd2_pigeon';
@@ -747,7 +767,7 @@ export type Ch1HintId =
   | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return'
   | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.night' | 'hint.d2.tail' | 'hint.d2.yard' | 'hint.d2.steal' | 'hint.d2.sleep' | 'hint.d2.study' | 'hint.d2.study_out' | 'hint.d2.wood' | 'hint.d2.wood_out' | 'hint.d2.sleep_more' | 'hint.sleep_more' | 'hint.d3.report_more'
   | 'hint.kite.ladder' | 'hint.kite.tree' | 'hint.kite.return'
-  | 'hint.d3.buy' | 'hint.d3.give' | 'hint.d3.report';
+  | 'hint.d3.buy' | 'hint.d3.give' | 'hint.d3.report' | 'hint.epilogue';
 
 /**
  * Optional things still open today (作者 2026-12-02): while any is left, the bed and report hints say
@@ -778,6 +798,7 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
   if (clearJob(s) === 'cleared') return 'hint.clear_return';
   if (kiteJob(s) === 'accepted') return s.items.includes('ladder') ? 'hint.kite.tree' : 'hint.kite.ladder';
   if (kiteJob(s) === 'delivered') return 'hint.kite.return';
+  if (s.flags['ch1.epilogue']) return 'hint.epilogue';
   if (!caseAccepted(s)) return s.scene === 'duck_home' ? 'hint.leave_home' : 'hint.go_thatched';
   if (day(s) === 2) {
     if (!s.flags['ch1.d2.wolf_scene']) return 'hint.d2.start';

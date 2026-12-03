@@ -62,6 +62,8 @@ export type FlagKey =
   /** Chapter end: the thatched cottage is blown away / the wood house smashed (the yard shows ruins). */
   | 'ch1.end.thatch_down'
   | 'ch1.end.wood_down'
+  /** 主线结束后的自由活动（作者 2026-12-03）：上床睡觉才真正「未完待续」。 */
+  | 'ch1.epilogue'
   /** The duck has climbed into the study once: 老三 went in after him, so the yard is empty from then on. */
   | 'ch1.d2.study_entered'
   /** 老三进书房时的自言自语播过了。 */
@@ -161,7 +163,9 @@ export type Ch1EventId =
   | 'rabbit_debt_pay' | 'rabbit_debt_short' | 'rabbit_wrappers_ask' | 'rabbit_wrappers_wait' | 'rabbit_wrappers_tell'
   | 'd3_bed' | 'd3_roommate' | 'd3_lady_wait' | 'd3_lady_give' | 'd3_olddoor_gone'
   | 'd3_second_buy' | 'd3_second_pay' | 'd3_second_stolen' | 'd3_second_after'
-  | 'd3_third' | 'd3_third_confront' | 'd3_eldest_wait' | 'd3_report';
+  | 'd3_third' | 'd3_third_confront' | 'd3_eldest_wait' | 'd3_report'
+  | 'epi_eldest' | 'epi_second' | 'epi_third' | 'epi_wolf' | 'epi_rabbit' | 'epi_mouse_f' | 'epi_mouse_m'
+  | 'epi_boar' | 'epi_pigeon' | 'epi_roommate' | 'epi_bed';
 
 const duck = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_detective', expr, text });
 const mate = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'duck_roommate', expr, text });
@@ -456,7 +460,11 @@ const CHAPTER_END: Sequence = [
   duck('thinking', 'end3.21b'),
   duck('thinking', 'end3.21c'),
   duck('annoyed', 'end3.22'),
-  { k: 'end' },
+  // 主线到此结束，但鸭子还能四处走走，看看各家后来怎么样（作者 2026-12-03）。回家上床才是「未完待续」。
+  { k: 'set', flag: 'ch1.epilogue', value: 'yes' },
+  { k: 'warp', scene: 'thatched', pos: { x: 9, y: 7 }, facing: 'up' },
+  { k: 'fade', on: false },
+  duck('thinking', 'epi.start'),
 ];
 
 const CLEAR_CHOICE: Sequence = [
@@ -885,6 +893,10 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   d2_roommate: [mate('confused', 'd2.roommate.1'), duck('smug', 'd2.roommate.2'), mate('confused', 'd2.roommate.3'), duck('neutral', 'd2.roommate.4'), mate('happy', 'd2.roommate.5'), duck('annoyed', 'd2.roommate.6')],
   d2_wolf_scene: [
     nar('d2.wolf.1'),
+    // 作者 2026-12-03：三兄弟都出来站到老大这边一起赶狼，狼走了才各自回屋。鸭子先让开门口。
+    { k: 'warp', scene: 'thatched', pos: { x: 10, y: 7 }, facing: 'left' },
+    { k: 'actor', id: 'pig_second', character: 'pig_second', path: [{ x: 10, y: 3 }, { x: 10, y: 4 }, { x: 9, y: 4 }, { x: 8, y: 4 }, { x: 7, y: 4 }, { x: 6, y: 4 }, { x: 6, y: 5 }], facing: 'left', together: true },
+    { k: 'actor', id: 'pig_third', character: 'pig_third', path: [{ x: 17, y: 3 }, { x: 17, y: 4 }, { x: 16, y: 4 }, { x: 15, y: 4 }, { x: 14, y: 4 }, { x: 13, y: 4 }, { x: 12, y: 4 }, { x: 11, y: 4 }, { x: 10, y: 4 }, { x: 9, y: 4 }, { x: 8, y: 4 }, { x: 7, y: 4 }, { x: 7, y: 5 }], facing: 'left' },
     wolf('menacing', 'd2.wolf.2'),
     eldest('angry', 'd2.wolf.3'),
     second('sly', 'd2.wolf.4'),
@@ -892,8 +904,13 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     third('neutral', 'd2.wolf.6'),
     eldest('angry', 'd2.wolf.7'),
     nar('d2.wolf.8'),
+    { k: 'actor', id: 'wolf_yard', character: 'wolf', path: [{ x: 5, y: 4 }, { x: 6, y: 4 }, { x: 7, y: 4 }, { x: 8, y: 4 }, { x: 8, y: 5 }, { x: 8, y: 6 }, { x: 8, y: 7 }, { x: 9, y: 7 }], facing: 'up' },
     { k: 'set', flag: 'ch1.d2.wolf_scene', value: 'yes' },
     wolf('menacing', 'd2.wolf.9'),
+    { k: 'actor', id: 'wolf_yard', character: 'wolf', path: [{ x: 9, y: 7 }, { x: 9, y: 8 }], hide: true },
+    // 狼一走，三兄弟谁也不理谁，各回各屋。
+    { k: 'actor', id: 'pig_second', character: 'pig_second', path: [{ x: 6, y: 5 }, { x: 6, y: 4 }, { x: 7, y: 4 }, { x: 8, y: 4 }, { x: 9, y: 4 }, { x: 10, y: 4 }, { x: 10, y: 3 }], facing: 'down', together: true },
+    { k: 'actor', id: 'pig_third', character: 'pig_third', path: [{ x: 7, y: 5 }, { x: 7, y: 4 }, { x: 8, y: 4 }, { x: 9, y: 4 }, { x: 10, y: 4 }, { x: 11, y: 4 }, { x: 12, y: 4 }, { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 16, y: 4 }, { x: 17, y: 4 }, { x: 17, y: 3 }], facing: 'down' },
     duck('thinking', 'd2.wolf.10'),
     { k: 'set', flag: 'ch1.clue.wolf_claim', value: 'yes' },
     { k: 'toast', text: 'd2.wolf.toast' },
@@ -1257,6 +1274,30 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   rabbit_wrappers_tell: [duck('neutral', 'rw.1'), mom('happy', 'rw.done'), ...RABBIT_TELL],
   // —— 9. 第 3 天 ——
   d3_bed: [duck('annoyed', 'd3.bed')],
+  // —— 尾声：后续状况（作者 2026-12-03）。老爷子早把家产败光：猪妈妈的首饰送了人，房子押了不知多少回；狼要去告状。 ——
+  epi_eldest: [
+    eldest('angry', 'epi.eldest.1'),
+    eldest('sad', 'epi.eldest.2'),
+    { k: 'ifFlag', flag: 'ch1.d3.origin_told', eq: 'yes', then: [eldest('sad', 'epi.eldest.origin')] },
+    eldest('neutral', 'epi.eldest.3'),
+    duck('smug', 'epi.eldest.4'),
+    eldest('angry', 'epi.eldest.5'),
+  ],
+  epi_second: [second('nervous', 'epi.second.1'), second('sly', 'epi.second.2'), second('nervous', 'epi.second.3'), duck('smug', 'epi.second.4')],
+  epi_third: [
+    third('neutral', 'epi.third.1'),
+    third('shocked', 'epi.third.2'),
+    { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'tell', then: [third('panicked', 'epi.third.tell')] },
+    third('neutral', 'epi.third.3'),
+  ],
+  epi_wolf: [wolf('gleeful', 'epi.wolf.1'), wolf('menacing', 'epi.wolf.2'), duck('thinking', 'epi.wolf.3')],
+  epi_rabbit: [mom('surprised', 'epi.rabbit.1'), mom('smug', 'epi.rabbit.2')],
+  epi_mouse_f: [mouseF('surprised', 'epi.mouse_f')],
+  epi_mouse_m: [mouseM('suspicious', 'epi.mouse_m')],
+  epi_boar: [boar('laughing', 'epi.boar')],
+  epi_pigeon: [{ k: 'say', who: 'pigeon', expr: 'laughing', text: 'epi.pigeon' }],
+  epi_roommate: [mate('happy', 'epi.roommate.1'), duck('annoyed', 'epi.roommate.2')],
+  epi_bed: [duck('thinking', 'epi.bed'), { k: 'end' }],
   d3_roommate: [mate('confused', 'd3.roommate.1'), duck('neutral', 'd3.roommate.2'), mate('happy', 'd3.roommate.3'), duck('neutral', 'd3.roommate.4')],
   d3_lady_wait: [woman('d3.lady.wait')],
   d3_olddoor_gone: [duck('thinking', 'd3.olddoor.gone')],
@@ -1304,6 +1345,9 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     cat('smug', 'd3.lady.7'),
     duck('suspicious', 'd3.lady.8'),
     cat('cold', 'd3.lady.9'),
+    // 作者 2026-12-03：猫小姐隐晦地说说老家伙的「雄风」。
+    cat('smug', 'd3.lady.9b'),
+    duck('annoyed', 'd3.lady.9c'),
     cat('cold', 'd3.lady.10'),
     duck('suspicious', 'd3.lady.10b'),
     cat('smug', 'd3.lady.10c'),
