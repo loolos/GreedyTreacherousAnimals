@@ -128,8 +128,10 @@ button { font-family: inherit; color: inherit; }
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: max(8px, env(safe-area-inset-top)) 10px 8px;
-  background: linear-gradient(var(--paper), var(--paper-2));
+  /* Notch / Dynamic Island / rounded corners: keep the buttons inside the safe area on every side. */
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--paper), var(--paper-2));
   border-bottom: 2px solid var(--paper-edge);
   min-height: 60px;
 }
@@ -502,8 +504,12 @@ button { font-family: inherit; color: inherit; }
 @media (min-width: 900px) and (min-height: 600px) {
   :root { --col-w: 760px; }
 }
-/* The game fills the whole screen on any size; only the dialogue keeps a readable width. */
-.game { max-width: none; }
+/* The game fills the whole screen on any size; only the dialogue keeps a readable width.
+   Pinned with position: fixed so that, as an app added to the iPhone home screen (iOS 26+),
+   Safari paints the status bar in our solid paper colour instead of a frosted blur band
+   that covers the top bar (WebKit only takes that colour from a fixed/sticky, near
+   full-width element with a solid background-color at the top of the page). */
+.game { max-width: none; position: fixed; inset: 0; width: auto; height: auto; }
 .dialogue-dock > .dialogue { max-width: 760px; margin-left: auto; margin-right: auto; }
 @media (min-width: 700px) {
   .dialogue { min-height: 150px; padding: 16px 18px; }
@@ -517,7 +523,7 @@ button { font-family: inherit; color: inherit; }
   .dialogue { min-height: 92px; padding: 10px 12px; }
   .portrait { width: 72px; height: 72px; }
   .dialogue-text { font-size: 1rem; line-height: 1.5; }
-  .hud { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }
+  .hud { min-height: 48px; padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
   .basket, .menu-btn { height: 38px; }
 }
 
@@ -525,7 +531,8 @@ button { font-family: inherit; color: inherit; }
    Full-bleed watercolor. Landscape: title + buttons in the empty sky (upper right).
    Portrait: crop to the left (cottage + rabbit mother); title on top, buttons at the bottom. */
 .start.start-cover {
-  position: relative; display: block; max-width: none; height: 100%; padding: 0; overflow: hidden;
+  /* fixed: same iOS home-screen status-bar reason as .game above */
+  position: fixed; inset: 0; display: block; max-width: none; height: 100%; padding: 0; overflow: hidden;
   background: #bcd8ee; box-shadow: none;
 }
 .start-art {
