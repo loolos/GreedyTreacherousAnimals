@@ -3,7 +3,7 @@ import { dialogue } from './helpers';
 
 // No language fixture here: this spec checks the English default and the switch itself.
 
-test('English by default; switching to Chinese is remembered and re-translates the open line', async ({ page }) => {
+test('English by default; cycling through Simplified and Traditional Chinese is remembered and re-translates the open line', async ({ page }) => {
   await page.goto('./');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -24,7 +24,13 @@ test('English by default; switching to Chinese is remembered and re-translates t
   const text = dialogue(page).getByTestId('dialogue-text');
   await expect(text).toHaveText('森林边上，太阳快落山了。');
 
-  // Switch back from the in-game menu: the line on screen follows.
+  // In-game menu: on to Traditional Chinese, then round to English; the line on screen follows.
+  await page.getByTestId('menu-button').click();
+  await page.getByTestId('menu').getByTestId('lang-toggle').click();
+  await expect(page.getByTestId('menu-resume')).toHaveText('繼續遊戲');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
+  await page.getByTestId('menu-resume').click();
+  await expect(text).toHaveText('森林邊上，太陽快落山了。');
   await page.getByTestId('menu-button').click();
   await page.getByTestId('menu').getByTestId('lang-toggle').click();
   await expect(page.getByTestId('menu-resume')).toHaveText('Resume');

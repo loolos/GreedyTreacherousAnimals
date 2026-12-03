@@ -9,10 +9,12 @@ import { EN_DAY1 } from './en/day1';
 import { EN_DAY2 } from './en/day2';
 import { EN_DAY3 } from './en/day3';
 import { EN_GREY } from './en/grey';
+import { ch1ZhTW } from './zh-TW';
 
 /**
  * 第一章文本表，逐句对应 docs/CH1_OPENING_SCRIPT.md。按段分文件：zh/ 是中文，en/ 是英文（默认语言），
  * 同名文件一一对应；中文加了一句而英文没加，类型检查会报错。
+ * 繁体中文 zh-TW.ts 由 zh/ 自动生成：改了 zh/ 要运行 `npm run i18n:tw`（单元测试会检查是否同步）。
  * 游戏文本不得出现「毒品」一词；对话只说「货」，只有物品说明写「致幻胡萝卜」（英文只说 "the goods"，从不说 "drugs"）。
  *
  * English names: 鸭子 = Drake (the duck detective), 兔妈妈 = Judy, 狼 = Lupo, 黄鼠狼 = Wesley,
@@ -29,5 +31,6 @@ export const ch1En: Record<Ch1TextId, string> = { ...EN_UI, ...EN_DAY1, ...EN_DA
 
 /** Looks a chapter-1 line up in the current language (see src/i18n/lang.ts). */
 export function t1(id: Ch1TextId): string {
-  return getLang() === 'zh' ? ch1ZhCN[id] : ch1En[id];
+  const lang = getLang();
+  return lang === 'zh' ? ch1ZhCN[id] : lang === 'zh-TW' ? ch1ZhTW[id] : ch1En[id];
 }
