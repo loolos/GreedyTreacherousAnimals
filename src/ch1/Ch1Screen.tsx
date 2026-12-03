@@ -38,7 +38,7 @@ function loadZoom(): number {
   }
 }
 const SHOP_ITEMS: readonly BrawlItem[] = ['cake', 'coffee', 'chili', 'slingshot'];
-const ITEM_GLYPH: Partial<Record<string, string>> = { cake: '🥮', coffee: '☕', chili: '🌶️', slingshot: '🪃', medicine: '🍲' };
+const ITEM_GLYPH: Partial<Record<string, string>> = { cake: '🥮', coffee: '☕', chili: '🌶️', slingshot: '🪃', medicine: '🍲', earring: '💎' };
 
 interface Props {
   readonly initial: Ch1State;
@@ -160,7 +160,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             {game.items.length === 0 && <p className="basket-empty">{t1('ui.pocket.empty')}</p>}
             {game.items.map((id) => (
               <div className="item-row" key={id} data-testid={`item-${id}`}>
-                <span className="item-icon">{ITEM_GLYPH[id] ?? (id === 'goods' ? PLACEHOLDER_GLYPH['item.hallucinogenic_carrot'] : '💰')}</span>
+                <span className="item-icon">{ITEM_GLYPH[id] ?? (id === 'goods' || id === 'carrot' ? PLACEHOLDER_GLYPH['item.hallucinogenic_carrot'] : '💰')}</span>
                 <div>
                   <div className="item-name">{t1(`item.${id}.name`)}</div>
                   <p className="item-desc">{t1(`item.${id}.desc`)}</p>

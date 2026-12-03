@@ -8,7 +8,7 @@ import type { CharacterId, Ch1SceneId } from './world';
 import type { Dir, Pos } from '../domain/types';
 import type { StingId } from '../audio/cues';
 
-export type ItemId = 'goods' | 'payment' | 'medicine' | 'jewelry' | 'ladder' | 'kite' | BrawlItem;
+export type ItemId = 'goods' | 'payment' | 'medicine' | 'jewelry' | 'ladder' | 'kite' | 'carrot' | 'earring' | BrawlItem;
 /** `woman` is the chapter's mystery lady: no art, a silhouette in dialogue. */
 export type Speaker = CharacterId | 'woman' | 'narration' | 'sfx';
 
@@ -90,8 +90,20 @@ export type FlagKey =
   /** 兔妈妈说老三一口气买了好多（死因第 4 条线索）。 */
   | 'ch1.clue.rabbit_carrots'
   | 'ch1.d3.confronted'
-  /** 对质老三之后的选择：'tell' | 'cover' | 'hush'。 */
+  /** 对质老三之后的选择：'tell' | 'cover' | 'hush'；收了封口费、汇报时照样说出来是 'sold'（作者 2026-12-03）。 */
   | 'ch1.d3.death'
+  /** 顺手牵羊（作者 2026-12-03）：木头屋遗物里那只茶壶藏的老爷子体己，拿了是 'taken'。 */
+  | 'ch1.loot.teapot'
+  /** 顺手牵羊：书房书柜后头老三攒的那袋橡果，拿了是 'taken'。 */
+  | 'ch1.loot.purse'
+  /** 送货时从兔妈妈那包里抽了一根（作者 2026-12-03）：'yes'（还揣着）| 'sold'（卖掉了）。 */
+  | 'job.goods_01.skim'
+  /** 田鼠大叔背着老伴押橡果，被鸭子撞见（作者 2026-12-03）：'kept'（收钱替他瞒着）| 'told'（告诉大婶）。 */
+  | 'side.dinner.secret'
+  /** 老二塞钱请鸭子汇报时别提木头屋那笔（作者 2026-12-03）：'taken' → 汇报时 'kept' | 'sold'；或 'refused'。 */
+  | 'ch1.d3.second_bribe'
+  /** 交首饰前扣下一只珍珠耳坠（作者 2026-12-03）：'kept'（揣着）| 'offered'（兔妈妈问过，没卖）| 'sold'（卖给兔妈妈）。 */
+  | 'ch1.earring'
   /** 汇报时把身世告诉了老大：'yes' | 'no'。 */
   | 'ch1.d3.origin_told'
   /** JOB_KITE_01「风筝挂树上了」: offered → accepted → delivered（风筝取下来了）→ done. */
@@ -156,14 +168,15 @@ export type Ch1EventId =
   | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar_idle' | 'd2_boar' | 'd2_boar_after' | 'd2_boar_lady' | 'd2_mouse_m' | 'd2_mouse_m_fetch' | 'd2_mouse_m_home'
   | 'side_dinner_offer' | 'side_dinner_waiting' | 'side_dinner_done' | 'side_dinner_again'
   | 'wooddoor_day' | 'studywindow_day' | 'd2_steal' | 'd2_wood_again' | 'd2_wooddoor_done'
-  | 'wood_bed' | 'wood_bed_again' | 'wood_box' | 'wood_box_again' | 'wood_ledger' | 'wood_ledger_again' | 'wood_relics'
+  | 'wood_bed' | 'wood_bed_again' | 'wood_box' | 'wood_box_again' | 'wood_ledger' | 'wood_ledger_again' | 'wood_relics' | 'wood_relics_again'
   | 'd2_study_enter' | 'd2_study_again'
-  | 'study_draft' | 'study_photo' | 'study_basket' | 'study_draft_again' | 'study_photo_again' | 'study_basket_again' | 'study_shelf' | 'study_door' | 'study_third_in' | 'house_day' | 'house_night'
+  | 'study_draft' | 'study_photo' | 'study_basket' | 'study_draft_again' | 'study_photo_again' | 'study_basket_again' | 'study_shelf' | 'study_shelf_again' | 'study_door' | 'study_third_in' | 'house_day' | 'house_night'
   | 'kite_offer' | 'kite_look' | 'kite_no_ladder' | 'kite_get' | 'kite_return' | 'boar_ladder'
   | 'rabbit_debt_pay' | 'rabbit_debt_short' | 'rabbit_wrappers_ask' | 'rabbit_wrappers_wait' | 'rabbit_wrappers_tell'
   | 'd3_bed' | 'd3_roommate' | 'd3_lady_wait' | 'd3_lady_give' | 'd3_olddoor_gone'
   | 'd3_second_buy' | 'd3_second_pay' | 'd3_second_stolen' | 'd3_second_after'
   | 'd3_third' | 'd3_third_confront' | 'd3_eldest_wait' | 'd3_report'
+  | 'd3_second_bribe' | 'rabbit_earring'
   | 'epi_eldest' | 'epi_second' | 'epi_third' | 'epi_wolf' | 'epi_rabbit' | 'epi_mouse_f' | 'epi_mouse_m'
   | 'epi_boar' | 'epi_pigeon' | 'epi_roommate' | 'epi_bed';
 
@@ -215,12 +228,28 @@ export const WEASEL_DELAY = 2;
 export const WEASEL_FIGHT_ALLOWANCE = 8;
 /** Chance that trying to slip past the weasel works (作者 2026-12-02：躲开有 60% 会失败). */
 export const DODGE_CHANCE = 0.4;
+/** 抽出来的那根货：卖给黄鼠狼、卖回给狼（作者 2026-12-03）。 */
+export const CARROT_WEASEL = 5;
+export const CARROT_WOLF = 6;
 
-/** The weasel has the duck by the sleeve: fight him off, or try to slip away. */
-const WEASEL_CHOICE: Sequence = [
-  {
-    k: 'choice',
-    options: [
+/** 兜里有那根抽出来的货：塞给黄鼠狼，换他松手（作者 2026-12-03）。 */
+type ChoiceOption = { readonly text: Ch1TextId; readonly then: Sequence };
+const WEASEL_CARROT: ChoiceOption = {
+  text: 'east.weasel.choice.carrot',
+  then: [
+    duck('smug', 'east.weasel.carrot.1'),
+    weasel('neutral', 'east.weasel.carrot.2'),
+    { k: 'take', item: 'carrot' },
+    { k: 'acorns', delta: CARROT_WEASEL },
+    { k: 'set', flag: 'job.goods_01.skim', value: 'sold' },
+    { k: 'set', flag: 'ch1.weasel_cling', value: 'no' },
+    weasel('neutral', 'east.weasel.carrot.3'),
+    { k: 'toast', text: 'east.weasel.carrot.toast' },
+  ],
+};
+
+/** The weasel has the duck by the sleeve: fight him off, or try to slip away (or buy him off with the skimmed carrot). */
+const WEASEL_OPTIONS: readonly ChoiceOption[] = [
       {
         text: 'east.weasel.choice.fight',
         then: [
@@ -250,6 +279,45 @@ const WEASEL_CHOICE: Sequence = [
               { k: 'toast', text: 'ui.toast.heat_lost' },
             ],
           },
+        ],
+      },
+];
+
+const WEASEL_CHOICE: Sequence = [
+  {
+    k: 'ifFlag',
+    flag: 'job.goods_01.skim',
+    eq: 'yes',
+    then: [{ k: 'choice', options: [...WEASEL_OPTIONS, WEASEL_CARROT] }],
+    else: [{ k: 'choice', options: WEASEL_OPTIONS }],
+  },
+];
+
+/** 兜里那根货卖回给狼（第 2 天镇上、尾声）。 */
+const WOLF_CARROT: Sequence = [
+  {
+    k: 'ifFlag',
+    flag: 'job.goods_01.skim',
+    eq: 'yes',
+    then: [
+      duck('thinking', 'wolf.carrot.ask'),
+      {
+        k: 'choice',
+        options: [
+          {
+            text: 'wolf.carrot.sell',
+            then: [
+              duck('smug', 'wolf.carrot.1'),
+              wolf('stunned', 'wolf.carrot.2'),
+              duck('smug', 'wolf.carrot.3'),
+              wolf('nervous', 'wolf.carrot.4'),
+              { k: 'take', item: 'carrot' },
+              { k: 'acorns', delta: CARROT_WOLF },
+              { k: 'set', flag: 'job.goods_01.skim', value: 'sold' },
+              { k: 'toast', text: 'wolf.carrot.toast' },
+            ],
+          },
+          { text: 'wolf.carrot.keep', then: [] },
         ],
       },
     ],
@@ -306,6 +374,15 @@ export const DEBT = 30;
 export const JEWELRY_PRICE = 15;
 /** 老三的封口费（作者 2026-12-02 定 50）。 */
 export const HUSH_MONEY = 50;
+/** 顺手牵羊（作者 2026-12-03）：老二茶壶里老爷子的体己、老三书柜后头那袋橡果。 */
+export const TEAPOT_LOOT = 12;
+export const PURSE_LOOT = 20;
+/** 老二的「咨询费」。 */
+export const SECOND_BRIBE = 20;
+/** 兔妈妈收那只珍珠耳坠的价。 */
+export const EARRING_PRICE = 10;
+/** 田鼠大叔的「茶钱」，大婶的谢礼也是这个数。 */
+export const MOUSE_TIP = 5;
 
 const boar = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'boar_worker', expr, text });
 
@@ -383,6 +460,13 @@ const JEWELRY_PAY: Sequence = [
     ],
     else: JEWELRY_BUY,
   },
+];
+
+/** 汇报里老二要挟老三的那一段。 */
+const REPORT_SECOND: Sequence = [
+  duck('neutral', 'rep.5'),
+  { k: 'ifFlag', flag: 'ch1.clue.blackmail', eq: 'yes', then: [duck('neutral', 'rep.5c')] },
+  eldest('angry', 'rep.5b'),
 ];
 
 /** 章末：狼吹散茅草屋、砸烂木头屋，三兄弟躲进砖屋；借条落到狼脸上；鸭子的旁白揭晓（GAME_DESIGN §17.4）。 */
@@ -594,6 +678,13 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
       then: [duck('smug', 'street.pay.threat.1'), mom('happy', 'street.pay.threat.2')],
       else: [duck('neutral', 'street.pay.beat.1'), mom('smug', 'street.pay.beat.2')],
     },
+    // 少了一根，兔妈妈当天就知道了（作者 2026-12-03）。
+    {
+      k: 'ifFlag',
+      flag: 'job.goods_01.skim',
+      eq: 'yes',
+      then: [mom('suspicious', 'street.pay.skim.1'), mom('sinister', 'street.pay.skim.2'), mom('sinister', 'street.pay.skim.3'), duck('worried', 'street.pay.skim.4')],
+    },
     mom('happy', 'street.pay.3'),
     { k: 'take', item: 'payment' },
     { k: 'acorns', delta: 20 },
@@ -743,11 +834,29 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   // —— 4. 小巷 ——
   alley_enter: [nar('alley.enter.1'), duck('worried', 'alley.enter.2')],
   alley_deliver: [
+    // 克扣（作者 2026-12-03）：趁狼还没回过神，拆个角抽一根。
+    duck('thinking', 'alley.skim.ask'),
+    {
+      k: 'choice',
+      options: [
+        { text: 'alley.skim.leave', then: [] },
+        {
+          text: 'alley.skim.take',
+          then: [nar('alley.skim.took'), { k: 'give', item: 'carrot' }, { k: 'set', flag: 'job.goods_01.skim', value: 'yes' }],
+        },
+      ],
+    },
     wolf('wary', 'alley.deliver.1'),
     duck('neutral', 'alley.deliver.2'),
     wolf('stunned', 'alley.deliver.3'),
     nar('alley.deliver.4'),
     { k: 'take', item: 'goods' },
+    {
+      k: 'ifFlag',
+      flag: 'job.goods_01.skim',
+      eq: 'yes',
+      then: [wolf('wary', 'alley.skim.1'), duck('neutral', 'alley.skim.2'), wolf('nervous', 'alley.skim.3')],
+    },
     duck('neutral', 'alley.deliver.5'),
     wolf('nervous', 'alley.deliver.6'),
     duck('annoyed', 'alley.deliver.7'),
@@ -945,7 +1054,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('thinking', 'd2.wolftalk.4'),
     { k: 'set', flag: 'ch1.d2.wolf_talked', value: 'yes' },
   ],
-  d2_wolf_again: [wolf('wary', 'd2.wolftalk.again')],
+  d2_wolf_again: [wolf('wary', 'd2.wolftalk.again'), ...WOLF_CARROT],
   d2_eldest: [eldest('angry', 'd2.eldest'), eldest('suspicious', 'd2.eldest.2')],
   d2_second: [second('sly', 'd2.second'), second('sly', 'd2.second.2')],
   d2_third_early: [third('neutral', 'd2.third.early'), third('neutral', 'd2.third.early.2')],
@@ -1078,6 +1187,30 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   d2_mouse_m: [mouseM('suspicious', 'd2.mouse_m.1'), duck('neutral', 'd2.mouse_m.2'), mouseM('nervous', 'd2.mouse_m.3')],
   d2_mouse_m_fetch: [
     mouseM('surprised', 'd2.mouse_m.fetch.1'),
+    // 他根本不是在看棋（作者 2026-12-03）：背着老伴押橡果。
+    nar('mouse.secret.1'),
+    duck('suspicious', 'mouse.secret.2'),
+    mouseM('scared', 'mouse.secret.3'),
+    mouseM('nervous', 'mouse.secret.4'),
+    mouseM('nervous', 'mouse.secret.5'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'mouse.secret.keep',
+          then: [
+            { k: 'acorns', delta: MOUSE_TIP },
+            { k: 'set', flag: 'side.dinner.secret', value: 'kept' },
+            duck('smug', 'mouse.secret.keep.1'),
+            { k: 'toast', text: 'mouse.secret.keep.toast' },
+          ],
+        },
+        {
+          text: 'mouse.secret.tell',
+          then: [duck('neutral', 'mouse.secret.tell.1'), mouseM('scared', 'mouse.secret.tell.2'), { k: 'set', flag: 'side.dinner.secret', value: 'told' }],
+        },
+      ],
+    },
     mouseM('nervous', 'd2.mouse_m.fetch.2'),
     // 过场：田鼠大叔一路小跑回家，站到老伴身边（作者 2026-12-02）。
     { k: 'actor', id: 'mouse_m', character: 'mouse_townsfolk_m', path: [{ x: 24, y: 7 }, { x: 23, y: 7 }, { x: 22, y: 7 }, { x: 21, y: 7 }, { x: 20, y: 7 }, { x: 19, y: 7 }, { x: 18, y: 7 }, { x: 17, y: 7 }, { x: 16, y: 7 }, { x: 15, y: 7 }, { x: 14, y: 7 }, { x: 13, y: 7 }, { x: 12, y: 7 }, { x: 11, y: 7 }, { x: 10, y: 7 }, { x: 9, y: 7 }, { x: 8, y: 7 }, { x: 7, y: 7 }], facing: 'left' },
@@ -1102,6 +1235,19 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   side_dinner_waiting: [mouseF('angry', 'side.dinner.waiting')],
   side_dinner_done: [
     mouseF('laughing', 'side.dinner.done.1'),
+    {
+      k: 'ifFlag',
+      flag: 'side.dinner.secret',
+      eq: 'told',
+      then: [
+        duck('neutral', 'mouse.told.1'),
+        mouseF('angry', 'mouse.told.2'),
+        mouseF('angry', 'mouse.told.3'),
+        { k: 'acorns', delta: MOUSE_TIP },
+        { k: 'toast', text: 'mouse.told.toast' },
+      ],
+      else: [duck('neutral', 'mouse.kept.1')],
+    },
     mouseF('neutral', 'side.dinner.done.2'),
     mouseF('nervous', 'side.dinner.done.3'),
     mouseF('neutral', 'side.dinner.done.4'),
@@ -1163,7 +1309,30 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     WOOD_DONE,
   ],
   wood_ledger_again: [duck('neutral', 'wood.ledger.again')],
-  wood_relics: [nar('wood.relics.1'), duck('neutral', 'wood.relics.2')],
+  // 顺手牵羊（作者 2026-12-03）：缺口茶壶里藏着老爷子的体己，老二自己都不知道，标价一个橡果。
+  wood_relics: [
+    nar('wood.relics.1'),
+    duck('neutral', 'wood.relics.2'),
+    nar('loot.teapot.1'),
+    nar('loot.teapot.2'),
+    duck('thinking', 'loot.teapot.3'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'loot.teapot.take',
+          then: [
+            { k: 'acorns', delta: TEAPOT_LOOT },
+            { k: 'set', flag: 'ch1.loot.teapot', value: 'taken' },
+            duck('smug', 'loot.teapot.take.1'),
+            { k: 'toast', text: 'loot.teapot.toast' },
+          ],
+        },
+        { text: 'loot.teapot.leave', then: [duck('neutral', 'loot.teapot.leave.1')] },
+      ],
+    },
+  ],
+  wood_relics_again: [duck('neutral', 'loot.teapot.again')],
   d2_wooddoor_done: [duck('neutral', 'steal.done')],
   // 砖头屋书房（作者 2026-12-02）：翻窗进去是一张小地图，老三随后也进屋走动，鸭子要一边躲一边翻三处：
   // 书桌上的遗嘱草稿、墙上的旧全家福（背面有老爷子的亲笔字）、墙角废纸篓里的空油纸。三处都翻过才算查完。
@@ -1215,7 +1384,27 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   ],
   house_day: [duck('neutral', 'house.day')],
   house_night: [duck('annoyed', 'house.night')],
-  study_shelf: [duck('neutral', 'study.shelf')],
+  // 顺手牵羊（作者 2026-12-03）：书柜后头老三攒的一袋橡果，缝着「给妈妈修坟」。
+  study_shelf: [
+    nar('loot.purse.1'),
+    duck('thinking', 'loot.purse.2'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'loot.purse.take',
+          then: [
+            { k: 'acorns', delta: PURSE_LOOT },
+            { k: 'set', flag: 'ch1.loot.purse', value: 'taken' },
+            duck('smug', 'loot.purse.take.1'),
+            { k: 'toast', text: 'loot.purse.toast' },
+          ],
+        },
+        { text: 'loot.purse.leave', then: [duck('thinking', 'loot.purse.leave.1')] },
+      ],
+    },
+  ],
+  study_shelf_again: [duck('neutral', 'study.shelf')],
   study_door: [duck('thinking', 'study.door')],
   d2_study_again: [duck('neutral', 'study.again')],
   // —— 8. JOB_KITE_01「风筝挂树上了」（第 2 天起，兔妈妈） ——
@@ -1271,6 +1460,28 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     },
   ],
   rabbit_wrappers_wait: [mom('scolding', 'rw.wait')],
+  // 珍珠耳坠卖给兔妈妈（作者 2026-12-03）：她不问来路。
+  rabbit_earring: [
+    mom('surprised', 'earring.rabbit.1'),
+    mom('smug', 'earring.rabbit.2'),
+    mom('sinister', 'earring.rabbit.3'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'earring.rabbit.sell',
+          then: [
+            { k: 'take', item: 'earring' },
+            { k: 'acorns', delta: EARRING_PRICE },
+            { k: 'set', flag: 'ch1.earring', value: 'sold' },
+            mom('happy', 'earring.rabbit.sold'),
+            { k: 'toast', text: 'earring.rabbit.toast' },
+          ],
+        },
+        { text: 'earring.rabbit.keep', then: [{ k: 'set', flag: 'ch1.earring', value: 'offered' }, mom('smug', 'earring.rabbit.kept')] },
+      ],
+    },
+  ],
   rabbit_wrappers_tell: [duck('neutral', 'rw.1'), mom('happy', 'rw.done'), ...RABBIT_TELL],
   // —— 9. 第 3 天 ——
   d3_bed: [duck('annoyed', 'd3.bed')],
@@ -1280,20 +1491,66 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     eldest('sad', 'epi.eldest.2'),
     { k: 'ifFlag', flag: 'ch1.d3.origin_told', eq: 'yes', then: [eldest('sad', 'epi.eldest.origin')] },
     eldest('neutral', 'epi.eldest.3'),
+    // 老大知道了父亲的死因（鸭子说了，或者收了钱照样说了），跟老三睡一间屋。
+    { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'tell', then: [eldest('suspicious', 'epi.eldest.death')] },
+    { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'sold', then: [eldest('suspicious', 'epi.eldest.death')] },
+    // 老二疑心茶壶里的体己是他拿的。
+    { k: 'ifFlag', flag: 'ch1.loot.teapot', eq: 'taken', then: [eldest('angry', 'epi.eldest.teapot')] },
+    // 兔妈妈把那只耳坠转手卖给了他。
+    { k: 'ifFlag', flag: 'ch1.earring', eq: 'sold', then: [eldest('sad', 'epi.eldest.earring'), duck('thinking', 'epi.eldest.earring.2')] },
     duck('smug', 'epi.eldest.4'),
     eldest('angry', 'epi.eldest.5'),
   ],
-  epi_second: [second('nervous', 'epi.second.1'), second('sly', 'epi.second.2'), second('nervous', 'epi.second.3'), duck('smug', 'epi.second.4')],
+  epi_second: [
+    second('nervous', 'epi.second.1'),
+    second('sly', 'epi.second.2'),
+    // 顺手牵羊的后果：老二对账翻出老爷子的字条，茶壶是空的，他疑心老大老三。
+    {
+      k: 'ifFlag',
+      flag: 'ch1.loot.teapot',
+      eq: 'taken',
+      then: [second('shocked', 'epi.second.teapot.1'), second('suspicious', 'epi.second.teapot.2'), duck('smug', 'epi.second.teapot.3')],
+    },
+    second('nervous', 'epi.second.3'),
+    duck('smug', 'epi.second.4'),
+    { k: 'ifFlag', flag: 'ch1.d3.second_bribe', eq: 'kept', then: [second('sly', 'epi.second.bribe.kept')] },
+    { k: 'ifFlag', flag: 'ch1.d3.second_bribe', eq: 'sold', then: [second('nervous', 'epi.second.bribe.sold.1'), second('sly', 'epi.second.bribe.sold.2')] },
+    { k: 'ifFlag', flag: 'ch1.d3.second_bribe', eq: 'refused', then: [second('nervous', 'epi.second.bribe.refused')] },
+  ],
   epi_third: [
     third('neutral', 'epi.third.1'),
     third('shocked', 'epi.third.2'),
     { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'tell', then: [third('panicked', 'epi.third.tell')] },
+    { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'cover', then: [third('neutral', 'epi.third.cover')] },
+    { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'hush', then: [third('neutral', 'epi.third.hush')] },
+    // 收了封口费照样出卖（作者 2026-12-03）：老三客客气气，汤还是那碗汤。
+    {
+      k: 'ifFlag',
+      flag: 'ch1.d3.death',
+      eq: 'sold',
+      then: [third('panicked', 'epi.third.tell'), third('neutral', 'epi.third.sold.1'), third('smug', 'epi.third.sold.2')],
+    },
+    { k: 'ifFlag', flag: 'ch1.loot.purse', eq: 'taken', then: [third('neutral', 'epi.third.purse'), duck('thinking', 'epi.third.purse.2')] },
     third('neutral', 'epi.third.3'),
+    { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'sold', then: [third('neutral', 'epi.third.sold.3'), duck('worried', 'epi.third.sold.4')] },
   ],
-  epi_wolf: [wolf('gleeful', 'epi.wolf.1'), wolf('menacing', 'epi.wolf.2'), duck('thinking', 'epi.wolf.3')],
-  epi_rabbit: [mom('surprised', 'epi.rabbit.1'), mom('smug', 'epi.rabbit.2')],
-  epi_mouse_f: [mouseF('surprised', 'epi.mouse_f')],
-  epi_mouse_m: [mouseM('suspicious', 'epi.mouse_m')],
+  epi_wolf: [wolf('gleeful', 'epi.wolf.1'), wolf('menacing', 'epi.wolf.2'), duck('thinking', 'epi.wolf.3'), ...WOLF_CARROT],
+  epi_rabbit: [
+    mom('surprised', 'epi.rabbit.1'),
+    { k: 'ifFlag', flag: 'ch1.earring', eq: 'sold', then: [mom('smug', 'epi.rabbit.earring.1'), mom('sinister', 'epi.rabbit.earring.2')] },
+    { k: 'ifFlag', flag: 'job.goods_01.skim', eq: 'yes', then: [mom('sinister', 'epi.rabbit.skim')] },
+    { k: 'ifFlag', flag: 'job.goods_01.skim', eq: 'sold', then: [mom('sinister', 'epi.rabbit.skim')] },
+    mom('smug', 'epi.rabbit.2'),
+  ],
+  epi_mouse_f: [
+    mouseF('surprised', 'epi.mouse_f'),
+    { k: 'ifFlag', flag: 'side.dinner.secret', eq: 'told', then: [mouseF('laughing', 'epi.mouse_f.told')] },
+  ],
+  epi_mouse_m: [
+    mouseM('suspicious', 'epi.mouse_m'),
+    { k: 'ifFlag', flag: 'side.dinner.secret', eq: 'kept', then: [mouseM('happy', 'epi.mouse_m.kept')] },
+    { k: 'ifFlag', flag: 'side.dinner.secret', eq: 'told', then: [mouseM('nervous', 'epi.mouse_m.told')] },
+  ],
   epi_boar: [boar('laughing', 'epi.boar')],
   epi_pigeon: [{ k: 'say', who: 'pigeon', expr: 'laughing', text: 'epi.pigeon' }],
   epi_roommate: [mate('happy', 'epi.roommate.1'), duck('annoyed', 'epi.roommate.2')],
@@ -1303,6 +1560,15 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   d3_olddoor_gone: [duck('thinking', 'd3.olddoor.gone')],
   // 交首饰：猫小姐说出老二、老三各一个秘密，然后离开（作者 2026-12-02）。
   d3_lady_give: [
+    // 私扣一只耳坠（作者 2026-12-03）。
+    duck('thinking', 'earring.ask'),
+    {
+      k: 'choice',
+      options: [
+        { text: 'earring.give', then: [] },
+        { text: 'earring.keep', then: [nar('earring.took'), { k: 'give', item: 'earring' }, { k: 'set', flag: 'ch1.earring', value: 'kept' }] },
+      ],
+    },
     woman('d3.lady.1'),
     nar('d3.lady.2'),
     { k: 'take', item: 'jewelry' },
@@ -1351,6 +1617,13 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     cat('cold', 'd3.lady.10'),
     duck('suspicious', 'd3.lady.10b'),
     cat('smug', 'd3.lady.10c'),
+    // 她早数过了。
+    {
+      k: 'ifFlag',
+      flag: 'ch1.earring',
+      eq: 'kept',
+      then: [cat('cold', 'earring.lady.1'), duck('neutral', 'earring.lady.2'), cat('smug', 'earring.lady.3'), cat('cold', 'earring.lady.4')],
+    },
     nar('d3.lady.11'),
     cat('smug', 'd3.lady.12'),
     { k: 'set', flag: 'ch1.d3.lady_gone', value: 'yes' },
@@ -1372,8 +1645,43 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   ],
   d3_second_pay: [second('sly', 'd3.buy.again'), ...JEWELRY_PAY],
   d3_second_stolen: [second('suspicious', 'd3.second.stolen')],
+  // 老二的「咨询费」（作者 2026-12-03）：猫小姐一走，他就猜到鸭子知道了木头屋那笔。
+  d3_second_bribe: [
+    second('sly', 'bribe2.1'),
+    duck('neutral', 'bribe2.2'),
+    second('nervous', 'bribe2.3'),
+    second('sly', 'bribe2.4'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'bribe2.take',
+          then: [
+            { k: 'acorns', delta: SECOND_BRIBE },
+            { k: 'set', flag: 'ch1.d3.second_bribe', value: 'taken' },
+            second('sly', 'bribe2.take.1'),
+            { k: 'toast', text: 'bribe2.toast' },
+          ],
+        },
+        {
+          text: 'bribe2.refuse',
+          then: [duck('annoyed', 'bribe2.refuse.1'), second('nervous', 'bribe2.refuse.2'), { k: 'set', flag: 'ch1.d3.second_bribe', value: 'refused' }],
+        },
+      ],
+    },
+  ],
   d3_second_after: [second('nervous', 'd3.second.after')],
-  d3_third: [third('neutral', 'd3.third'), third('neutral', 'd3.third.2')],
+  d3_third: [
+    third('neutral', 'd3.third'),
+    // 书柜后头那袋橡果没了（顺手牵羊，作者 2026-12-03）：老三疑心到二哥头上。
+    {
+      k: 'ifFlag',
+      flag: 'ch1.loot.purse',
+      eq: 'taken',
+      then: [third('panicked', 'd3.third.purse.1'), third('panicked', 'd3.third.purse.2'), duck('thinking', 'd3.third.purse.3')],
+    },
+    third('neutral', 'd3.third.2'),
+  ],
   // 隐藏分支：四条线索齐了，单独找老三（作者 2026-12-02）。
   d3_third_confront: [
     duck('suspicious', 'conf.1'),
@@ -1448,9 +1756,31 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('neutral', 'rep.4'),
     duck('neutral', 'rep.4b'),
     eldest('suspicious', 'rep.4c'),
-    duck('neutral', 'rep.5'),
-    { k: 'ifFlag', flag: 'ch1.clue.blackmail', eq: 'yes', then: [duck('neutral', 'rep.5c')] },
-    eldest('angry', 'rep.5b'),
+    {
+      k: 'ifFlag',
+      flag: 'ch1.d3.second_bribe',
+      eq: 'taken',
+      // 收了老二的钱：木头屋那笔，提还是不提（作者 2026-12-03）。
+      then: [
+        duck('thinking', 'rep.bribe.ask'),
+        {
+          k: 'choice',
+          options: [
+            { text: 'rep.bribe.keep', then: [duck('thinking', 'rep.bribe.kept'), { k: 'set', flag: 'ch1.d3.second_bribe', value: 'kept' }] },
+            {
+              text: 'rep.bribe.sell',
+              then: [
+                ...REPORT_SECOND,
+                duck('smug', 'rep.bribe.sold.1'),
+                eldest('angry', 'rep.bribe.sold.2'),
+                { k: 'set', flag: 'ch1.d3.second_bribe', value: 'sold' },
+              ],
+            },
+          ],
+        },
+      ],
+      else: REPORT_SECOND,
+    },
     eldest('angry', 'rep.6'),
     {
       k: 'ifFlag',
@@ -1485,15 +1815,48 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
       then: [duck('neutral', 'rep.death.1'), eldest('shocked', 'rep.death.2'), eldest('sad', 'rep.death.3')],
       else: [
         { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'cover', then: [duck('thinking', 'rep.cover')] },
-        { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'hush', then: [duck('thinking', 'rep.hush')] },
+        // 收了封口费，汇报时还能反悔：钱照收，话照说（作者 2026-12-03）。
+        {
+          k: 'ifFlag',
+          flag: 'ch1.d3.death',
+          eq: 'hush',
+          then: [
+            duck('thinking', 'rep.hush.ask'),
+            {
+              k: 'choice',
+              options: [
+                { text: 'rep.hush.keep', then: [duck('thinking', 'rep.hush')] },
+                {
+                  text: 'rep.hush.sell',
+                  then: [
+                    duck('smug', 'rep.sold.1'),
+                    duck('neutral', 'rep.death.1'),
+                    eldest('shocked', 'rep.death.2'),
+                    eldest('sad', 'rep.death.3'),
+                    duck('neutral', 'rep.sold.2'),
+                    eldest('angry', 'rep.sold.3'),
+                    duck('smug', 'rep.sold.4'),
+                    eldest('angry', 'rep.sold.5'),
+                    duck('annoyed', 'rep.sold.6'),
+                    { k: 'set', flag: 'ch1.d3.death', value: 'sold' },
+                    { k: 'toast', text: 'rep.sold.toast' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
     { k: 'ifFlag', flag: 'ch1.d3.origin_told', eq: 'yes', else: [eldest('angry', 'rep.grumble')], then: [] },
     // 报酬：基础 10，老二要挟这条秘密 +5，身世、死因各 +5，最多 25（CH1_FLOW §7A）。
     eldest('neutral', 'rep.pay.1'),
-    { k: 'acorns', delta: 15 },
+    { k: 'acorns', delta: 10 },
+    // 老二要挟老三这条 +5；收了老二的钱没提，就没有这 5 个。
+    { k: 'ifFlag', flag: 'ch1.d3.second_bribe', eq: 'kept', else: [{ k: 'acorns', delta: 5 }], then: [] },
     { k: 'ifFlag', flag: 'ch1.d3.origin_told', eq: 'yes', then: [{ k: 'acorns', delta: 5 }] },
     { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'tell', then: [{ k: 'acorns', delta: 5 }] },
+    { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'sold', then: [{ k: 'acorns', delta: 5 }] },
     { k: 'toast', text: 'rep.pay.toast' },
     eldest('neutral', 'rep.pay.2'),
     duck('annoyed', 'rep.pay.3'),
