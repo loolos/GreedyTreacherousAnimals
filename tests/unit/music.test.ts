@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AMBIENTS, ch1Ambient, ch1Cue, POOLS, prologueCue, SONGS, STINGS } from '../../src/audio/cues';
 import { PROLOGUE_SEQUENCES } from '../../src/content/script/prologue';
-import { DUCK_MS, FADE_MS, GAP_MS, MUSIC_KEY, SWITCH_FADE_MS, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
+import { DUCK_MS, FADE_MS, GAP_MS, MUSIC_KEY, SWITCH_FADE_MS, TITLE_CUT_MS, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
 import { CH1_SEQUENCES } from '../../src/ch1/script';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -146,6 +146,25 @@ describe('MusicPlayer', () => {
     expect(m.current).toBe('06');
     expect(f.channels.has('05')).toBe(false);
     expect(f.channels.has('04')).toBe(false);
+  });
+
+  it('the title reveal starts its music at once; the old track fades out over 1.5s meanwhile', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null);
+    m.unlock();
+    m.setCue('06');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    m.setCue('02');
+    const title = f.channels.get('02')!;
+    expect(title.playing).toBe(true);
+    expect(title.level).toBe(1);
+    expect(m.current).toBe('02');
+    const old = f.channels.get('06')!;
+    vi.advanceTimersByTime(TITLE_CUT_MS / 2);
+    expect(old.level).toBeGreaterThan(0.3);
+    expect(old.level).toBeLessThan(0.7);
+    vi.advanceTimersByTime(TITLE_CUT_MS / 2 + 100);
+    expect(old.playing).toBe(false);
   });
 
   it('turning music off fades out, persists, and is remembered next time', () => {
