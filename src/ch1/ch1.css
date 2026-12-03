@@ -259,7 +259,23 @@
 }
 /* 老二睡死在床上：躺平的身子、头顶冒「Z」。 */
 [data-testid='token-pig_second_sleep'] .token-sprite-img {
-  transform: rotate(-90deg) scale(0.9);
+  transform: translateY(32%) scale(0.85);
+}
+[data-testid='token-pig_second_sleep'] .token-shadow { display: none; }
+/* 被子盖到下巴：颜色照床铺图块的绿被子。 */
+[data-testid='token-pig_second_sleep']::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 7%;
+  right: 7%;
+  top: 60%;
+  height: 90%;
+  background: #adbc3a;
+  border-top: 3px solid #74a334;
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18);
+  pointer-events: none;
 }
 [data-testid='token-pig_second_sleep']::after {
   content: 'z Z';
