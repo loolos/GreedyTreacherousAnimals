@@ -140,6 +140,7 @@ export function ch1Scenery(map: Ch1Map): Scenery {
       case 'relics':
         props.push(y === 1 ? { s: 'sacks', x, y } : { s: 'barrel', x, y });
         break;
+      case 'housedoor':
       case 'window':
       case 'wooddoor':
       case 'studywindow':
@@ -167,7 +168,8 @@ function buildings(map: Ch1Map, props: DrawOp[]) {
   for (const r of blocks(map, 'brickhouse')) redHouse(map, 'brickhouse', r, props);
   // 老三书房的窗：砖墙上嵌一扇格子窗（素材图块，作者 2026-12-02 嫌手画的窗好笑）。
   for (const o of map.objects) if (o.kind === 'studywindow') props.push({ s: 'window_lattice', x: o.pos.x, y: o.pos.y });
-  for (const r of blocks(map, 'townhouse')) beigeHouse(r, props, false);
+  // 镇东头的小楼：有扇关着的门（夜里去敲，鸭子不干破门而入的事）。
+  for (const r of blocks(map, 'townhouse')) beigeHouse(r, props, map.objects.some((o) => o.kind === 'housedoor' && o.pos.x >= r.x && o.pos.x < r.x + r.w && o.pos.y >= r.y && o.pos.y < r.y + r.h));
   // 北街小楼（猪老爷子为那位小姐租的）：大一些的米色房子，门关着。
   for (const r of blocks(map, 'oldhouse')) beigeHouse(r, props, true);
   for (const q of blocks(map, 'thatch')) {

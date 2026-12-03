@@ -64,6 +64,8 @@ export type FlagKey =
   | 'ch1.end.wood_down'
   /** The duck has climbed into the study once: 老三 went in after him, so the yard is empty from then on. */
   | 'ch1.d2.study_entered'
+  /** 老三进书房时的自言自语播过了。 */
+  | 'ch1.d2.study_third_in'
   | 'ch1.clue.will_draft'
   | 'ch1.clue.eldest_origin'
   /** 书房废纸篓里的空油纸（死因第 3 条线索）。 */
@@ -149,12 +151,12 @@ export type Ch1EventId =
   | 'd2_eldest' | 'd2_second' | 'd2_third_early' | 'd2_third' | 'd2_third_again'
   | 'd2_olddoor_locked' | 'd2_lady' | 'd2_olddoor_after'
   | 'd2_night_street' | 'd2_night_yard' | 'd2_night_window' | 'd2_window' | 'd2_window_wait' | 'd2_olddoor_night' | 'shop_closed'
-  | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar_idle' | 'd2_boar' | 'd2_boar_lady' | 'd2_mouse_m' | 'd2_mouse_m_fetch' | 'd2_mouse_m_home'
+  | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar_idle' | 'd2_boar' | 'd2_boar_after' | 'd2_boar_lady' | 'd2_mouse_m' | 'd2_mouse_m_fetch' | 'd2_mouse_m_home'
   | 'side_dinner_offer' | 'side_dinner_waiting' | 'side_dinner_done' | 'side_dinner_again'
   | 'wooddoor_day' | 'studywindow_day' | 'd2_steal' | 'd2_wood_again' | 'd2_wooddoor_done'
   | 'wood_bed' | 'wood_bed_again' | 'wood_box' | 'wood_box_again' | 'wood_ledger' | 'wood_ledger_again' | 'wood_relics'
   | 'd2_study_enter' | 'd2_study_again'
-  | 'study_draft' | 'study_photo' | 'study_basket' | 'study_draft_again' | 'study_photo_again' | 'study_basket_again' | 'study_shelf' | 'study_door'
+  | 'study_draft' | 'study_photo' | 'study_basket' | 'study_draft_again' | 'study_photo_again' | 'study_basket_again' | 'study_shelf' | 'study_door' | 'study_third_in' | 'house_day' | 'house_night'
   | 'kite_offer' | 'kite_look' | 'kite_no_ladder' | 'kite_get' | 'kite_return' | 'boar_ladder'
   | 'rabbit_debt_pay' | 'rabbit_debt_short' | 'rabbit_wrappers_ask' | 'rabbit_wrappers_wait' | 'rabbit_wrappers_tell'
   | 'd3_bed' | 'd3_roommate' | 'd3_lady_wait' | 'd3_lady_give' | 'd3_olddoor_gone'
@@ -434,7 +436,6 @@ const CHAPTER_END: Sequence = [
     then: [eldest('angry', 'end3.12b')],
     else: [eldest('angry', 'end3.12')],
   },
-  duck('thinking', 'end3.12c'),
   { k: 'cg', asset: 'ch1.ending_brick' },
   nar('end3.13'),
   wolf('nervous', 'end3.14'),
@@ -1036,6 +1037,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   d2_pigeon_again: [{ k: 'say', who: 'pigeon', expr: 'thinking', text: 'd2.pigeon.again' }],
   d2_boar_idle: [{ k: 'say', who: 'boar_worker', expr: 'neutral', text: 'd2.boar.idle.1' }, duck('neutral', 'd2.boar.idle.2')],
   d2_boar: [duck('neutral', 'd2.boar.0'), { k: 'say', who: 'boar_worker', expr: 'neutral', text: 'd2.boar.1' }, { k: 'say', who: 'boar_worker', expr: 'thinking', text: 'd2.boar.2' }, { k: 'say', who: 'boar_worker', expr: 'neutral', text: 'd2.boar.3' }],
+  d2_boar_after: [{ k: 'say', who: 'boar_worker', expr: 'laughing', text: 'd2.boar.after' }],
   d2_boar_lady: [
     {
       k: 'ifFlag',
@@ -1184,6 +1186,18 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   study_draft_again: [duck('neutral', 'study.seen')],
   study_photo_again: [duck('neutral', 'study.seen')],
   study_basket_again: [duck('neutral', 'study.seen')],
+  // 老三进书房：摸黑进来，自言自语；鸭子缩在暗处（作者 2026-12-02）。
+  study_third_in: [
+    nar('study.third.1'),
+    third('panicked', 'study.third.2'),
+    third('neutral', 'study.third.3'),
+    third('panicked', 'study.third.4'),
+    third('panicked', 'study.third.5'),
+    duck('thinking', 'study.third.6'),
+    duck('suspicious', 'study.third.7'),
+  ],
+  house_day: [duck('neutral', 'house.day')],
+  house_night: [duck('annoyed', 'house.night')],
   study_shelf: [duck('neutral', 'study.shelf')],
   study_door: [duck('thinking', 'study.door')],
   d2_study_again: [duck('neutral', 'study.again')],
@@ -1262,6 +1276,13 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('thinking', 'd3.lady.intro.4'),
     cat('smug', 'd3.lady.intro.5'),
     cat('cold', 'd3.lady.intro.6'),
+    // 按始末讲（作者 2026-12-02）：怎么认识的、老爷子怎么被迷住，最后才是送首饰盒那一夜。
+    duck('neutral', 'd3.lady.story.0'),
+    cat('neutral', 'd3.lady.story.1'),
+    cat('smug', 'd3.lady.story.2'),
+    cat('neutral', 'd3.lady.story.3'),
+    cat('wary', 'd3.lady.story.4'),
+    cat('sad', 'd3.lady.story.5'),
     // 交首饰时她才回忆老爷子送首饰盒的那一夜（作者 2026-12-02：回忆图放在这里，不放第 2 天夜里）。
     { k: 'cg', asset: 'ch1.flashback_jewelry' },
     cat('sad', 'd2.night.win.16b'),
@@ -1272,6 +1293,10 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     cat('neutral', 'd3.lady.3'),
     cat('smug', 'd3.lady.4'),
     cat('smug', 'd3.lady.5'),
+    // 老二爱勒索（作者 2026-12-02）：先拿「告诉爸爸」要挟换木头屋，老爷子走后又拿「告诉大哥」接着要。
+    cat('cold', 'd3.lady.5x'),
+    cat('smug', 'd3.lady.5y'),
+    cat('cold', 'd3.lady.5z'),
     // 夜里翻过老二的账本，这个秘密鸭子已经知道了。
     { k: 'ifFlag', flag: 'ch1.clue.blackmail', eq: 'yes', then: [duck('smug', 'd3.lady.5b'), cat('wary', 'd3.lady.5c')] },
     duck('surprised', 'd3.lady.6'),
@@ -1297,6 +1322,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('annoyed', 'd3.buy.5'),
     second('shocked', 'd3.buy.6'),
     second('nervous', 'd3.buy.7'),
+    second('sly', 'd3.buy.7b'),
     { k: 'set', flag: 'ch1.d3.price', value: String(JEWELRY_PRICE) },
     ...JEWELRY_PAY,
   ],

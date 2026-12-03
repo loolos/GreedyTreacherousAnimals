@@ -30,7 +30,9 @@ export type Ch1ObjectKind =
   /** 书房里：压着遗嘱草稿的书桌、墙上的全家福、废纸篓（要翻的三处），挡视线的书柜、盆栽，老三进出的门。 */
   | 'draft' | 'photo' | 'basket' | 'shelf' | 'plant' | 'studydoor'
   /** 木头屋里：老二睡的床、床脚的鞋盒（首饰）、记账的抽屉（要挟老三的账）、贴着价签的老爷子遗物。 */
-  | 'secondbed' | 'shoebox' | 'ledger' | 'relics';
+  | 'secondbed' | 'shoebox' | 'ledger' | 'relics'
+  /** 剧情里没安排进去的人家的门（镇东头的小楼、猪老大的茅草屋）：白天不请不进，夜里「我可不是小偷」。 */
+  | 'housedoor';
 
 export interface Ch1Object {
   readonly id: string;
@@ -138,6 +140,8 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   q: { tile: 'floor', object: 'shoebox' },
   g: { tile: 'floor', object: 'ledger' },
   r: { tile: 'floor', object: 'relics' },
+  y: { tile: 'townhouse', object: 'housedoor' },
+  h: { tile: 'thatch', object: 'housedoor' },
   D: { tile: 'floor', exit: true },
 };
 
@@ -191,7 +195,7 @@ const DUCK_HOME = [
 const STREET = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTT', // 0
   'THHHH..SSSSS....GGGGG.YYYY.T', // 1
-  'THHHH..S___S....GGGGV.YYYY.T', // 2
+  'THHHH..S___S....GGGGV.YYyY.T', // 2
   'THHDH.*.CCC.*.b.GGPGG*.....T', // 3
   'T,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 4
   'E,,,,,,,,,,,,,,,,,,,,,,,,,,T', // 5
@@ -218,7 +222,7 @@ const THATCHED = [
   'TTTTTTTTTTTTTTTTTTTT', // 0
   'TTQQQQQTTOOOOTTZZZZT', // 1
   'T.QQQQQ.TOOwO..zZZZT', // 2
-  'T.QXQQQ...........*T', // 3
+  'T.QXhQQ...........*T', // 3
   'T==================T', // 4
   'T.*..b.............T', // 5
   'Tb..*....b....b.*..T', // 6
