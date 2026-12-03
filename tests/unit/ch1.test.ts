@@ -11,11 +11,13 @@ import {
   patrolRoute,
   patrolsAt,
   patrolsOf,
+  reseedTail,
   medicineCold,
   npcsIn,
   questMark,
   ERRAND_SLACK,
   stealthActive,
+  targetPos,
   tileWalkable,
   type Ch1Effect,
   type Ch1State,
@@ -308,7 +310,9 @@ describe('day 1: the brothers and going to bed', () => {
     s = act(s, { type: 'interact', target: 'pig_third' }, [1]).s;
     expect(s.flags['ch1.met_third']).toBe('yes');
     expect(s.flags['job.errand_01']).toBe('offered');
-    expect(currentHint(s)).toBe('hint.sleep');
+    // The rabbit's job and 老三's errand are still open: bed, or look around some more.
+    expect(currentHint(s)).toBe('hint.sleep_more');
+    expect(currentHint({ ...s, flags: { ...s.flags, 'job.goods_01': 'done', 'job.clear_01': 'done', 'job.errand_01': 'done' } })).toBe('hint.sleep');
     h = walk(walk(s, { x: 9, y: 8 }), { x: 3, y: 3 });
     h = walk(h, { x: 1, y: 1 }, true);
     const stay = act(h, { type: 'interact', target: 'bed_1' }, [1]).s;
@@ -455,13 +459,46 @@ describe('day 2', () => {
     expect(isCaught({ ...night, pos: { x: 20, y: 7 } })).toBe(false);
     // He walks the route once and goes in; before that the window has nothing to hear.
     expect(applyCh1({ ...night, pos: { x: 21, y: 2 } }, { type: 'interact', target: 'window_1' }).effects).toContainEqual({ type: 'story', id: 'd2_window_wait' });
-    expect(patrolsAt('street', 16, true)).toHaveLength(0);
-    expect(applyCh1({ ...night, pos: { x: 21, y: 2 }, tick: 16 }, { type: 'interact', target: 'window_1' }).effects).toContainEqual({ type: 'story', id: 'd2_night_window' });
+    expect(patrolsAt('street', 100, true)).toHaveLength(0);
+    expect(applyCh1({ ...night, pos: { x: 21, y: 2 }, tick: 100 }, { type: 'interact', target: 'window_1' }).effects).toContainEqual({ type: 'story', id: 'd2_night_window' });
     // At night the shop is shut.
     expect(applyCh1({ ...night, pos: { x: 8, y: 4 } }, { type: 'interact', target: 'counter_1' }).effects).toContainEqual({ type: 'story', id: 'shop_closed' });
     // The front door won't open; the window is the way.
     const door = { ...night, pos: { x: 18, y: 4 } };
     expect(applyCh1(door, { type: 'interact', target: 'olddoor_1' }).effects).toContainEqual({ type: 'story', id: 'd2_olddoor_night' });
+  });
+
+  it('老三 walks a different, nervous route on every attempt, and every draw can still be tailed unseen', () => {
+    const night = { ...day2({ 'ch1.d2.wolf_scene': 'yes', 'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes' }), scene: 'street' as const, pos: { x: 20, y: 7 }, facing: 'up' as Dir, tick: 0 };
+    const walkOf = (s: Ch1State) =>
+      Array.from({ length: 60 }, (_, t) => patrolsOf({ ...s, tick: t }).map((p) => `${p.pos.x},${p.pos.y},${p.facing}`).join()).join('|');
+    let i = 0;
+    const rand = () => [0.11, 0.42, 0.73, 0.94][i++ % 4]!;
+    const draws = Array.from({ length: 4 }, () => reseedTail(night, rand));
+    expect(new Set(draws.map(walkOf)).size).toBeGreaterThan(2);
+    // He stops and glances around somewhere along the way.
+    expect(draws.some((d) => walkOf(d).split('|').some((v, t, all) => v && all[t + 1] && v.split(',').slice(0, 2).join() === all[t + 1]!.split(',').slice(0, 2).join() && v !== all[t + 1]))).toBe(true);
+    // A careful player can always reach the window after he is in, whatever the draw.
+    for (let seed = 1; seed <= 40; seed++) {
+      const s0: Ch1State = { ...night, flags: { ...night.flags, 'ch1.d2.tail_seed': String(seed * 7919) } };
+      const key = (s: Ch1State) => `${s.pos.x},${s.pos.y},${s.tick}`;
+      const seen = new Set([key(s0)]);
+      const queue = [s0];
+      let found = false;
+      while (queue.length && !found) {
+        const s = queue.shift()!;
+        if (s.tick > 120) continue;
+        for (const cmd of [{ type: 'wait' as const }, ...(['up', 'down', 'left', 'right'] as const).map((dir) => ({ type: 'step' as const, dir }))]) {
+          const r = applyCh1(s, cmd);
+          if (r.effects.some((e) => e.type === 'caught' || e.type === 'sceneChanged' || e.type === 'story')) continue;
+          if (r.state.pos.x === 21 && r.state.pos.y === 2 && patrolsOf(r.state).length === 0) { found = true; break; }
+          if (seen.has(key(r.state))) continue;
+          seen.add(key(r.state));
+          queue.push(r.state);
+        }
+      }
+      expect(found, `seed ${seed * 7919}`).toBe(true);
+    }
   });
 });
 
@@ -663,21 +700,50 @@ describe('night of day 2 (optional)', () => {
     expect(s.items).toContain('jewelry');
     expect(s.flags['ch1.d3.jewelry']).toBe('stolen');
     expect(act(s, { type: 'interact', target: 'wooddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd2_wooddoor_done' });
-    // Everything for tonight is done: tired, go to bed.
-    expect(currentHint(s)).toBe('hint.d2.sleep');
+    // The study is still unvisited, so the hint keeps pointing at the yard; once it is done, bed.
+    expect(currentHint(s)).toBe('hint.d2.yard');
+    // The mice's dinner and the wolf are still open: bed, or dig a little more.
+    expect(currentHint({ ...s, flags: { ...s.flags, 'ch1.d2.study': 'yes' } })).toBe('hint.d2.sleep_more');
+    expect(currentHint({ ...s, flags: { ...s.flags, 'ch1.d2.study': 'yes', 'side.dinner': 'done', 'ch1.d2.wolf_talked': 'yes', 'job.clear_01': 'done', 'job.errand_01': 'done' } })).toBe('hint.d2.sleep');
   });
 
-  it('the study: the will draft, the family photo and its back, the empty wrappers', () => {
+  it('the study: 老三 comes in after the duck; search the desk, the photo and the wastebasket unseen, then out the window', () => {
     let s = sneak(nightYard(), { x: 15, y: 2 });
     s = act(s, { type: 'interact', target: 'studywindow_1' }).s;
-    expect(s.flags['ch1.clue.will_draft']).toBe('yes');
-    expect(s.flags['ch1.clue.eldest_origin']).toBe('yes');
-    expect(s.flags['ch1.clue.wrappers']).toBe('yes');
-    expect(act(s, { type: 'interact', target: 'studywindow_1' }).fx).toContainEqual({ type: 'story', id: 'd2_study_again' });
+    expect(s.scene).toBe('study');
+    expect(stealthActive(s)).toBe(true);
+    expect(currentHint(s)).toBe('hint.d2.study');
+    // He isn't in yet; a few turns later he comes through the door.
+    expect(patrolsOf(s)).toHaveLength(0);
+    expect(patrolsOf({ ...s, tick: 3 })[0]).toMatchObject({ character: 'pig_third', pos: { x: 7, y: 6 } });
+    const finds = [['draft_1', 'ch1.clue.will_draft'], ['photo_1', 'ch1.clue.eldest_origin'], ['basket_1', 'ch1.clue.wrappers']] as const;
+    for (const [target, flag] of finds) {
+      expect(s.flags['ch1.d2.study']).toBeUndefined();
+      s = sneak(s, targetPos(s, target)!);
+      s = act(s, { type: 'interact', target }).s;
+      expect(s.flags[flag]).toBe('yes');
+      expect(act(s, { type: 'interact', target }).fx).toContainEqual({ type: 'story', id: `study_${target.replace('_1', '')}_again` });
+    }
+    expect(s.flags['ch1.d2.study']).toBe('yes');
+    expect(currentHint(s)).toBe('hint.d2.study_out');
+    // Out of the window: 老三 is indoors now, so the yard is empty.
+    s = sneak(s, { x: 0, y: 3 });
+    s = act(s, { type: 'step', dir: 'left' }).s;
+    expect(s.scene).toBe('thatched');
+    expect(s.pos).toEqual({ x: 15, y: 3 });
+    expect(stealthActive(s)).toBe(false);
+    expect(patrolsOf(s)).toHaveLength(0);
+    expect(act({ ...s, pos: { x: 15, y: 3 } }, { type: 'interact', target: 'studywindow_1' }).fx).toContainEqual({ type: 'story', id: 'd2_study_again' });
     // By daylight neither house can be entered.
     const day = { ...s, flags: { ...s.flags, 'ch1.day': '3' } };
     expect(applyCh1(day, { type: 'interact', target: 'studywindow_1' }).effects).toContainEqual({ type: 'story', id: 'studywindow_day' });
     expect(applyCh1({ ...day, pos: { x: 11, y: 3 } }, { type: 'interact', target: 'wooddoor_1' }).effects).toContainEqual({ type: 'story', id: 'wooddoor_day' });
+  });
+
+  it('in the study, walking into 老三\'s sight fails', () => {
+    let s = sneak(nightYard(), { x: 15, y: 2 });
+    s = act(s, { type: 'interact', target: 'studywindow_1' }).s;
+    expect(isCaught({ ...s, pos: { x: 7, y: 4 }, tick: 3 })).toBe(true);
   });
 });
 
@@ -697,6 +763,17 @@ describe('day 3', () => {
     expect(currentHint(s)).toBe('hint.d3.give');
   });
 
+  it('the badger owes the duck a favor: he can make 老二 hand the jewelry over for nothing, once', () => {
+    let s = walk({ ...day3({ 'job.clear_01': 'done', 'job.clear_01.paid': 'favor' }), acorns: 0 }, { x: 20, y: 8 });
+    s = walk(s, { x: 10, y: 3 }, true);
+    s = act(s, { type: 'interact', target: 'pig_second' }, [0]).s;
+    expect(s.items).toContain('jewelry');
+    expect(s.acorns).toBe(0);
+    expect(s.flags['ch1.d3.jewelry']).toBe('favor');
+    expect(s.flags['job.clear_01.paid']).toBe('used');
+    expect(act(s, { type: 'interact', target: 'pig_second' }).fx).toContainEqual({ type: 'story', id: 'd3_second_after' });
+  });
+
   it('full day: hand over the jewelry, the kite, the rabbit, confront 老三, report, the wolf and the IOU', () => {
     let s = day3({ 'ch1.d3.jewelry': 'stolen', 'ch1.clue.wrappers': 'yes', 'ch1.clue.eldest_origin': 'yes', 'ch1.d2.study': 'yes' }, ['jewelry']);
     s = { ...s, acorns: 0 };
@@ -709,7 +786,7 @@ describe('day 3', () => {
     expect(s.flags['ch1.clue.brothers_deal']).toBe('yes');
     expect(s.flags['ch1.d3.lady_gone']).toBe('yes');
     expect(act(s, { type: 'interact', target: 'olddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd3_olddoor_gone' });
-    expect(currentHint(s)).toBe('hint.d3.report');
+    expect(currentHint(s)).toBe('hint.d3.report_more');
     // The rabbit wants the kite down first.
     s = walk(s, { x: 9, y: 4 });
     let r = act(s, { type: 'interact', target: 'rabbit' });

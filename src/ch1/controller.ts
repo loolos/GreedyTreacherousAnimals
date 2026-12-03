@@ -17,6 +17,7 @@ import {
   npcsIn,
   patrolsAt,
   patrolsOf,
+  reseedTail,
   stealthActive,
   trialActive,
   type Ch1Command,
@@ -25,6 +26,7 @@ import {
 import { BRAWL_ITEMS, applyBrawl, startBrawl, type BrawlCommand, type BrawlEvent, type BrawlItem, type BrawlState } from './brawl';
 import { CH1_SEQUENCES, type Ch1EventId, type Sequence, type Speaker, type Step } from './script';
 import { saveCh1 } from './save';
+import type { CharacterId } from './world';
 import { music } from '../audio/music';
 import { t1, type Ch1TextId } from './text';
 import { onLangChange } from '../i18n/lang';
@@ -69,7 +71,20 @@ export interface Ch1View {
   /** The tile just tapped flashes white once; `n` restarts the flash on every tap. */
   readonly tapFlash: { readonly pos: Pos; readonly n: number } | null;
   readonly stepMs: number;
+  /** Cutscene walkers on the map (the wolf coming in, the brothers running for the brick house). */
+  readonly actors: Readonly<Record<string, Ch1Actor>>;
 }
+
+export interface Ch1Actor {
+  readonly character: CharacterId;
+  readonly pos: Pos;
+  readonly facing: Dir;
+  /** Gone indoors: neither he nor the NPC he stands in for is drawn. */
+  readonly hidden: boolean;
+}
+
+/** One tile of a cutscene walk. */
+export const ACTOR_MS = 230;
 
 const STEP_MS = 170;
 const TYPE_MS = 28;
@@ -126,6 +141,7 @@ export class Ch1Controller {
       tapMarker: null,
       tapFlash: null,
       stepMs: reduced ? 0 : STEP_MS,
+      actors: {},
     };
     if (trialActive(initial)) this.checkpoint = initial;
   }
@@ -175,6 +191,9 @@ export class Ch1Controller {
     const prev = this.view.game;
     const patch: { -readonly [K in keyof Ch1View]?: Ch1View[K] } = { game, camera: game.pos };
     if (prev.scene !== game.scene) {
+      // A new attempt at the night tail: 老三 walks a fresh, unpredictable route.
+      game = reseedTail(game);
+      patch.game = game;
       patch.sceneKey = this.view.sceneKey + 1;
       // A stealth area restarts at its entrance; the errand restarts where the medicine was handed over.
       if (stealthActive(game)) this.checkpoint = game;
@@ -235,7 +254,7 @@ export class Ch1Controller {
     this.set({ failed: false });
     if (cp) {
       this.set({ sceneKey: this.view.sceneKey + 1 });
-      this.setGame(cp);
+      this.setGame(reseedTail(cp));
     }
   }
 
@@ -453,7 +472,7 @@ export class Ch1Controller {
       await this.run(CH1_SEQUENCES[id]);
     }
     if (this.disposed) return;
-    this.set({ busy: false, story: null, dialogue: null, cg: null });
+    this.set({ busy: false, story: null, dialogue: null, cg: null, actors: {}, camera: this.view.game.pos });
     if (this.abortStory) {
       this.abortStory = false;
       const cp = this.checkpoint;
@@ -554,6 +573,12 @@ export class Ch1Controller {
         await this.wait(2800);
         this.set({ titleCard: false });
         return this.wait(400);
+      case 'actor': {
+        this.set({ dialogue: null });
+        const walk = this.walkActor(step);
+        if (!step.together) await walk;
+        return;
+      }
       case 'cg':
         this.set({ cg: step.asset, dialogue: null });
         return this.wait(step.asset && !this.reduced ? 450 : 0);
@@ -564,6 +589,27 @@ export class Ch1Controller {
       default:
         this.setGame(applyStoryStep(this.view.game, step));
         return;
+    }
+  }
+
+  /** Walks a cutscene actor along his path; the camera follows whoever is walking. */
+  private async walkActor(step: Extract<Step, { k: 'actor' }>) {
+    const put = (pos: Pos, facing: Dir, hidden = false) =>
+      this.set({ actors: { ...this.view.actors, [step.id]: { character: step.character, pos, facing, hidden } }, camera: pos });
+    let prev = step.path[0]!;
+    const before = this.view.actors[step.id];
+    const firstNext = step.path[1];
+    put(prev, firstNext ? dirBetween(prev, firstNext) : (step.facing ?? before?.facing ?? 'down'));
+    const ms = this.reduced ? 0 : ACTOR_MS;
+    for (const p of step.path.slice(1)) {
+      await this.wait(ms);
+      put(p, dirBetween(prev, p));
+      prev = p;
+    }
+    if (step.facing) put(prev, step.facing);
+    if (step.hide) {
+      await this.wait(ms);
+      put(prev, step.facing ?? this.view.actors[step.id]!.facing, true);
     }
   }
 

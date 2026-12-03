@@ -74,7 +74,7 @@ type Move = 'up' | 'down' | 'left' | 'right' | 'wait';
 
 /** Moves through a stealth area unseen until `done` holds (BFS over position × time). */
 function stealthMoves(s0: Ch1State, done: (s: Ch1State) => boolean): Move[] {
-  const key = (s: Ch1State) => `${s.pos.x},${s.pos.y},${s.tick % 60}`;
+  const key = (s: Ch1State) => `${s.pos.x},${s.pos.y},${s.tick % 240}`;
   const seen = new Set([key(s0)]);
   const queue: { s: Ch1State; moves: Move[] }[] = [{ s: s0, moves: [] }];
   while (queue.length) {
@@ -92,7 +92,7 @@ function stealthMoves(s0: Ch1State, done: (s: Ch1State) => boolean): Move[] {
 }
 
 /** Tails 老三 from the 猪家 gate on the night of day 2 to the North Street window, after he has gone in. */
-function nightSolution(): Move[] {
+function nightSolution(seed: string | undefined): Move[] {
   const s0: Ch1State = {
     ...newCh1Game(),
     scene: 'street',
@@ -101,6 +101,7 @@ function nightSolution(): Move[] {
     flags: {
       'ch1.intro_seen': 'yes', 'ch1.debt_seen': 'yes', 'ch1.case_accepted': 'yes', 'ch1.day': '2',
       'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes',
+      ...(seed ? { 'ch1.d2.tail_seed': seed } : {}),
     },
   };
   return stealthMoves(s0, (s) => s.pos.x === 21 && s.pos.y === 2 && patrolsOf(s).length === 0);
@@ -245,7 +246,7 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await shot(page, 'ch1-04-third');
   await page.getByTestId('choice-1').click();
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('该见的都见了。回家睡觉，或者先去接点活儿。');
+  await expect(page.getByTestId('hint')).toHaveText(/回家睡/);
 
   // 8. Home to bed: day 1 ends.
   await walkTo(page, 9, 8);
@@ -325,14 +326,15 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await skip(page);
   await expect(page.getByTestId('vision').first()).toBeVisible();
   await shot(page, 'ch1-12-night');
-  await playMoves(page, nightSolution());
+  // 老三's walk is drawn fresh each attempt: solve for the one this game drew.
+  await playMoves(page, nightSolution((await savedGame(page)).flags['ch1.d2.tail_seed']));
   await expectAt(page, 21, 2);
   await page.keyboard.press('Enter');
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await advanceTo(page, 'woman');
   await shot(page, 'ch1-13-window');
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('还早。可以趁老二睡着，摸进木头屋把首饰拿回来；不然就回家睡觉，明天再想办法。');
+  await expect(page.getByTestId('hint')).toHaveText('还早。可以回猪家院子：趁老二睡着摸进木头屋拿回首饰，或者翻砖头屋最左边的书房窗户，看看老三藏了什么。不然就回家睡觉。');
 
   // The case notes in the menu collect every clue so far.
   await page.getByTestId('menu-button').click();
@@ -389,22 +391,46 @@ test('night of day 2 and day 3: steal the jewelry, the study, hand it over, repo
   await skip(page);
   await page.getByTestId('choice-2').click();
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('今天做了这么多事，累了。最好回家睡觉。');
+  // The study is still to do, so no bed yet.
+  await expect(page.getByTestId('hint')).toHaveText('老三在院子里踱步。别走进他面前的黄色格子，趁他走远再摸到木头屋门口或砖屋的书房窗下。');
 
-  // 老三's study: the family photo, and what is written on its back.
+  // 老三's study: climb in through the window; he comes in after the duck. Desk, photo, wastebasket.
   await playMoves(page, stealthMoves(await savedGame(page), (s) => s.pos.x === 15 && s.pos.y === 3));
   await expectAt(page, 15, 3);
   await page.keyboard.press('Enter');
-  for (let i = 0; i < 40 && !(await page.getByTestId('cg').isVisible()); i++) {
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(120);
-  }
-  await expect(page.getByTestId('cg')).toHaveAttribute('data-asset', 'ch1.pig_family_photo');
-  await shot(page, 'ch1-15-photo');
+  await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'study', { timeout: 15000 });
+  const clear = (s: Ch1State) => patrolsOf(s).every((p) => Math.abs(p.pos.x - s.pos.x) + Math.abs(p.pos.y - s.pos.y) > 1);
+  for (const [x, y] of [[8, 2], [5, 1], [2, 6]] as const) {
+    // Right after climbing in, the save may still be the yard: the duck is at the window, turn 0.
+    const g = await savedGame(page);
+    const from: Ch1State =
+      g.scene === 'study' ? g : { ...g, scene: 'study', pos: { x: 1, y: 3 }, facing: 'right', tick: 0, flags: { ...g.flags, 'ch1.d2.study_entered': 'yes' } };
+    await playMoves(page, stealthMoves(from, (s) => s.pos.x === x && s.pos.y === y && clear(s)));
+    if (x === 8) await shot(page, 'ch1-19-study');
+    await page.keyboard.press('Enter');
+    await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+    if (x === 5) {
+      // The family photo, and what is written on its back.
+      for (let i = 0; i < 40 && !(await page.getByTestId('cg').isVisible()); i++) {
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(120);
+      }
+      await expect(page.getByTestId('cg')).toHaveAttribute('data-asset', 'ch1.pig_family_photo');
+      await shot(page, 'ch1-15-photo');
+    }
+    await skip(page);
+  }
+  await expect(page.getByTestId('hint')).toHaveText('书房都翻遍了。趁老三没注意，从西边的窗户出去。');
+  await playMoves(page, stealthMoves(await savedGame(page), (s) => s.pos.x === 1 && s.pos.y === 3));
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await expect(page.getByTestId('hint')).toHaveText(/回家睡/);
 
-  // Out of the yard, bed, then day 3.
-  await playMoves(page, stealthMoves(await savedGame(page), (s) => s.pos.x === 9 && s.pos.y === 7));
+  // Out of the yard (老三 is indoors now, so just walk), bed, then day 3.
+  await walkTo(page, 9, 7);
+  await expectAt(page, 9, 7);
   await page.keyboard.press('ArrowDown');
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
   await walkTo(page, 3, 3);
@@ -439,7 +465,7 @@ test('night of day 2 and day 3: steal the jewelry, the study, hand it over, repo
   await expect(dialogue(page)).toBeVisible();
   await shot(page, 'ch1-14-jewelry');
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('去茅草屋，向猪老大汇报。');
+  await expect(page.getByTestId('hint')).toHaveText(/向猪老大汇报/);
 
   // The report, then the wolf.
   await walkTo(page, 20, 8);

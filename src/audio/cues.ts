@@ -105,6 +105,7 @@ export function ch1Cue(s: { readonly scene: Ch1SceneId; readonly ended: boolean;
   switch (s.scene) {
     case 'alley':
     case 'bridge':
+    case 'study':
       return '05';
     case 'thatched':
       return '04';
