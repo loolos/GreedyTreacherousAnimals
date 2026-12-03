@@ -107,6 +107,8 @@ export function ch1Cue(s: { readonly scene: Ch1SceneId; readonly ended: boolean;
     case 'bridge':
     case 'study':
       return '05';
+    case 'woodroom':
+      return '04';
     case 'thatched':
       return '04';
     default:

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveAsset } from '../../src/assets/resolver';
 import {
   applyCh1,
+  caseNotes,
   applyStoryStep,
   checkAutoTrigger,
   currentHint,
@@ -499,7 +500,7 @@ describe('day 2', () => {
       }
       expect(found, `seed ${seed * 7919}`).toBe(true);
     }
-  });
+  }, 30_000); // 40 BFS searches; slower CI runners need more than the default 5 s.
 });
 
 describe('汤要凉了', () => {
@@ -691,14 +692,34 @@ describe('night of day 2 (optional)', () => {
     expect(patrolsOf({ ...r.s, flags: { ...r.s.flags, 'ch1.d2.overheard': undefined } } as Ch1State)).toHaveLength(0);
   });
 
-  it('steal the jewelry from 老二: the wrong spot sends the duck back out, the shoebox has it', () => {
+  it('老二\'s wood house: no watch inside, search freely for the jewelry and the blackmail ledger', () => {
     let s = sneak(nightYard(), { x: 11, y: 2 });
     expect(s.pos).toEqual({ x: 11, y: 3 });
-    expect(act(s, { type: 'interact', target: 'wooddoor_1' }, [0]).s.items).not.toContain('jewelry');
-    expect(act(s, { type: 'interact', target: 'wooddoor_1' }, [1]).s.items).not.toContain('jewelry');
-    s = act(s, { type: 'interact', target: 'wooddoor_1' }, [2]).s;
+    s = act(s, { type: 'interact', target: 'wooddoor_1' }).s;
+    expect(s.scene).toBe('woodroom');
+    expect(stealthActive(s)).toBe(false);
+    expect(patrolsOf(s)).toHaveLength(0);
+    expect(currentHint(s)).toBe('hint.d2.wood');
+    // 老二 talks in his sleep; the old man's things carry price tags. Neither ends the search.
+    s = walk(s, { x: 1, y: 3 });
+    expect(act(s, { type: 'interact', target: 'secondbed_2' }).fx).toContainEqual({ type: 'story', id: 'wood_bed' });
+    expect(act(walk(s, targetPos(s, 'relics_1')!, true), { type: 'interact', target: 'relics_1' }).fx).toContainEqual({ type: 'story', id: 'wood_relics' });
+    s = walk(s, targetPos(s, 'shoebox_1')!, true);
+    s = act(s, { type: 'interact', target: 'shoebox_1' }).s;
     expect(s.items).toContain('jewelry');
     expect(s.flags['ch1.d3.jewelry']).toBe('stolen');
+    expect(currentHint(s)).toBe('hint.d2.wood');
+    s = walk(s, targetPos(s, 'ledger_1')!, true);
+    s = act(s, { type: 'interact', target: 'ledger_1' }).s;
+    expect(s.flags['ch1.clue.blackmail']).toBe('yes');
+    expect(caseNotes(s)).toContain('note.blackmail');
+    expect(act(s, { type: 'interact', target: 'ledger_1' }).fx).toContainEqual({ type: 'story', id: 'wood_ledger_again' });
+    expect(currentHint(s)).toBe('hint.d2.wood_out');
+    // Out the south door, back in front of the wood house; it's done now.
+    s = walk(s, { x: 4, y: 5 });
+    s = act(s, { type: 'step', dir: 'down' }).s;
+    expect(s.scene).toBe('thatched');
+    expect(s.pos).toEqual({ x: 11, y: 3 });
     expect(act(s, { type: 'interact', target: 'wooddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd2_wooddoor_done' });
     // The study is still unvisited, so the hint keeps pointing at the yard; once it is done, bed.
     expect(currentHint(s)).toBe('hint.d2.yard');

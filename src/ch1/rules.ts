@@ -429,7 +429,8 @@ function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
       return patrolsOf(s).length > 0 ? 'd2_window_wait' : 'd2_night_window';
     case 'wooddoor':
       if (!nightFree(s)) return 'wooddoor_day';
-      return s.flags['ch1.d3.jewelry'] ? 'd2_wooddoor_done' : 'd2_steal';
+      if (woodDone(s)) return 'd2_wooddoor_done';
+      return s.flags['ch1.d2.wood_entered'] ? 'd2_wood_again' : 'd2_steal';
     case 'studywindow':
       if (!nightFree(s)) return 'studywindow_day';
       return s.flags['ch1.d2.study'] ? 'd2_study_again' : 'd2_study_enter';
@@ -440,6 +441,11 @@ function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
     case 'shelf': return 'study_shelf';
     case 'plant': return null;
     case 'studydoor': return 'study_door';
+    // 木头屋里随便翻（老二睡死了，没人巡逻）。
+    case 'secondbed': return s.flags['ch1.d2.wood_sleeptalk'] ? 'wood_bed_again' : 'wood_bed';
+    case 'shoebox': return s.flags['ch1.d3.jewelry'] ? 'wood_box_again' : 'wood_box';
+    case 'ledger': return s.flags['ch1.clue.blackmail'] ? 'wood_ledger_again' : 'wood_ledger';
+    case 'relics': return 'wood_relics';
     case 'kite':
       if (kiteJob(s) !== 'accepted') return 'kite_look';
       return s.items.includes('ladder') ? 'kite_get' : 'kite_no_ladder';
@@ -487,6 +493,7 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
       return day(s) === 2 ? 'd2_second' : 'east_second_again';
     case 'pig_third': return thirdEvent(s);
     case 'wolf_yard': return 'd2_wolf_scene';
+    case 'pig_second_sleep': return s.flags['ch1.d2.wood_sleeptalk'] ? 'wood_bed_again' : 'wood_bed';
     case 'wolf_town': return s.flags['ch1.d2.wolf_talked'] ? 'd2_wolf_again' : 'd2_wolf_talk';
     case 'pigeon': return s.flags['ch1.d2.rumor'] ? 'd2_pigeon_again' : 'd2_pigeon';
     case 'boar':
@@ -726,7 +733,7 @@ export function adjacentTargets(s: Ch1State): string[] {
 export type Ch1HintId =
   | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return'
   | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return'
-  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.night' | 'hint.d2.tail' | 'hint.d2.yard' | 'hint.d2.steal' | 'hint.d2.sleep' | 'hint.d2.study' | 'hint.d2.study_out' | 'hint.d2.sleep_more' | 'hint.sleep_more' | 'hint.d3.report_more'
+  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.night' | 'hint.d2.tail' | 'hint.d2.yard' | 'hint.d2.steal' | 'hint.d2.sleep' | 'hint.d2.study' | 'hint.d2.study_out' | 'hint.d2.wood' | 'hint.d2.wood_out' | 'hint.d2.sleep_more' | 'hint.sleep_more' | 'hint.d3.report_more'
   | 'hint.kite.ladder' | 'hint.kite.tree' | 'hint.kite.return'
   | 'hint.d3.buy' | 'hint.d3.give' | 'hint.d3.report';
 
@@ -734,6 +741,9 @@ export type Ch1HintId =
  * Optional things still open today (作者 2026-12-02): while any is left, the bed and report hints say
  * 「或者再调查调查」 instead of 「今天够累的了」, so the player knows there is more to do.
  */
+/** 木头屋翻完了：首饰到手，账本也看过了。 */
+export const woodDone = (s: Ch1State): boolean => !!s.flags['ch1.d3.jewelry'] && !!s.flags['ch1.clue.blackmail'];
+
 export function extrasLeft(s: Ch1State): boolean {
   const jobs = job(s) !== 'done' || (job(s) === 'done' && clearJob(s) !== 'done') || (!!errand(s) && errand(s) !== 'done');
   if (day(s) === 1) return jobs;
@@ -767,7 +777,8 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
     if (nightStealth(s)) return s.scene === 'street' ? 'hint.d2.tail' : 'hint.d2.night';
     // 偷听完：首饰还没拿到、书房还没翻过，就提示可以去猪家院子；能做的都做完了，就提示累了、回家睡觉（作者 2026-12-02）。
     if (s.scene === 'study') return s.flags['ch1.d2.study'] ? 'hint.d2.study_out' : 'hint.d2.study';
-    if (!s.flags['ch1.d3.jewelry'] || !s.flags['ch1.d2.study'])
+    if (s.scene === 'woodroom') return woodDone(s) ? 'hint.d2.wood_out' : 'hint.d2.wood';
+    if (!woodDone(s) || !s.flags['ch1.d2.study'])
       return s.scene === 'thatched' && !s.flags['ch1.d2.study_entered'] ? 'hint.d2.yard' : 'hint.d2.steal';
     return extrasLeft(s) ? 'hint.d2.sleep_more' : 'hint.d2.sleep';
   }
@@ -829,6 +840,7 @@ const NOTES: readonly (readonly [FlagKey, Ch1TextId])[] = [
   ['ch1.clue.will_draft', 'note.will_draft'],
   ['ch1.clue.eldest_origin', 'note.origin'],
   ['ch1.clue.wrappers', 'note.wrappers'],
+  ['ch1.clue.blackmail', 'note.blackmail'],
   ['ch1.d3.jewelry', 'note.jewelry'],
   ['ch1.clue.brothers_deal', 'note.brothers'],
   ['ch1.clue.rabbit_carrots', 'note.rabbit'],

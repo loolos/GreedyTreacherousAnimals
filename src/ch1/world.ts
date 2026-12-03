@@ -6,7 +6,8 @@ import type { Dir, Pos } from '../domain/types';
 
 /** `street` is the whole town (the hub); `thatched` is the 猪家宅地 with all three brothers' houses. */
 /** `study`: 老三砖头屋的书房（第 2 天夜里潜入，老三会进来）。 */
-export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'bridge' | 'study';
+/** `woodroom`: 老二的木头屋里（第 2 天夜里潜入，没人巡逻，老二睡死了，随便翻）。 */
+export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'bridge' | 'study' | 'woodroom';
 
 export type Ch1Tile =
   | 'floor' | 'wall' | 'grass' | 'flowers' | 'path' | 'cobble' | 'tree' | 'bush'
@@ -27,7 +28,9 @@ export type Ch1ObjectKind =
   /** 老二木头屋的门、老三砖头屋书房的窗（第 2 天夜里潜入），镇上树梢的风筝（JOB_KITE_01）。 */
   | 'wooddoor' | 'studywindow' | 'kite'
   /** 书房里：压着遗嘱草稿的书桌、墙上的全家福、废纸篓（要翻的三处），挡视线的书柜、盆栽，老三进出的门。 */
-  | 'draft' | 'photo' | 'basket' | 'shelf' | 'plant' | 'studydoor';
+  | 'draft' | 'photo' | 'basket' | 'shelf' | 'plant' | 'studydoor'
+  /** 木头屋里：老二睡的床、床脚的鞋盒（首饰）、记账的抽屉（要挟老三的账）、贴着价签的老爷子遗物。 */
+  | 'secondbed' | 'shoebox' | 'ledger' | 'relics';
 
 export interface Ch1Object {
   readonly id: string;
@@ -65,7 +68,9 @@ export interface NpcPlacement {
     // 第 2 天：狼在猪家院里闹事、被轰到镇子西头；镇上的路人。
     | 'wolf_yard' | 'wolf_town' | 'mouse_m' | 'mouse_f' | 'boar' | 'pigeon'
     // 「谁的地盘」：桥洞里早就等着的两个。
-    | 'weasel_bridge' | 'wolf_bridge';
+    | 'weasel_bridge' | 'wolf_bridge'
+    // 第 2 天夜里：在木头屋里睡死了的老二。
+    | 'pig_second_sleep';
   readonly character: CharacterId;
   readonly scene: Ch1SceneId;
   readonly pos: Pos;
@@ -127,6 +132,10 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   '%': { tile: 'floor', object: 'shelf' },
   '&': { tile: 'floor', object: 'plant' },
   N: { tile: 'wall', object: 'studydoor' },
+  j: { tile: 'floor', object: 'secondbed' },
+  q: { tile: 'floor', object: 'shoebox' },
+  g: { tile: 'floor', object: 'ledger' },
+  r: { tile: 'floor', object: 'relics' },
   D: { tile: 'floor', exit: true },
 };
 
@@ -235,6 +244,21 @@ const STUDY = [
   'WWWWWWWNWW', // 7
 ];
 
+/*
+ * 老二的木头屋。j 老二睡的床（他就躺在上头），q 床脚的鞋盒，g 记账的抽屉柜，r 堆着的老爷子遗物（每件贴着价签）。
+ * 南墙 D 是进出的门。没人巡夜，老二睡死了，慢慢翻（作者 2026-12-02）。
+ *   x 0123456789
+ */
+const WOODROOM = [
+  'WWWWWWWWWW', // 0
+  'Wj_____rrW', // 1
+  'Wjq______W', // 2
+  'W________W', // 3
+  'W_______gW', // 4
+  'W______r_W', // 5
+  'WWWWDWWWWW', // 6
+];
+
 const BRIDGE = [
   'TTTTETTTTT', // 0
   'T..,,,,..T', // 1
@@ -278,6 +302,9 @@ export const CH1_MAPS: Readonly<Record<Ch1SceneId, Ch1Map>> = {
   study: parse('study', STUDY, [
     { id: 'study_window', pos: { x: 0, y: 3 }, to: 'thatched', arrive: { x: 15, y: 3 }, arriveFacing: 'down' },
   ]),
+  woodroom: parse('woodroom', WOODROOM, [
+    { id: 'woodroom_door', pos: { x: 4, y: 6 }, to: 'thatched', arrive: { x: 11, y: 3 }, arriveFacing: 'down' },
+  ]),
   bridge: parse('bridge', BRIDGE, [
     { id: 'bridge_north', pos: { x: 4, y: 0 }, to: 'street', arrive: { x: 1, y: 5 }, arriveFacing: 'right' },
   ]),
@@ -294,6 +321,7 @@ export const NPCS: readonly NpcPlacement[] = [
   { id: 'pig_eldest', character: 'pig_eldest', scene: 'thatched', pos: { x: 4, y: 5 }, facing: 'up' },
   { id: 'pig_second', character: 'pig_second', scene: 'thatched', pos: { x: 10, y: 3 }, facing: 'down' },
   { id: 'pig_third', character: 'pig_third', scene: 'thatched', pos: { x: 17, y: 3 }, facing: 'down' },
+  { id: 'pig_second_sleep', character: 'pig_second', scene: 'woodroom', pos: { x: 1, y: 1 }, facing: 'down' },
   { id: 'weasel', character: 'weasel', scene: 'thatched', pos: { x: 12, y: 5 }, facing: 'up' },
   { id: 'wolf', character: 'wolf', scene: 'alley', pos: { x: 10, y: 8 }, facing: 'up' },
   { id: 'wolf_yard', character: 'wolf', scene: 'thatched', pos: { x: 5, y: 4 }, facing: 'left' },

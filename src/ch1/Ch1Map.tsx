@@ -62,6 +62,10 @@ const OBJECT_GLYPH: Record<Ch1ObjectKind, string> = {
   shelf: '📚',
   plant: '🪴',
   studydoor: '🚪',
+  secondbed: '🛏️',
+  shoebox: '📦',
+  ledger: '🗄️',
+  relics: '🪑',
 };
 
 const GLYPH: Record<CharacterId, string> = {
