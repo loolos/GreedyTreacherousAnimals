@@ -773,12 +773,13 @@ export type Ch1HintId =
   | 'hint.kite.ladder' | 'hint.kite.tree' | 'hint.kite.return'
   | 'hint.d3.buy' | 'hint.d3.give' | 'hint.d3.report' | 'hint.epilogue';
 
+/** 木头屋翻完了：首饰到手，账本也看过了。 */
+export const woodDone = (s: Ch1State): boolean => !!s.flags['ch1.d3.jewelry'] && !!s.flags['ch1.clue.blackmail'];
+
 /**
  * Optional things still open today (作者 2026-12-02): while any is left, the bed and report hints say
  * 「或者再调查调查」 instead of 「今天够累的了」, so the player knows there is more to do.
  */
-/** 木头屋翻完了：首饰到手，账本也看过了。 */
-export const woodDone = (s: Ch1State): boolean => !!s.flags['ch1.d3.jewelry'] && !!s.flags['ch1.clue.blackmail'];
 
 export function extrasLeft(s: Ch1State): boolean {
   const jobs = job(s) !== 'done' || (job(s) === 'done' && clearJob(s) !== 'done') || (!!errand(s) && errand(s) !== 'done');
