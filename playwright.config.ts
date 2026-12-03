@@ -7,6 +7,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
 const PORT = 5179;
+const PREVIEW_PORT = 5180;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -31,11 +32,31 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
       testMatch: /desktop\.spec\.ts/,
     },
+    {
+      // 离线下载只在构建好的网站上工作：跑之前要先 npm run build（CI 里已经先构建了）。
+      name: 'offline',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        baseURL: `http://localhost:${PREVIEW_PORT}/GreedyTreacherousAnimals/`,
+      },
+      testMatch: /preview\.spec\.ts/,
+    },
   ],
-  webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/GreedyTreacherousAnimals/`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: `npx vite --port ${PORT} --strictPort`,
+      url: `http://localhost:${PORT}/GreedyTreacherousAnimals/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: `npx vite preview --port ${PREVIEW_PORT} --strictPort`,
+      url: `http://localhost:${PREVIEW_PORT}/GreedyTreacherousAnimals/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  ],
 });

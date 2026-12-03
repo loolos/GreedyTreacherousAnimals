@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { t } from '../content/text';
 import { LangToggle } from './LangToggle';
+import { OfflineButton } from '../offline/OfflineButton';
 
 export function Menu({ onClose, onRestart }: { onClose: () => void; onRestart: () => void }) {
   const [confirming, setConfirming] = useState(false);
@@ -17,6 +18,7 @@ export function Menu({ onClose, onRestart }: { onClose: () => void; onRestart: (
               {t('ui.menu.restart')}
             </button>
             <LangToggle />
+            <OfflineButton />
           </>
         ) : (
           <>

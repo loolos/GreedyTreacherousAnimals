@@ -1,0 +1,20 @@
+/* 菜单里的「离线下载」：按钮 / 进度条 / 完成状态。 */
+.offline { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.offline .btn[disabled] { opacity: 0.6; cursor: default; }
+.offline-progress {
+  position: relative; min-height: 44px; border-radius: 999px; overflow: hidden;
+  border: 2px solid var(--wine-dark, #6e2129); background: rgba(255, 249, 236, 0.8);
+  display: grid; place-items: center;
+}
+.offline-progress-fill {
+  position: absolute; inset: 0 auto 0 0; background: linear-gradient(#e7b77b, #d39a55);
+  transition: width 0.3s ease-out;
+}
+.offline-progress-text { position: relative; padding: 0 12px; font-size: 0.92rem; font-variant-numeric: tabular-nums; color: var(--ink, #3a2a1d); }
+.offline-ready { margin: 0; font-weight: 700; color: #3d6b2e; }
+.offline-hint { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--ink-soft, #6b5640); }
+.offline-remove {
+  align-self: center; min-height: 36px; padding: 0 10px; background: none; border: none;
+  color: var(--ink-soft, #6b5640); text-decoration: underline; font: inherit; font-size: 0.8rem; cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) { .offline-progress-fill { transition: none; } }
