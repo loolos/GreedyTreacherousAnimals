@@ -10,6 +10,7 @@ import {
   ALLEY_PATROLS,
   NIGHT_PATROLS,
   YARD_PATROLS,
+  STUDY_PATROLS,
   CH1_MAPS,
   CH1_START,
   CH1_WALKABLE,
@@ -218,7 +219,76 @@ export function patrolRoute(def: PatrolDef): Pos[] {
   return [...out, ...back];
 }
 
-const ROUTES = new Map([...ALLEY_PATROLS, ...NIGHT_PATROLS, ...YARD_PATROLS].map((p) => [p.id, patrolRoute(p)]));
+/** The seed of the current night tail (redrawn on every attempt by the controller; 0 when unset). */
+export const tailSeed = (s: Ch1State): number => Number(s.flags['ch1.d2.tail_seed'] ?? '0') || 0;
+
+/** Small deterministic PRNG (mulberry32), so a seed always replays the same walk. */
+function prng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const TURN_LEFT: Readonly<Record<Dir, Dir>> = { up: 'left', left: 'down', down: 'right', right: 'up' };
+const REVERSE: Readonly<Record<Dir, Dir>> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+
+interface PatrolStep {
+  readonly pos: Pos;
+  readonly facing: Dir;
+}
+
+/**
+ * 老三 sneaking to the rental (作者 2026-12-02: 步伐更随机、不好预测). From the seed: how far west the detour
+ * goes (±1 around the drawn waypoint), and at each tile a chance to dawdle, or to stop and then glance back
+ * or to one side for 1–2 turns. A glance always follows a one-turn stop, so a watchful player gets a tell.
+ * No glances on the first two tiles, where the duck comes through the gate right behind him.
+ * One entry per turn; after the last he is indoors.
+ */
+export function jitteryRoute(def: PatrolDef, seed: number): PatrolStep[] {
+  const rnd = prng(seed * 2654435761 + 1);
+  const [w0, w1, w2, ...rest] = def.waypoints;
+  const shift = Math.floor(rnd() * 4) - 2; // -2..1
+  const turnX = w2!.x + shift;
+  const waypoints = [w0!, w1!, { x: turnX, y: w2!.y }, ...rest.map((w, i) => (i === 0 ? { x: turnX, y: w.y } : w))];
+  const path = patrolRoute({ id: def.id, waypoints, once: true });
+  const out: PatrolStep[] = [];
+  for (let i = 0; i < path.length - 1; i++) {
+    const pos = path[i]!;
+    const fwd = dirBetween(pos, path[i + 1]!);
+    out.push({ pos, facing: fwd });
+    if (i < 2) continue;
+    const r = rnd();
+    const n = 1 + Math.floor(rnd() * 2);
+    if (r < 0.2) {
+      for (let k = 0; k < n; k++) out.push({ pos, facing: fwd });
+    } else if (r < 0.45) {
+      out.push({ pos, facing: fwd });
+      const side = rnd();
+      const look = side < 0.5 ? REVERSE[fwd] : side < 0.75 ? TURN_LEFT[fwd] : REVERSE[TURN_LEFT[fwd]];
+      for (let k = 0; k < n; k++) out.push({ pos, facing: look });
+    }
+  }
+  return out;
+}
+
+const jitteryCache = new Map<string, PatrolStep[]>();
+function jitteryAt(def: PatrolDef, seed: number): PatrolStep[] {
+  const key = `${def.id}:${seed}`;
+  let r = jitteryCache.get(key);
+  if (!r) {
+    r = jitteryRoute(def, seed);
+    if (jitteryCache.size > 64) jitteryCache.clear();
+    jitteryCache.set(key, r);
+  }
+  return r;
+}
+
+const ROUTES = new Map([...ALLEY_PATROLS, ...NIGHT_PATROLS, ...YARD_PATROLS, ...STUDY_PATROLS].map((p) => [p.id, patrolRoute(p)]));
 
 export interface PatrolView {
   readonly id: string;
@@ -231,12 +301,20 @@ export interface PatrolView {
  * Patrols in a scene at a turn. The street (老三 tailed to the rental) and the pigs' yard (老三 pacing,
  * after the eavesdrop) only have them on the night of day 2 (`night`).
  */
-export function patrolsAt(scene: Ch1SceneId, tick: number, night = false): PatrolView[] {
+export function patrolsAt(scene: Ch1SceneId, tick: number, night = false, seed = 0): PatrolView[] {
   const defs =
-    scene === 'alley' ? ALLEY_PATROLS : !night ? [] : scene === 'street' ? NIGHT_PATROLS : scene === 'thatched' ? YARD_PATROLS : [];
+    scene === 'alley' ? ALLEY_PATROLS : !night ? [] : scene === 'street' ? NIGHT_PATROLS : scene === 'thatched' ? YARD_PATROLS : scene === 'study' ? STUDY_PATROLS : [];
   return defs.flatMap((def) => {
     const route = ROUTES.get(def.id)!;
     const character = def.character ?? 'badger_police';
+    if (def.jittery) {
+      const step = jitteryAt(def, seed)[tick];
+      return step ? [{ id: def.id, pos: step.pos, facing: step.facing, character }] : [];
+    }
+    if (def.enterAt) {
+      if (tick < def.enterAt) return [];
+      tick -= def.enterAt;
+    }
     if (def.once) {
       // Gone indoors once the end of the route is reached.
       if (tick >= route.length - 1) return [];
@@ -252,7 +330,18 @@ export function patrolsAt(scene: Ch1SceneId, tick: number, night = false): Patro
 
 /** The patrols around the player right now. */
 export const patrolsOf = (s: Ch1State): PatrolView[] =>
-  patrolsAt(s.scene, s.tick, s.scene === 'thatched' ? nightFree(s) : nightStealth(s));
+  patrolsAt(
+    s.scene,
+    s.tick,
+    s.scene === 'study' ? true : s.scene === 'thatched' ? nightFree(s) && !s.flags['ch1.d2.study_entered'] : nightStealth(s),
+    tailSeed(s),
+  );
+
+/** A fresh draw of 老三's nervous walk, for a new attempt at the night tail; other states pass through. */
+export const reseedTail = (s: Ch1State, rand: () => number = Math.random): Ch1State =>
+  s.scene === 'street' && nightStealth(s)
+    ? { ...s, flags: { ...s.flags, 'ch1.d2.tail_seed': String(1 + Math.floor(rand() * 1e9)) } }
+    : s;
 
 /** Tiles a patrol can see: straight ahead, up to VISION_RANGE, stopped by anything not walkable. */
 export function visionTiles(map: Ch1Map, p: PatrolView): Pos[] {
@@ -267,7 +356,8 @@ export function visionTiles(map: Ch1Map, p: PatrolView): Pos[] {
 }
 
 export const stealthActive = (s: Ch1State): boolean =>
-  (s.scene === 'alley' && carryingGoods(s)) || (s.scene === 'street' && nightStealth(s)) || (s.scene === 'thatched' && nightFree(s));
+  (s.scene === 'alley' && carryingGoods(s)) || (s.scene === 'street' && nightStealth(s)) ||
+  (s.scene === 'thatched' && nightFree(s) && !s.flags['ch1.d2.study_entered']) || s.scene === 'study';
 
 export function isCaught(s: Ch1State): boolean {
   if (!stealthActive(s)) return false;
@@ -342,7 +432,14 @@ function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
       return s.flags['ch1.d3.jewelry'] ? 'd2_wooddoor_done' : 'd2_steal';
     case 'studywindow':
       if (!nightFree(s)) return 'studywindow_day';
-      return s.flags['ch1.d2.study'] ? 'd2_study_again' : 'd2_study';
+      return s.flags['ch1.d2.study'] ? 'd2_study_again' : 'd2_study_enter';
+    // 书房里要翻的三处（老三在屋里走动时）。
+    case 'draft': return s.flags['ch1.clue.will_draft'] ? 'study_draft_again' : 'study_draft';
+    case 'photo': return s.flags['ch1.clue.eldest_origin'] ? 'study_photo_again' : 'study_photo';
+    case 'basket': return s.flags['ch1.clue.wrappers'] ? 'study_basket_again' : 'study_basket';
+    case 'shelf': return 'study_shelf';
+    case 'plant': return null;
+    case 'studydoor': return 'study_door';
     case 'kite':
       if (kiteJob(s) !== 'accepted') return 'kite_look';
       return s.items.includes('ladder') ? 'kite_get' : 'kite_no_ladder';
@@ -358,12 +455,13 @@ function rabbitEvent(s: Ch1State): Ch1EventId {
   if (job(s) === 'delivered') return 'street_pay';
   if (kiteJob(s) === 'delivered') return 'kite_return';
   // 拿书房的空油纸来问：先取风筝才说，做过的话直接说（作者 2026-12-02）。
-  if (s.flags['ch1.clue.wrappers'] && !s.flags['ch1.clue.rabbit_carrots']) {
+  // 风筝差事（借梯子）只在第 3 天白天有（作者 2026-12-02）：她得先欠鸭子这个人情，才肯说老三买货的事。
+  if (day(s) >= 3 && s.flags['ch1.clue.wrappers'] && !s.flags['ch1.clue.rabbit_carrots']) {
     if (kiteJob(s) === 'done') return 'rabbit_wrappers_tell';
     return s.flags['ch1.d3.rabbit_asked'] ? 'rabbit_wrappers_wait' : 'rabbit_wrappers_ask';
   }
   if (job(s) !== 'done') return 'street_offer';
-  if (day(s) >= 2 && (kiteJob(s) === undefined || kiteJob(s) === 'offered')) return 'kite_offer';
+  if (day(s) >= 3 && (kiteJob(s) === undefined || kiteJob(s) === 'offered')) return 'kite_offer';
   return 'street_done';
 }
 
@@ -506,7 +604,8 @@ function withTrigger(s: Ch1State, effects: Ch1Effect[]): Ch1Result {
 
 /** One turn passes inside a stealth area: check, patrols move, check again. */
 function passTurn(s: Ch1State, effects: Ch1Effect[]): Ch1Result {
-  if (patrolsOf(s).length === 0) return withTrigger(s, effects);
+  // The study keeps counting turns before 老三 comes in (his entrance is timed from the duck's arrival).
+  if (patrolsOf(s).length === 0 && s.scene !== 'study') return withTrigger(s, effects);
   if (!stealthActive(s)) {
     // Nothing to hide any more: the police keep walking their beat, but never walk into the duck.
     const next = { ...s, tick: s.tick + 1 };
@@ -627,9 +726,25 @@ export function adjacentTargets(s: Ch1State): string[] {
 export type Ch1HintId =
   | 'hint.leave_home' | 'hint.go_thatched' | 'hint.job_deliver' | 'hint.stealth' | 'hint.job_return'
   | 'hint.go_brothers' | 'hint.errand' | 'hint.errand_return' | 'hint.sleep' | 'hint.clear' | 'hint.clear_return'
-  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.night' | 'hint.d2.tail' | 'hint.d2.yard' | 'hint.d2.steal' | 'hint.d2.sleep'
+  | 'hint.d2.start' | 'hint.d2.ask' | 'hint.d2.boar' | 'hint.d2.oldhouse' | 'hint.d2.third' | 'hint.d2.night' | 'hint.d2.tail' | 'hint.d2.yard' | 'hint.d2.steal' | 'hint.d2.sleep' | 'hint.d2.study' | 'hint.d2.study_out' | 'hint.d2.sleep_more' | 'hint.sleep_more' | 'hint.d3.report_more'
   | 'hint.kite.ladder' | 'hint.kite.tree' | 'hint.kite.return'
   | 'hint.d3.buy' | 'hint.d3.give' | 'hint.d3.report';
+
+/**
+ * Optional things still open today (作者 2026-12-02): while any is left, the bed and report hints say
+ * 「或者再调查调查」 instead of 「今天够累的了」, so the player knows there is more to do.
+ */
+export function extrasLeft(s: Ch1State): boolean {
+  const jobs = job(s) !== 'done' || (job(s) === 'done' && clearJob(s) !== 'done') || (!!errand(s) && errand(s) !== 'done');
+  if (day(s) === 1) return jobs;
+  const d2 = dinner(s) !== 'done' || !s.flags['ch1.d2.wolf_talked'];
+  if (day(s) === 2) return jobs || d2;
+  return (
+    jobs || d2 || kiteJob(s) !== 'done' ||
+    (!!s.flags['ch1.clue.wrappers'] && !s.flags['ch1.clue.rabbit_carrots']) ||
+    (deathCluesFound(s) && !s.flags['ch1.d3.confronted'])
+  );
+}
 
 export function currentHint(s: Ch1State): Ch1HintId | null {
   if (s.ended) return null;
@@ -650,16 +765,18 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
     }
     if (!s.flags['ch1.d2.third_confronted']) return 'hint.d2.third';
     if (nightStealth(s)) return s.scene === 'street' ? 'hint.d2.tail' : 'hint.d2.night';
-    // 偷听完：首饰还没拿到就提示可以去偷；能做的都做完了，就提示累了、回家睡觉（作者 2026-12-02）。
-    if (!s.flags['ch1.d3.jewelry']) return s.scene === 'thatched' ? 'hint.d2.yard' : 'hint.d2.steal';
-    return 'hint.d2.sleep';
+    // 偷听完：首饰还没拿到、书房还没翻过，就提示可以去猪家院子；能做的都做完了，就提示累了、回家睡觉（作者 2026-12-02）。
+    if (s.scene === 'study') return s.flags['ch1.d2.study'] ? 'hint.d2.study_out' : 'hint.d2.study';
+    if (!s.flags['ch1.d3.jewelry'] || !s.flags['ch1.d2.study'])
+      return s.scene === 'thatched' && !s.flags['ch1.d2.study_entered'] ? 'hint.d2.yard' : 'hint.d2.steal';
+    return extrasLeft(s) ? 'hint.d2.sleep_more' : 'hint.d2.sleep';
   }
   if (day(s) === 3) {
     if (!s.flags['ch1.d3.lady_gone']) return s.items.includes('jewelry') ? 'hint.d3.give' : 'hint.d3.buy';
-    return 'hint.d3.report';
+    return extrasLeft(s) ? 'hint.d3.report_more' : 'hint.d3.report';
   }
   if (!day1Done(s)) return 'hint.go_brothers';
-  return 'hint.sleep';
+  return extrasLeft(s) ? 'hint.sleep_more' : 'hint.sleep';
 }
 
 /** BFS path (excluding start, including goal) over walkable tiles; null if unreachable. */

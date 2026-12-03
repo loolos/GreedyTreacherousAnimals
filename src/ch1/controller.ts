@@ -17,6 +17,7 @@ import {
   npcsIn,
   patrolsAt,
   patrolsOf,
+  reseedTail,
   stealthActive,
   trialActive,
   type Ch1Command,
@@ -175,6 +176,9 @@ export class Ch1Controller {
     const prev = this.view.game;
     const patch: { -readonly [K in keyof Ch1View]?: Ch1View[K] } = { game, camera: game.pos };
     if (prev.scene !== game.scene) {
+      // A new attempt at the night tail: 老三 walks a fresh, unpredictable route.
+      game = reseedTail(game);
+      patch.game = game;
       patch.sceneKey = this.view.sceneKey + 1;
       // A stealth area restarts at its entrance; the errand restarts where the medicine was handed over.
       if (stealthActive(game)) this.checkpoint = game;
@@ -235,7 +239,7 @@ export class Ch1Controller {
     this.set({ failed: false });
     if (cp) {
       this.set({ sceneKey: this.view.sceneKey + 1 });
-      this.setGame(cp);
+      this.setGame(reseedTail(cp));
     }
   }
 

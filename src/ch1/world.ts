@@ -5,7 +5,8 @@
 import type { Dir, Pos } from '../domain/types';
 
 /** `street` is the whole town (the hub); `thatched` is the 猪家宅地 with all three brothers' houses. */
-export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'bridge';
+/** `study`: 老三砖头屋的书房（第 2 天夜里潜入，老三会进来）。 */
+export type Ch1SceneId = 'duck_home' | 'street' | 'thatched' | 'alley' | 'bridge' | 'study';
 
 export type Ch1Tile =
   | 'floor' | 'wall' | 'grass' | 'flowers' | 'path' | 'cobble' | 'tree' | 'bush'
@@ -21,7 +22,9 @@ export const CH1_WALKABLE: Readonly<Record<Ch1Tile, boolean>> = {
 export type Ch1ObjectKind =
   | 'bed' | 'desk' | 'fridge' | 'license' | 'counter' | 'cracks' | 'olddoor' | 'window'
   /** 老二木头屋的门、老三砖头屋书房的窗（第 2 天夜里潜入），镇上树梢的风筝（JOB_KITE_01）。 */
-  | 'wooddoor' | 'studywindow' | 'kite';
+  | 'wooddoor' | 'studywindow' | 'kite'
+  /** 书房里：压着遗嘱草稿的书桌、墙上的全家福、废纸篓（要翻的三处），挡视线的书柜、盆栽，老三进出的门。 */
+  | 'draft' | 'photo' | 'basket' | 'shelf' | 'plant' | 'studydoor';
 
 export interface Ch1Object {
   readonly id: string;
@@ -72,6 +75,14 @@ export interface PatrolDef {
   readonly character?: CharacterId;
   /** Walked once, start to end; at the end the walker goes indoors and is gone. */
   readonly once?: true;
+  /**
+   * Nervous walker (老三 on the night of day 2): every attempt draws a new seed, which picks how far west
+   * the detour goes and where he stops, hesitates and glances back or to the side (rules.jitteryRoute).
+   * The first two waypoints are fixed; the third's x is the farthest point west of the detour.
+   */
+  readonly jittery?: true;
+  /** Turns before the walker shows up (老三 coming into the study after the duck); then the route as usual. */
+  readonly enterAt?: number;
 }
 
 const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: true }> = {
@@ -105,6 +116,12 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   C: { tile: 'cobble', object: 'counter' },
   X: { tile: 'thatch', object: 'cracks' },
   E: { tile: 'path', exit: true },
+  A: { tile: 'floor', object: 'draft' },
+  F: { tile: 'wall', object: 'photo' },
+  U: { tile: 'floor', object: 'basket' },
+  '%': { tile: 'floor', object: 'shelf' },
+  '&': { tile: 'floor', object: 'plant' },
+  N: { tile: 'wall', object: 'studydoor' },
   D: { tile: 'floor', exit: true },
 };
 
@@ -197,6 +214,22 @@ const THATCHED = [
  * 桥洞：小河上旧石桥底下。# 破箱子、桥墩。北 E 回小街。「谁的地盘」在这里开打。
  *   x 0123456789
  */
+/*
+ * 老三的书房（砖头屋）。F 墙上的全家福，A 压着遗嘱草稿的书桌，U 废纸篓，% 书柜，& 盆栽（都挡视线），
+ * 西墙 D 是翻进来的窗，南墙 N 是老三进出的门。鸭子进来几步后老三也进来，在屋里来回走（作者 2026-12-02）。
+ *   x 0123456789
+ */
+const STUDY = [
+  'WWWWWFWWWW', // 0
+  'W%______AW', // 1
+  'W________W', // 2
+  'D__%__&__W', // 3
+  'W________W', // 4
+  'W_U___%__W', // 5
+  'W________W', // 6
+  'WWWWWWWNWW', // 7
+];
+
 const BRIDGE = [
   'TTTTETTTTT', // 0
   'T..,,,,..T', // 1
@@ -236,6 +269,9 @@ export const CH1_MAPS: Readonly<Record<Ch1SceneId, Ch1Map>> = {
   ]),
   thatched: parse('thatched', THATCHED, [
     { id: 'thatched_gate', pos: { x: 9, y: 8 }, to: 'street', arrive: { x: 20, y: 7 }, arriveFacing: 'up' },
+  ]),
+  study: parse('study', STUDY, [
+    { id: 'study_window', pos: { x: 0, y: 3 }, to: 'thatched', arrive: { x: 15, y: 3 }, arriveFacing: 'down' },
   ]),
   bridge: parse('bridge', BRIDGE, [
     { id: 'bridge_north', pos: { x: 4, y: 0 }, to: 'street', arrive: { x: 1, y: 5 }, arriveFacing: 'right' },
@@ -279,6 +315,7 @@ export const NIGHT_PATROLS: readonly PatrolDef[] = [
     id: 'pig_third_tail',
     character: 'pig_third',
     once: true,
+    jittery: true,
     waypoints: [{ x: 20, y: 6 }, { x: 20, y: 5 }, { x: 12, y: 5 }, { x: 12, y: 4 }, { x: 18, y: 4 }],
   },
 ];
@@ -287,6 +324,16 @@ export const NIGHT_PATROLS: readonly PatrolDef[] = [
  * 第 2 天夜里偷听完回到猪家院子：老三结完账回家，睡不着，在院子里来回踱步（作者 2026-12-02）。
  * 木头屋门口 (11,3) 正好在他的路上，要趁他走远或背对着时摸过去。
  */
+/** 书房：鸭子翻进来几步后，老三推门进来，在屋里来回走（作者 2026-12-02：一边躲一边找东西）。 */
+export const STUDY_PATROLS: readonly PatrolDef[] = [
+  {
+    id: 'pig_third_study',
+    character: 'pig_third',
+    enterAt: 3,
+    waypoints: [{ x: 7, y: 6 }, { x: 7, y: 4 }, { x: 2, y: 4 }, { x: 2, y: 2 }, { x: 6, y: 2 }],
+  },
+];
+
 export const YARD_PATROLS: readonly PatrolDef[] = [
   {
     id: 'pig_third_yard',

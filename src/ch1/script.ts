@@ -42,6 +42,8 @@ export type FlagKey =
   | 'ch1.d2.night'
   | 'ch1.d2.night_seen'
   | 'ch1.d2.yard_seen'
+  /** Seed of 老三's nervous walk on the night tail, redrawn on every attempt. */
+  | 'ch1.d2.tail_seed'
   | 'ch1.d2.overheard'
   | 'ch1.d2.lady_deal'
   | 'ch1.d2.met_lady'
@@ -55,6 +57,8 @@ export type FlagKey =
   // 第 2 天夜里（可选）与第 3 天
   /** 夜里摸进砖头屋书房看过了。 */
   | 'ch1.d2.study'
+  /** The duck has climbed into the study once: 老三 went in after him, so the yard is empty from then on. */
+  | 'ch1.d2.study_entered'
   | 'ch1.clue.will_draft'
   | 'ch1.clue.eldest_origin'
   /** 书房废纸篓里的空油纸（死因第 3 条线索）。 */
@@ -130,7 +134,8 @@ export type Ch1EventId =
   | 'd2_night_street' | 'd2_night_yard' | 'd2_night_window' | 'd2_window' | 'd2_window_wait' | 'd2_olddoor_night' | 'shop_closed'
   | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar' | 'd2_boar_lady' | 'd2_mouse_m' | 'd2_mouse_m_fetch'
   | 'side_dinner_offer' | 'side_dinner_waiting' | 'side_dinner_done' | 'side_dinner_again'
-  | 'wooddoor_day' | 'studywindow_day' | 'd2_steal' | 'd2_wooddoor_done' | 'd2_study' | 'd2_study_again'
+  | 'wooddoor_day' | 'studywindow_day' | 'd2_steal' | 'd2_wooddoor_done' | 'd2_study_enter' | 'd2_study_again'
+  | 'study_draft' | 'study_photo' | 'study_basket' | 'study_draft_again' | 'study_photo_again' | 'study_basket_again' | 'study_shelf' | 'study_door'
   | 'kite_offer' | 'kite_look' | 'kite_no_ladder' | 'kite_get' | 'kite_return' | 'boar_ladder'
   | 'rabbit_wrappers_ask' | 'rabbit_wrappers_wait' | 'rabbit_wrappers_tell'
   | 'd3_bed' | 'd3_roommate' | 'd3_lady_wait' | 'd3_lady_give' | 'd3_olddoor_gone'
@@ -143,6 +148,28 @@ const mom = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'rabbit_m
 const pig = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_eldest', expr, text });
 const wolf = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'wolf', expr, text });
 const nar = (text: Ch1TextId): Step => ({ k: 'say', who: 'narration', text });
+
+/** After each of the study's three finds: once all three are seen, the study is done. */
+const STUDY_DONE: Step = {
+  k: 'ifFlag',
+  flag: 'ch1.clue.will_draft',
+  eq: 'yes',
+  then: [
+    {
+      k: 'ifFlag',
+      flag: 'ch1.clue.eldest_origin',
+      eq: 'yes',
+      then: [
+        {
+          k: 'ifFlag',
+          flag: 'ch1.clue.wrappers',
+          eq: 'yes',
+          then: [{ k: 'set', flag: 'ch1.d2.study', value: 'yes' }, { k: 'toast', text: 'study.toast' }, duck('thinking', 'study.12')],
+        },
+      ],
+    },
+  ],
+};
 const cop = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'badger_police', expr, text });
 const second = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_second', expr, text });
 const third = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_third', expr, text });
@@ -839,8 +866,9 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     woman('d2.lady.3'),
     duck('neutral', 'd2.lady.4'),
     woman('d2.lady.5'),
-    // 小楼是老爷子为了和她私会租的，不是猪家产业，所以不在遗嘱里。白天隔着门她只留疑点：不说自己是谁、
-    // 不提首饰，只答遗嘱写的时候手在抖、让鸭子去问老三（作者 2026-12-02）。
+    // 小楼是老爷子为了和她私会租的，不是猪家产业，所以不在遗嘱里。白天隔着门她什么都不透露：不说自己是谁、
+    // 不提首饰，问遗嘱只说不知道、该问老三去。鸭子还没帮她办过事，她不会多说（作者 2026-12-02）；
+    // 鸭子自己推断出她知情，拿这个去追问老三。
     duck('suspicious', 'd2.lady.5a'),
     woman('d2.lady.5b'),
     duck('thinking', 'd2.lady.5c'),
@@ -853,6 +881,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     woman('d2.lady.11'),
     nar('d2.lady.12'),
     duck('thinking', 'd2.lady.13'),
+    duck('thinking', 'd2.lady.13b'),
     { k: 'set', flag: 'ch1.d2.met_lady', value: 'yes' },
     { k: 'toast', text: 'd2.lady.toast' },
   ],
@@ -944,12 +973,23 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     },
   ],
   d2_wooddoor_done: [duck('neutral', 'steal.done')],
-  // 砖头屋书房：遗嘱草稿、旧全家福（背面有老爷子的亲笔字）、废纸篓里的空油纸。
-  d2_study: [
+  // 砖头屋书房（作者 2026-12-02）：翻窗进去是一张小地图，老三随后也进屋走动，鸭子要一边躲一边翻三处：
+  // 书桌上的遗嘱草稿、墙上的旧全家福（背面有老爷子的亲笔字）、墙角废纸篓里的空油纸。三处都翻过才算查完。
+  d2_study_enter: [
     nar('study.1'),
+    { k: 'set', flag: 'ch1.d2.study_entered', value: 'yes' },
+    { k: 'warp', scene: 'study', pos: { x: 1, y: 3 }, facing: 'right' },
+    nar('study.enter.1'),
+    duck('thinking', 'study.enter.2'),
+  ],
+  study_draft: [
     nar('study.2'),
     duck('suspicious', 'study.3'),
+    nar('study.3b'),
     { k: 'set', flag: 'ch1.clue.will_draft', value: 'yes' },
+    STUDY_DONE,
+  ],
+  study_photo: [
     nar('study.4'),
     { k: 'cg', asset: 'ch1.pig_family_photo' },
     nar('study.5'),
@@ -959,13 +999,19 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     { k: 'cg', asset: null },
     duck('surprised', 'study.9'),
     { k: 'set', flag: 'ch1.clue.eldest_origin', value: 'yes' },
+    STUDY_DONE,
+  ],
+  study_basket: [
     nar('study.10'),
     duck('thinking', 'study.11'),
     { k: 'set', flag: 'ch1.clue.wrappers', value: 'yes' },
-    nar('study.12'),
-    { k: 'set', flag: 'ch1.d2.study', value: 'yes' },
-    { k: 'toast', text: 'study.toast' },
+    STUDY_DONE,
   ],
+  study_draft_again: [duck('neutral', 'study.seen')],
+  study_photo_again: [duck('neutral', 'study.seen')],
+  study_basket_again: [duck('neutral', 'study.seen')],
+  study_shelf: [duck('neutral', 'study.shelf')],
+  study_door: [duck('thinking', 'study.door')],
   d2_study_again: [duck('neutral', 'study.again')],
   // —— 8. JOB_KITE_01「风筝挂树上了」（第 2 天起，兔妈妈） ——
   kite_offer: [

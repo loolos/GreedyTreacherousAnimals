@@ -96,6 +96,26 @@ export function ch1Scenery(map: Ch1Map): Scenery {
       case 'olddoor':
         // Drawn with the old house's walls (beigeHouse puts the door in the middle).
         break;
+      // 老三的书房（第 2 天夜里）。
+      case 'draft':
+        props.push({ s: 'desk', x, y });
+        break;
+      case 'photo':
+        props.push({ s: 'frame', x, y: y + 0.1 });
+        break;
+      case 'basket':
+        props.push({ s: 'barrel', x: x + 0.2, y: y + 0.3, scale: 0.6 });
+        break;
+      case 'shelf':
+        // Against the back wall a tall cabinet; out in the room, sacks of Percy's seed and grain.
+        props.push(y === 1 ? { s: 'cabinet', x, y: y - 1 } : { s: 'sacks', x, y });
+        break;
+      case 'plant':
+        props.push({ s: 'plant', x, y });
+        break;
+      case 'studydoor':
+        props.push({ s: 'door_wood', x, y });
+        break;
       case 'window':
       case 'wooddoor':
       case 'studywindow':
