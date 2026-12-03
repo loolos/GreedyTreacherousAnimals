@@ -334,7 +334,7 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await advanceTo(page, 'woman');
   await shot(page, 'ch1-13-window');
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('还早。可以回猪家院子：趁老二睡着摸进木头屋拿回首饰，或者翻砖头屋最左边的书房窗户，看看老三藏了什么。不然就回家睡觉。');
+  await expect(page.getByTestId('hint')).toHaveText('还早。可以回猪家院子：趁老二睡着摸进木头屋翻一翻，或者翻砖头屋最左边的书房窗户，看看老三藏了什么。不然就回家睡觉。');
 
   // The case notes in the menu collect every clue so far.
   await page.getByTestId('menu-button').click();
@@ -389,8 +389,21 @@ test('night of day 2 and day 3: steal the jewelry, the study, hand it over, repo
   await page.keyboard.press('Enter');
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
-  await page.getByTestId('choice-2').click();
-  await skip(page);
+  // Inside: nobody on watch, 老二 sound asleep. The shoebox, then the ledger, then out the south door.
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'woodroom', { timeout: 15000 });
+  await expect(page.getByTestId('vision')).toHaveCount(0);
+  for (const [x, y] of [[2, 2], [8, 4]] as const) {
+    await walkTo(page, x, y);
+    await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+    if (x === 8) await shot(page, 'ch1-18b-woodroom');
+    await skip(page);
+  }
+  await expect(page.getByTestId('hint')).toHaveText('木头屋翻完了。从南边的门出去。');
+  await walkTo(page, 4, 5);
+  await expectAt(page, 4, 5);
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'thatched', { timeout: 15000 });
+  await expectAt(page, 11, 3);
   // The study is still to do, so no bed yet.
   await expect(page.getByTestId('hint')).toHaveText('老三在院子里踱步。别走进他面前的黄色格子，趁他走远再摸到木头屋门口或砖屋的书房窗下。');
 

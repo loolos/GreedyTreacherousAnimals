@@ -126,6 +126,20 @@ export function ch1Scenery(map: Ch1Map): Scenery {
       case 'studydoor':
         props.push({ s: 'door_wood', x, y });
         break;
+      // 老二的木头屋（第 2 天夜里）。
+      case 'secondbed':
+        if (!map.objects.some((p) => p.kind === 'secondbed' && p.pos.x === x && p.pos.y === y - 1))
+          props.push({ s: 'bed', x, y });
+        break;
+      case 'shoebox':
+        props.push({ s: 'crate0', x: x + 0.2, y: y + 0.35, scale: 0.5 });
+        break;
+      case 'ledger':
+        props.push({ s: 'cabinet', x, y: y - 1 });
+        break;
+      case 'relics':
+        props.push(y === 1 ? { s: 'sacks', x, y } : { s: 'barrel', x, y });
+        break;
       case 'window':
       case 'wooddoor':
       case 'studywindow':

@@ -66,6 +66,12 @@ export type FlagKey =
   | 'ch1.clue.eldest_origin'
   /** 书房废纸篓里的空油纸（死因第 3 条线索）。 */
   | 'ch1.clue.wrappers'
+  /** 夜里摸进过老二的木头屋（之后再进门直接进屋）。 */
+  | 'ch1.d2.wood_entered'
+  /** 老二说梦话被听见了。 */
+  | 'ch1.d2.wood_sleeptalk'
+  /** 老二账本里记着要挟老三的账（撞见北街小楼、封口价是木头屋）。 */
+  | 'ch1.clue.blackmail'
   /** 首饰怎么拿回来的：'stolen'（第 2 天夜里偷）| 'bought'（第 3 天找老二买）。 */
   | 'ch1.d3.jewelry'
   /** 老二开的价，吓唬过之后是 '15'。 */
@@ -143,7 +149,9 @@ export type Ch1EventId =
   | 'd2_night_street' | 'd2_night_yard' | 'd2_night_window' | 'd2_window' | 'd2_window_wait' | 'd2_olddoor_night' | 'shop_closed'
   | 'd2_pigeon' | 'd2_pigeon_again' | 'd2_boar' | 'd2_boar_lady' | 'd2_mouse_m' | 'd2_mouse_m_fetch'
   | 'side_dinner_offer' | 'side_dinner_waiting' | 'side_dinner_done' | 'side_dinner_again'
-  | 'wooddoor_day' | 'studywindow_day' | 'd2_steal' | 'd2_wooddoor_done' | 'd2_study_enter' | 'd2_study_again'
+  | 'wooddoor_day' | 'studywindow_day' | 'd2_steal' | 'd2_wood_again' | 'd2_wooddoor_done'
+  | 'wood_bed' | 'wood_bed_again' | 'wood_box' | 'wood_box_again' | 'wood_ledger' | 'wood_ledger_again' | 'wood_relics'
+  | 'd2_study_enter' | 'd2_study_again'
   | 'study_draft' | 'study_photo' | 'study_basket' | 'study_draft_again' | 'study_photo_again' | 'study_basket_again' | 'study_shelf' | 'study_door'
   | 'kite_offer' | 'kite_look' | 'kite_no_ladder' | 'kite_get' | 'kite_return' | 'boar_ladder'
   | 'rabbit_wrappers_ask' | 'rabbit_wrappers_wait' | 'rabbit_wrappers_tell'
@@ -157,6 +165,14 @@ const mom = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'rabbit_m
 const pig = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'pig_eldest', expr, text });
 const wolf = (expr: string, text: Ch1TextId): Step => ({ k: 'say', who: 'wolf', expr, text });
 const nar = (text: Ch1TextId): Step => ({ k: 'say', who: 'narration', text });
+
+/** After the wood house's two finds: both in hand, the duck heads for the door. */
+const WOOD_DONE: Step = {
+  k: 'ifFlag',
+  flag: 'ch1.clue.blackmail',
+  eq: 'yes',
+  then: [{ k: 'ifFlag', flag: 'ch1.d3.jewelry', eq: 'stolen', then: [duck('neutral', 'wood.done')] }],
+};
 
 /** After each of the study's three finds: once all three are seen, the study is done. */
 const STUDY_DONE: Step = {
@@ -288,6 +304,8 @@ const RABBIT_TELL: Sequence = [
   mom('thinking', 'rt.1'),
   mom('surprised', 'rt.2'),
   mom('smug', 'rt.3'),
+  mom('suspicious', 'rt.3b'),
+  mom('smug', 'rt.3c'),
   duck('thinking', 'rt.4'),
   { k: 'set', flag: 'ch1.clue.rabbit_carrots', value: 'yes' },
   { k: 'toast', text: 'rt.toast' },
@@ -581,6 +599,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     pig('angry', 'thatched.4'),
     pig('angry', 'thatched.5'),
     pig('angry', 'thatched.6'),
+    pig('angry', 'thatched.6b'),
     nar('thatched.7'),
     { k: 'sting', id: '11' },
     duck('thinking', 'thatched.8'),
@@ -623,6 +642,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('thinking', 'east.second.9'),
     second('nervous', 'east.second.10'),
     duck('suspicious', 'east.second.11'),
+    duck('neutral', 'east.second.11b'),
+    second('sly', 'east.second.11c'),
     second('sly', 'east.second.12'),
     { k: 'set', flag: 'ch1.met_second', value: 'yes' },
   ],
@@ -635,6 +656,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     third('neutral', 'east.third.5'),
     duck('suspicious', 'east.third.6'),
     third('neutral', 'east.third.7'),
+    duck('neutral', 'east.third.7b'),
+    third('neutral', 'east.third.7c'),
     duck('thinking', 'east.third.8'),
     third('neutral', 'east.third.9'),
     duck('suspicious', 'east.third.10'),
@@ -870,8 +893,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     { k: 'set', flag: 'ch1.d2.wolf_talked', value: 'yes' },
   ],
   d2_wolf_again: [wolf('wary', 'd2.wolftalk.again')],
-  d2_eldest: [eldest('angry', 'd2.eldest')],
-  d2_second: [second('sly', 'd2.second')],
+  d2_eldest: [eldest('angry', 'd2.eldest'), eldest('suspicious', 'd2.eldest.2')],
+  d2_second: [second('sly', 'd2.second'), second('sly', 'd2.second.2')],
   d2_third_early: [third('neutral', 'd2.third.early')],
   d2_third: [
     duck('suspicious', 'd2.third.1'),
@@ -1025,28 +1048,54 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   // —— 7. 第 2 天夜里（可选）：老二的木头屋、老三的书房 ——
   wooddoor_day: [duck('neutral', 'wooddoor.day')],
   studywindow_day: [duck('neutral', 'studywindow.day')],
-  // 摸进木头屋偷首饰：找错地方老二会翻身、嘟囔，鸭子先退出来，可以再来（作者 2026-12-02：晚上可以去偷）。
+  // 老二的木头屋（作者 2026-12-02）：没人巡逻，老二睡死了，进屋随便翻。床脚鞋盒里是首饰，
+  // 抽屉里的账本记着他撞见老三和北街那位小姐、拿木头屋当封口价——老二要挟老三的证据。
   d2_steal: [
     nar('steal.1'),
+    { k: 'set', flag: 'ch1.d2.wood_entered', value: 'yes' },
+    { k: 'warp', scene: 'woodroom', pos: { x: 4, y: 5 }, facing: 'up' },
     nar('steal.2'),
-    {
-      k: 'choice',
-      options: [
-        { text: 'steal.choice.drawer', then: [nar('steal.drawer'), nar('steal.retreat')] },
-        { text: 'steal.choice.pillow', then: [nar('steal.pillow'), { k: 'say', who: 'pig_second', expr: 'suspicious', text: 'steal.pillow.2' }, nar('steal.retreat')] },
-        {
-          text: 'steal.choice.box',
-          then: [
-            nar('steal.box'),
-            { k: 'give', item: 'jewelry' },
-            { k: 'set', flag: 'ch1.d3.jewelry', value: 'stolen' },
-            duck('smug', 'steal.box.2'),
-            { k: 'toast', text: 'steal.toast' },
-          ],
-        },
-      ],
-    },
+    duck('thinking', 'wood.enter.1'),
+    duck('neutral', 'wood.enter.2'),
   ],
+  d2_wood_again: [
+    nar('wood.again'),
+    { k: 'warp', scene: 'woodroom', pos: { x: 4, y: 5 }, facing: 'up' },
+  ],
+  wood_bed: [
+    nar('wood.bed.1'),
+    nar('wood.bed.2'),
+    nar('wood.bed.3'),
+    duck('smug', 'wood.bed.4'),
+    nar('wood.bed.5'),
+    { k: 'set', flag: 'ch1.d2.wood_sleeptalk', value: 'yes' },
+  ],
+  wood_bed_again: [nar('wood.bed.again')],
+  wood_box: [
+    nar('wood.box.0'),
+    nar('steal.box'),
+    { k: 'give', item: 'jewelry' },
+    { k: 'set', flag: 'ch1.d3.jewelry', value: 'stolen' },
+    duck('smug', 'steal.box.2'),
+    { k: 'toast', text: 'steal.toast' },
+    WOOD_DONE,
+  ],
+  wood_box_again: [duck('neutral', 'wood.box.again')],
+  wood_ledger: [
+    nar('steal.drawer'),
+    nar('wood.ledger.0'),
+    nar('wood.ledger.1'),
+    nar('wood.ledger.2'),
+    nar('wood.ledger.3'),
+    nar('wood.ledger.4'),
+    duck('surprised', 'wood.ledger.5'),
+    duck('thinking', 'wood.ledger.6'),
+    { k: 'set', flag: 'ch1.clue.blackmail', value: 'yes' },
+    { k: 'toast', text: 'wood.ledger.toast' },
+    WOOD_DONE,
+  ],
+  wood_ledger_again: [duck('neutral', 'wood.ledger.again')],
+  wood_relics: [nar('wood.relics.1'), duck('neutral', 'wood.relics.2')],
   d2_wooddoor_done: [duck('neutral', 'steal.done')],
   // 砖头屋书房（作者 2026-12-02）：翻窗进去是一张小地图，老三随后也进屋走动，鸭子要一边躲一边翻三处：
   // 书桌上的遗嘱草稿、墙上的旧全家福（背面有老爷子的亲笔字）、墙角废纸篓里的空油纸。三处都翻过才算查完。
@@ -1173,6 +1222,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     cat('neutral', 'd3.lady.3'),
     cat('smug', 'd3.lady.4'),
     cat('smug', 'd3.lady.5'),
+    // 夜里翻过老二的账本，这个秘密鸭子已经知道了。
+    { k: 'ifFlag', flag: 'ch1.clue.blackmail', eq: 'yes', then: [duck('smug', 'd3.lady.5b'), cat('wary', 'd3.lady.5c')] },
     duck('surprised', 'd3.lady.6'),
     { k: 'set', flag: 'ch1.clue.brothers_deal', value: 'yes' },
     cat('smug', 'd3.lady.7'),
@@ -1202,7 +1253,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   d3_second_pay: [second('sly', 'd3.buy.again'), ...JEWELRY_PAY],
   d3_second_stolen: [second('suspicious', 'd3.second.stolen')],
   d3_second_after: [second('nervous', 'd3.second.after')],
-  d3_third: [third('neutral', 'd3.third')],
+  d3_third: [third('neutral', 'd3.third'), third('neutral', 'd3.third.2')],
   // 隐藏分支：四条线索齐了，单独找老三（作者 2026-12-02）。
   d3_third_confront: [
     duck('suspicious', 'conf.1'),
@@ -1239,6 +1290,13 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     third('panicked', 'conf.10'),
     duck('suspicious', 'conf.10b'),
     third('panicked', 'conf.10c'),
+    // 老二账本上的那笔：老三自己交代被二哥拿住的经过。
+    {
+      k: 'ifFlag',
+      flag: 'ch1.clue.blackmail',
+      eq: 'yes',
+      then: [duck('neutral', 'conf.bm.1'), third('shocked', 'conf.bm.2'), third('panicked', 'conf.bm.3'), third('panicked', 'conf.bm.4'), duck('neutral', 'conf.bm.5')],
+    },
     { k: 'set', flag: 'ch1.d3.confronted', value: 'yes' },
     third('panicked', 'conf.11'),
     {
@@ -1260,7 +1318,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     },
     { k: 'toast', text: 'conf.toast' },
   ],
-  d3_eldest_wait: [eldest('suspicious', 'd3.eldest.wait')],
+  d3_eldest_wait: [eldest('suspicious', 'd3.eldest.wait'), eldest('angry', 'd3.eldest.wait.2')],
   // 汇报（作者 2026-12-02 改定）→ 章末（狼、借条、旁白揭晓）。
   d3_report: [
     eldest('angry', 'rep.1'),
@@ -1271,6 +1329,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     duck('neutral', 'rep.4b'),
     eldest('suspicious', 'rep.4c'),
     duck('neutral', 'rep.5'),
+    { k: 'ifFlag', flag: 'ch1.clue.blackmail', eq: 'yes', then: [duck('neutral', 'rep.5c')] },
     eldest('angry', 'rep.5b'),
     eldest('angry', 'rep.6'),
     {

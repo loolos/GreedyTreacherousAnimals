@@ -260,3 +260,28 @@
   background: radial-gradient(ellipse at 12% 45%, rgba(150, 170, 230, 0.75), rgba(36, 42, 100, 1) 75%);
   mix-blend-mode: multiply;
 }
+
+/* 夜里的木头屋：没点灯，月光从门缝窗缝漏进来。 */
+.c1-tint-woodroom.c1-night {
+  background: radial-gradient(ellipse at 50% 90%, rgba(150, 170, 230, 0.7), rgba(36, 42, 100, 1) 75%);
+  mix-blend-mode: multiply;
+}
+/* 老二睡死在床上：躺平的身子、头顶冒「Z」。 */
+[data-testid='token-pig_second_sleep'] .token-sprite-img {
+  transform: rotate(-90deg) scale(0.9);
+}
+[data-testid='token-pig_second_sleep']::after {
+  content: 'z Z';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  font: bold 12px/1 sans-serif;
+  color: #e8eeff;
+  text-shadow: 0 1px 2px #000;
+  animation: c1-snore 1.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes c1-snore {
+  from { opacity: 0.35; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(-3px); }
+}
