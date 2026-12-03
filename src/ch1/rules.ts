@@ -175,7 +175,7 @@ export function brawlSetup(s: Ch1State, id: BrawlId): BrawlSetup {
 
 /** 天黑以后回家的人：镇上的路人、狼，还有猪家三兄弟（老三出门去了小楼）。 */
 const NIGHT_AWAY: ReadonlySet<NpcPlacement['id']> = new Set<NpcPlacement['id']>([
-  'mouse_m', 'mouse_f', 'rabbit', 'boar', 'pigeon', 'wolf_town', 'pig_eldest', 'pig_second', 'pig_third',
+  'mouse_m', 'mouse_m_home', 'mouse_f', 'rabbit', 'boar', 'pigeon', 'wolf_town', 'pig_eldest', 'pig_second', 'pig_third',
 ]);
 
 export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
@@ -194,6 +194,7 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   if (npc.id === 'weasel_bridge' || npc.id === 'wolf_bridge') return clearJob(s) === 'accepted';
   // 镇上的路人第 2 天才出来；田鼠大叔被叫回家吃饭之后就不在了。
   if (npc.id === 'mouse_m') return day(s) >= 2 && dinner(s) !== 'fetched' && dinner(s) !== 'done';
+  if (npc.id === 'mouse_m_home') return day(s) >= 2 && (dinner(s) === 'fetched' || dinner(s) === 'done');
   if (npc.id === 'mouse_f' || npc.id === 'boar' || npc.id === 'pigeon') return day(s) >= 2;
   return true;
 }
@@ -500,8 +501,11 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
     case 'pigeon': return s.flags['ch1.d2.rumor'] ? 'd2_pigeon_again' : 'd2_pigeon';
     case 'boar':
       if (kiteJob(s) === 'accepted' && !s.items.includes('ladder')) return 'boar_ladder';
+      // 调查还没开始（第 2 天早上院里那场闹剧之前），他只顾干活，不聊猪老爷子（作者 2026-12-02）。
+      if (!s.flags['ch1.d2.wolf_scene']) return 'd2_boar_idle';
       return (s.flags['ch1.d2.rumor'] || s.flags['ch1.clue.lady_detail']) && !s.flags['ch1.d2.lady_house'] ? 'd2_boar_lady' : 'd2_boar';
     case 'mouse_m': return dinner(s) === 'accepted' ? 'd2_mouse_m_fetch' : 'd2_mouse_m';
+    case 'mouse_m_home': return 'd2_mouse_m_home';
     case 'mouse_f':
       switch (dinner(s)) {
         case 'accepted': return 'side_dinner_waiting';

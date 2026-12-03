@@ -344,6 +344,8 @@ describe('day 2', () => {
   it('the wolf makes a scene in the 猪家 yard, then sulks at the west end of town', () => {
     let s = out(day2({ 'job.goods_01': 'done', 'job.goods_01.collect': 'beat' }));
     expect(npcsIn(s).map((n) => n.id)).toEqual(expect.arrayContaining(['mouse_f', 'mouse_m', 'boar', 'pigeon']));
+    // Before the yard row, the investigation hasn't started: the boar is busy and says nothing about the old man.
+    expect(act(walk(s, { x: 14, y: 6 }, true), { type: 'interact', target: 'boar' }).fx).toContainEqual({ type: 'story', id: 'd2_boar_idle' });
     expect(npcsIn(s).map((n) => n.id)).not.toContain('wolf_town');
     const r = act(s, { type: 'interact', target: 'pigeon' }); // not adjacent yet
     expect(r.fx[0]!.type).toBe('rejected');
@@ -390,6 +392,8 @@ describe('day 2', () => {
     s = act(s, { type: 'interact', target: 'mouse_m' }).s;
     expect(s.flags['side.dinner']).toBe('fetched');
     expect(npcsIn(s).map((n) => n.id)).not.toContain('mouse_m');
+    // He trots home (a short cutscene) and stands next to his wife.
+    expect(npcsIn(s).find((n) => n.id === 'mouse_m_home')?.pos).toEqual({ x: 7, y: 7 });
     s = walk(s, { x: 6, y: 7 }, true);
     s = act(s, { type: 'interact', target: 'mouse_f' }).s;
     expect(s.flags['side.dinner']).toBe('done');
@@ -411,8 +415,11 @@ describe('day 2', () => {
     s = act(s, { type: 'interact', target: 'pig_third' }).s;
     expect(s.flags['ch1.clue.will_forced']).toBe('yes');
     expect(s.flags['ch1.clue.death_mistake']).toBe('yes');
-    // Night falls: the duck goes back to the North Street house; the brothers are indoors.
+    // The duck hides behind a bush in the yard until dark and watches 老三 slip out (a cutscene).
+    expect(s.pos).toEqual({ x: 13, y: 6 });
     expect(s.flags['ch1.d2.night']).toBe('yes');
+    // Before the lady's deal, neither house is broken into.
+    expect(act(walk(s, { x: 15, y: 3 }), { type: 'interact', target: 'studywindow_1' }).fx).toContainEqual({ type: 'story', id: 'studywindow_day' });
     expect(currentHint(s)).toBe('hint.d2.night');
     expect(npcsIn(s).map((n) => n.id)).not.toContain('pig_third');
     s = walk(s, { x: 9, y: 7 });

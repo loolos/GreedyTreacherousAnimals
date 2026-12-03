@@ -69,6 +69,7 @@ SPRITES: dict[str, tuple] = {
     'cottage_b': (HOUSE, 8, 0, 4, 3, 'm'),      # beige walls, door in column 2
     'hut_thatch': (HOUSE, 3, 7, 3, 3),
     'door_wood': (HOUSE, 2, 3, 1, 1),
+    'window_lattice': (HOUSE, 3, 3, 1, 1),     # 老三书房的格子窗
     'roof_red_w': (HOUSE, 12, 1, 1, 1), 'roof_red': (HOUSE, 13, 1, 1, 1), 'roof_red_e': (HOUSE, 15, 1, 1, 1),
     'wall_red_w': (HOUSE, 12, 2, 1, 1), 'wall_red_e': (HOUSE, 15, 2, 1, 1),
     'wall_beige': (HOUSE, 6, 2, 1, 1), 'wall_beige_door': (HOUSE, 9, 3, 1, 1),

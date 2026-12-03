@@ -294,7 +294,7 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await advanceTo(page, 'wolf');
   await shot(page, 'ch1-09-d2-wolf');
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('在镇上问问路人：猪老爷子晚年常跟谁来往？');
+  await expect(page.getByTestId('hint')).toHaveText('到镇上多找人聊聊，看能打听到什么线索。');
 
   // The pigeon knows the lady came to the brick house.
   await walkTo(page, 9, 8);
@@ -302,7 +302,7 @@ test('day 2: the wolf\'s scene, asking around, the lady in the North Street hous
   await walkTo(page, 17, 6);
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'pigeon', { timeout: 8000 });
   await skip(page);
-  await expect(page.getByTestId('hint')).toHaveText('问问修屋顶的野猪。他走街串巷，镇上的事知道得多。');
+  await expect(page.getByTestId('hint')).toHaveText('有点眉目了。再多问几个人，对一对说法。');
   // The boar saw her heading to the North Street house the nights after the old man died.
   await walkTo(page, 14, 6);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
