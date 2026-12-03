@@ -328,7 +328,7 @@ export const EN_DAY3: Record<keyof typeof ZH_DAY3, string> = {
   'end3.5': 'The wolf takes a deep breath and blows. The thatched cottage comes apart, roof and walls, and the scrap paper stuffed in its cracks flies everywhere.',
   'end3.5b': 'Hector scrambles off and dives into Barnaby’s wood house. Barnaby ducks in after him, and the door slams.',
   'end3.5c': 'Y-you think h-hiding in the wood house will save you?',
-  'end3.6': 'The wolf blows at the wood house a few times. It shudders, but stands. So he grabs a plank and smashes it to pieces, and Hector and Barnaby crawl out from under the wreckage, covering their heads.',
+  'end3.6': 'The wolf blows at the wood house a few times. It shudders, but stands. So he lays into it with his fists and smashes it to pieces, and Hector and Barnaby crawl out from under the wreckage, covering their heads.',
   'end3.7': 'My house! Best pine, labor and materials… how will the books ever balance!',
   'end3.8': 'B-brothers, quick! In, in, come in!',
   'end3.9': 'The three brothers cram into the brick house and slam the door. The wolf blows and batters at the brick walls. They don’t budge.',

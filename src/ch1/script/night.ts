@@ -87,7 +87,7 @@ export const NIGHT_SEQUENCES = {
     WOOD_DONE,
   ],
   wood_ledger_again: [duck('neutral', 'wood.ledger.again')],
-  // 顺手牵羊（作者 2026-12-03）：缺口茶壶里藏着老爷子的体己，老二自己都不知道，标价一个橡果。
+  // 顺手牵羊（作者 2026-12-03）：缺口茶壶里藏着老爷子给自己攒的跑路钱，老二自己都不知道，标价一个橡果。
   wood_relics: [
     nar('wood.relics.1'),
     duck('neutral', 'wood.relics.2'),

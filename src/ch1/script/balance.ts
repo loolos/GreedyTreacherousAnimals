@@ -18,7 +18,7 @@ export const DEBT = 30;
 export const JEWELRY_PRICE = 15;
 /** 老三的封口费（作者 2026-12-02 定 50）。 */
 export const HUSH_MONEY = 50;
-/** 顺手牵羊（作者 2026-12-03）：老二茶壶里老爷子的体己、老三书柜后头那袋橡果。 */
+/** 顺手牵羊（作者 2026-12-03）：木头屋遗物茶壶里老爷子的跑路钱、老三书柜后头那袋橡果。 */
 export const TEAPOT_LOOT = 12;
 export const PURSE_LOOT = 20;
 /** 老二的「咨询费」。 */

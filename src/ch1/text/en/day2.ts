@@ -18,7 +18,7 @@ export const EN_DAY2: Record<keyof typeof ZH_DAY2, string> = {
   'd2.sleep.2': 'Call it a day?',
   'd2.end': 'Day two is over. The loose threads are showing one by one. Tomorrow it’s time to pull them together.',
 
-  'd2.wolf.1': 'The yard is in an uproar. Lupo is blocking the door of the thatched hut, waving a stick and yelling loud enough for half the street to hear.',
+  'd2.wolf.1': 'The yard is in an uproar. Lupo is blocking the door of the thatched hut, shaking his fists and yelling loud enough for half the street to hear.',
   'd2.wolf.2': 'Money! Hand over the m-money! Or that straw hut of yours, I’ll h-huff and puff and blow it down in one breath! And the wooden one, I’ll smash it to splinters in a few hits!',
   'd2.wolf.3': 'Go on, blow! Who’s afraid of the big bad wolf? Who do you think you are, coming to my door for money?',
   'd2.wolf.4': 'Who’s afraid of the big bad wolf, the big bad wolf, the big bad wolf… Another one who’s had too much. Out of cash for his goods, so he comes round to shake us down? Bad deal, friend.',
