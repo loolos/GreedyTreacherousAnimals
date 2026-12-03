@@ -763,6 +763,17 @@ describe('day 3', () => {
     expect(currentHint(s)).toBe('hint.d3.give');
   });
 
+  it('the badger owes the duck a favor: he can make 老二 hand the jewelry over for nothing, once', () => {
+    let s = walk({ ...day3({ 'job.clear_01': 'done', 'job.clear_01.paid': 'favor' }), acorns: 0 }, { x: 20, y: 8 });
+    s = walk(s, { x: 10, y: 3 }, true);
+    s = act(s, { type: 'interact', target: 'pig_second' }, [0]).s;
+    expect(s.items).toContain('jewelry');
+    expect(s.acorns).toBe(0);
+    expect(s.flags['ch1.d3.jewelry']).toBe('favor');
+    expect(s.flags['job.clear_01.paid']).toBe('used');
+    expect(act(s, { type: 'interact', target: 'pig_second' }).fx).toContainEqual({ type: 'story', id: 'd3_second_after' });
+  });
+
   it('full day: hand over the jewelry, the kite, the rabbit, confront 老三, report, the wolf and the IOU', () => {
     let s = day3({ 'ch1.d3.jewelry': 'stolen', 'ch1.clue.wrappers': 'yes', 'ch1.clue.eldest_origin': 'yes', 'ch1.d2.study': 'yes' }, ['jewelry']);
     s = { ...s, acorns: 0 };

@@ -294,7 +294,8 @@ const RABBIT_TELL: Sequence = [
 ];
 
 /** 付钱拿首饰；橡果不够就先去挣。 */
-const JEWELRY_PAY: Sequence = [
+/** Paying 老二 the 15 acorns (or not yet). */
+const JEWELRY_BUY: Sequence = [
   {
     k: 'ifAcorns',
     min: JEWELRY_PRICE,
@@ -317,6 +318,42 @@ const JEWELRY_PAY: Sequence = [
       },
     ],
     else: [duck('worried', 'd3.buy.poor')],
+  },
+];
+
+/**
+ * 獾警察欠的人情（「谁的地盘」选了「卖个人情」）在这里还（作者 2026-12-02）：叫上他，老二怕查销赃，白交出首饰。
+ * Used once; without the favor it is the plain purchase.
+ */
+const JEWELRY_FAVOR: Sequence = [
+  duck('smug', 'd3.favor.1'),
+  nar('d3.favor.2'),
+  { k: 'say', who: 'badger_police', expr: 'suspicious', text: 'd3.favor.3' },
+  second('shocked', 'd3.favor.4'),
+  { k: 'say', who: 'badger_police', expr: 'alert', text: 'd3.favor.5' },
+  second('nervous', 'd3.favor.6'),
+  { k: 'give', item: 'jewelry' },
+  { k: 'set', flag: 'ch1.d3.jewelry', value: 'favor' },
+  { k: 'set', flag: 'job.clear_01.paid', value: 'used' },
+  { k: 'say', who: 'badger_police', expr: 'neutral', text: 'd3.favor.7' },
+  { k: 'toast', text: 'd3.favor.toast' },
+];
+
+const JEWELRY_PAY: Sequence = [
+  {
+    k: 'ifFlag',
+    flag: 'job.clear_01.paid',
+    eq: 'favor',
+    then: [
+      {
+        k: 'choice',
+        options: [
+          { text: 'd3.buy.favor', then: JEWELRY_FAVOR },
+          { text: 'd3.buy.money', then: JEWELRY_BUY },
+        ],
+      },
+    ],
+    else: JEWELRY_BUY,
   },
 ];
 

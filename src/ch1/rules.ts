@@ -481,7 +481,7 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
       if (day(s) === 3) {
         const got = s.flags['ch1.d3.jewelry'];
         if (got === 'stolen') return 'd3_second_stolen';
-        if (got === 'bought') return 'd3_second_after';
+        if (got === 'bought' || got === 'favor') return 'd3_second_after';
         return s.flags['ch1.d3.price'] ? 'd3_second_pay' : 'd3_second_buy';
       }
       return day(s) === 2 ? 'd2_second' : 'east_second_again';
