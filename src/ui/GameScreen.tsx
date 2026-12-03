@@ -25,6 +25,8 @@ const ACTION_KEYS = new Set(['e', 'E', ' ', 'Enter']);
 /** Bottom space kept free for the dialogue box so it rarely covers the map. */
 /** Smallest tile (px) before the map scrolls; still a comfortable touch target. */
 const MIN_TILE = 34;
+/** Pixel art gets too chunky above this on very large screens; the forest backdrop fills the rest. */
+const MAX_TILE = 96;
 
 const reserveFor = (h: number) => (h < 560 ? 150 : 190);
 
@@ -82,7 +84,7 @@ export function GameScreen({
   // on a portrait phone; below MIN_TILE the camera scrolls instead.
   const tile = Math.max(
     MIN_TILE,
-    Math.min(140, Math.floor(Math.min(stage.width / map.width, (stage.height - reserve) / map.height))),
+    Math.min(MAX_TILE, Math.floor(Math.min(stage.width / map.width, (stage.height - reserve) / map.height))),
   );
   const lantern = map.objects.find((o) => o.kind === 'lantern')?.pos ?? null;
   const hint = view.busy ? null : currentHint(WORLD, game);
