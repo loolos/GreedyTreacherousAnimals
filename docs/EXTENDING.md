@@ -2,6 +2,26 @@
 
 这份说明讲第一章的代码是怎么分的、加一句台词 / 一个事件 / 一条分支 / 一个角色 / 一张地图分别要动哪几个文件，以及测试会替你拦住哪些错。序章是另一套已完成的代码（`src/domain`、`src/content`、`src/ui`），一般不用再动。
 
+## 共用部分
+
+```
+src/engine/       章节通用的纯规则（不认识任何具体章节）
+  grid.ts         字符画地图解析、可走判断、寻路
+  patrols.ts      巡逻路线（来回、走一趟、延迟出场、紧张乱走）和视线
+  storage.ts      不会抛错的存档读写
+src/characters.ts 角色登记表（头像表情、行走图、占位 emoji）
+src/chapters.ts   章节表：开始画面列哪些章、解锁条件、进行中的存档、怎么进入
+src/ch1/chapter.tsx  第一章在章节表里的那一项
+```
+
+**加一章**：
+1. 新建 `src/ch2/`（照第一章的结构：地图、规则、剧本、台词、界面），地图用 `engine/grid.ts` 解析，巡逻用 `engine/patrols.ts`。
+2. 写 `src/ch2/chapter.tsx`：章号、开始画面按钮的文字、解锁条件、怎么读存档进入（照 `src/ch1/chapter.tsx`）。
+3. 加进 `src/chapters.ts` 的 `CHAPTERS`。开始画面的按钮、`?chapter=2` 直达就都有了。
+4. 存档用自己的 key（如 `gta.ch2.save`）。
+
+第一章的运行时（`controller.ts`）和界面（`Ch1Screen.tsx`、`Ch1Map.tsx`）里还混着第一章特有的东西（汤的温度、商店、侦探笔记）。第二章的玩法定下来以后，再把两章共用的部分抽成通用的运行时和界面，比现在凭空猜接口更稳。
+
 ## 第一章的文件
 
 ```

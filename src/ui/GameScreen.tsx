@@ -12,7 +12,7 @@ import { MapView } from './MapView';
 import { Menu } from './Menu';
 import { prefersReducedMotion, useElementSize } from './useElementSize';
 import { t } from '../content/text';
-import { markPrologueDone } from '../ch1/save';
+import { markPrologueDone } from '../persistence/progress';
 import { prologueAmbient, prologueCue } from '../audio/cues';
 import { useMusicCue } from '../audio/useMusic';
 
