@@ -361,7 +361,7 @@ describe('day 2', () => {
     s = act(s, { type: 'interact', target: 'pigeon' }).s;
     expect(s.flags['ch1.d2.rumor']).toBe('yes');
     expect(currentHint(s)).toBe('hint.d2.boar');
-    // The rumor only says the brick house; the door stays shut until the boar names the North Street house.
+    // The pigeon only saw the old man slip out with roses; the door stays shut until the boar names the North Street house.
     s = walk(s, { x: 18, y: 4 });
     expect(act(s, { type: 'interact', target: 'olddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd2_olddoor_locked' });
     s = walk(s, { x: 14, y: 6 }, true);
