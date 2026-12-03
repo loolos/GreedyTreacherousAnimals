@@ -116,7 +116,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   const zoomable = (game.scene === 'street' || game.scene === 'thatched') && !brawl;
   const fit = Math.min(stage.width / map.width, (stage.height - reserve) / map.height);
   const fill = Math.max(stage.width / map.width, (stage.height - reserve) / map.height);
-  const baseTile = Math.max(MIN_TILE, Math.min(72, Math.floor(zoomable ? fill : fit)));
+  const baseTile = Math.max(MIN_TILE, Math.min(140, Math.floor(zoomable ? fill : fit)));
   const tile = zoomable ? Math.max(14, Math.min(120, Math.round(baseTile * ZOOMS[zoom]!))) : baseTile;
   const hint = brawl ? 'ui.brawl.hint' : view.busy ? null : currentHint(game);
   const stealth = (stealthActive(game) && !view.busy) || !!brawl;

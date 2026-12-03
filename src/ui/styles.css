@@ -196,6 +196,9 @@ button { font-family: inherit; color: inherit; }
 /* ——— Map ——— */
 .map-viewport { position: absolute; inset: 0; overflow: clip; animation: scene-in 0.45s ease-out; }
 .world { position: absolute; left: 0; top: 0; will-change: transform; cursor: pointer; touch-action: manipulation; }
+/* Forest around a scene that is smaller than the screen; under the scene's own scenery. */
+.backdrop { position: absolute; pointer-events: none; }
+.backdrop .scenery { position: static; }
 .tile { position: absolute; display: grid; place-items: center; overflow: visible; }
 .tile-grass { background:
   radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08) 0 12%, transparent 13%),
@@ -499,6 +502,9 @@ button { font-family: inherit; color: inherit; }
 @media (min-width: 900px) and (min-height: 600px) {
   :root { --col-w: 760px; }
 }
+/* The game fills the whole screen on any size; only the dialogue keeps a readable width. */
+.game { max-width: none; }
+.dialogue-dock > .dialogue { max-width: 760px; margin-left: auto; margin-right: auto; }
 @media (min-width: 700px) {
   .dialogue { min-height: 150px; padding: 16px 18px; }
   .portrait { width: 128px; height: 128px; }
