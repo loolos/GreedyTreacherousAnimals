@@ -24,6 +24,7 @@ const KEY_DIRS: Record<string, Dir> = {
 };
 const ACTION_KEYS = new Set(['e', 'E', ' ', 'Enter']);
 const MIN_TILE = 30;
+const MAX_TILE = 96;
 /** 镇子大地图的缩放档位（作者 2026-12-02：要加减号缩放）。 */
 const ZOOMS = [0.5, 0.7, 1, 1.4, 1.8] as const;
 const ZOOM_KEY = 'gta.ch1.zoom';
@@ -116,7 +117,8 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
   const zoomable = (game.scene === 'street' || game.scene === 'thatched') && !brawl;
   const fit = Math.min(stage.width / map.width, (stage.height - reserve) / map.height);
   const fill = Math.max(stage.width / map.width, (stage.height - reserve) / map.height);
-  const baseTile = Math.max(MIN_TILE, Math.min(140, Math.floor(zoomable ? fill : fit)));
+  // Rooms grow on large screens, but not past MAX_TILE: the pixel art gets too chunky.
+  const baseTile = Math.max(MIN_TILE, Math.min(zoomable ? 72 : MAX_TILE, Math.floor(zoomable ? fill : fit)));
   const tile = zoomable ? Math.max(14, Math.min(120, Math.round(baseTile * ZOOMS[zoom]!))) : baseTile;
   const hint = brawl ? 'ui.brawl.hint' : view.busy ? null : currentHint(game);
   const stealth = (stealthActive(game) && !view.busy) || !!brawl;
