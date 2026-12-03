@@ -875,7 +875,8 @@ describe('day 3', () => {
     expect(currentHint(s)).toBe('hint.epilogue');
     expect(act({ ...s, pos: { x: 17, y: 4 } }, { type: 'interact', target: 'pig_third' }).fx).toContainEqual({ type: 'story', id: 'epi_third' });
     expect(act({ ...s, pos: { x: 4, y: 4 } }, { type: 'interact', target: 'pig_eldest' }).fx).toContainEqual({ type: 'story', id: 'epi_eldest' });
-    expect(act({ ...s, pos: { x: 13, y: 6 } }, { type: 'interact', target: 'wolf_epi' }).fx).toContainEqual({ type: 'story', id: 'epi_wolf' });
+    // 尾声里狼站在镇上的大地图，不在猪家院里（作者 2026-12-03）。
+    expect(act({ ...s, scene: 'street' as const, pos: { x: 4, y: 7 } }, { type: 'interact', target: 'wolf_epi' }).fx).toContainEqual({ type: 'story', id: 'epi_wolf' });
     const home = { ...s, scene: 'duck_home' as const, pos: { x: 2, y: 1 } };
     s = act(home, { type: 'interact', target: 'bed_1' }).s;
     expect(s.ended).toBe(true);

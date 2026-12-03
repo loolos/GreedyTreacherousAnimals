@@ -1,7 +1,7 @@
 /** 尾声：主线结束后的自由活动。 */
 import type { Ch1EventId, Sequence } from './types';
 import { boar, duck, eldest, mate, mom, mouseF, mouseM, second, third, wolf } from './speakers';
-import { WOLF_CARROT } from './day2';
+import { wolfCarrot } from './day2';
 
 
 /** 尾声的剧情。 */
@@ -55,7 +55,7 @@ export const EPILOGUE_SEQUENCES = {
     third('neutral', 'epi.third.3'),
     { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'sold', then: [third('neutral', 'epi.third.sold.3'), duck('worried', 'epi.third.sold.4')] },
   ],
-  epi_wolf: [wolf('gleeful', 'epi.wolf.1'), wolf('menacing', 'epi.wolf.2'), duck('thinking', 'epi.wolf.3'), ...WOLF_CARROT],
+  epi_wolf: [wolf('gleeful', 'epi.wolf.1'), wolf('menacing', 'epi.wolf.2'), duck('thinking', 'epi.wolf.3'), ...wolfCarrot([wolf('gleeful', 'wolf.carrot.epi')])],
   epi_rabbit: [
     mom('surprised', 'epi.rabbit.1'),
     { k: 'ifFlag', flag: 'ch1.earring', eq: 'sold', then: [mom('smug', 'epi.rabbit.earring.1'), mom('sinister', 'epi.rabbit.earring.2')] },

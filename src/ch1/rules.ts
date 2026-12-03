@@ -187,7 +187,7 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   // 送汤路上必定拦路，做没做「谁的地盘」都一样（作者 2026-12-02）。
   if (npc.id === 'weasel') return carryingMedicine(s) && !s.flags['ch1.weasel_beaten'];
   // 第 2 天：狼在猪家院里闹完，被轰到镇子西头（他在别处有事时不在）。
-  // 尾声：狼揣着借据在院里，等着明天进城告状。
+  // 尾声：狼揣着借据站在镇上（大地图，不在猪家院里），等着明天进城告状（作者 2026-12-03）。
   if (npc.id === 'wolf_epi') return !!s.flags['ch1.epilogue'];
   if (npc.id === 'wolf_yard') return day(s) === 2 && !s.flags['ch1.d2.wolf_scene'];
   if (npc.id === 'wolf_town') {
