@@ -4,7 +4,7 @@ import type { DialogueView } from './controller';
 import { DialogueBox } from './DialogueBox';
 
 /** Full-screen story CG; the regular dialogue box (with portraits) overlays its bottom. */
-export function CgOverlay({ asset, dialogue, onAdvance }: { asset: string; dialogue: DialogueView | null; onAdvance: () => void }) {
+export function CgOverlay({ asset, dialogue, onAdvance, onSkip }: { asset: string; dialogue: DialogueView | null; onAdvance: () => void; onSkip?: () => void }) {
   const url = resolveAsset(asset);
   return (
     <div className="cg" data-testid="cg" data-asset={asset} onClick={onAdvance}>
@@ -12,7 +12,7 @@ export function CgOverlay({ asset, dialogue, onAdvance }: { asset: string; dialo
       <CgImage url={url} onTap={onAdvance} />
       {dialogue && (
         <div className="cg-dialogue">
-          <DialogueBox d={dialogue} overCg onAdvance={onAdvance} />
+          <DialogueBox d={dialogue} overCg onAdvance={onAdvance} onSkip={onSkip} />
         </div>
       )}
     </div>

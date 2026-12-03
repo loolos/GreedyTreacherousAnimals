@@ -232,28 +232,19 @@
 /* At night the shop is shut: no carrots on the counter (作者 2026-12-02). */
 .world.c1-is-night .c1-obj-counter { visibility: hidden; }
 
-/* 老三书房的窗（砖头屋最左边）：画在砖墙上和别的窗分不出来，单独标出来（作者 2026-12-02）。
-   白天是一扇普通的亮窗；夜里黑着灯，窗框描一圈月光，一闪一闪地提示能翻进去。 */
+/* 老三书房的窗（砖头屋最左边）：窗本身是地图素材里的格子窗；夜里窗框描一圈月光，一闪一闪地提示能翻进去（作者 2026-12-02）。 */
 .c1-obj-studywindow,
 .has-scenery .c1-obj-studywindow {
   display: block; position: relative; z-index: 6; font-size: 0;
-  width: 52%; height: 56%; border-radius: 3px 3px 1px 1px;
-  background:
-    linear-gradient(to right, transparent 45%, #6b3a22 45% 55%, transparent 55%),
-    linear-gradient(to bottom, transparent 45%, #6b3a22 45% 55%, transparent 55%),
-    linear-gradient(160deg, #d8ecf7, #8fb3cf);
-  box-shadow: 0 0 0 3px #6b3a22, 0 0 0 5px #f1e2bf, 0 3px 4px 5px rgba(0, 0, 0, 0.25);
+  width: 70%; height: 80%; border-radius: 3px;
+  background: none;
 }
 .world.c1-is-night .c1-obj-studywindow {
-  background:
-    linear-gradient(to right, transparent 45%, #3d2114 45% 55%, transparent 55%),
-    linear-gradient(to bottom, transparent 45%, #3d2114 45% 55%, transparent 55%),
-    linear-gradient(160deg, #3a4f86, #1d2650);
   animation: c1-study-glint 1.4s ease-in-out infinite alternate;
 }
 @keyframes c1-study-glint {
-  from { box-shadow: 0 0 0 3px #3d2114, 0 0 0 5px rgba(214, 228, 255, 0.55), 0 0 8px 3px rgba(160, 190, 255, 0.3); }
-  to { box-shadow: 0 0 0 3px #3d2114, 0 0 0 5px rgba(234, 242, 255, 0.95), 0 0 16px 6px rgba(170, 200, 255, 0.6); }
+  from { box-shadow: 0 0 0 2px rgba(214, 228, 255, 0.45), 0 0 8px 3px rgba(160, 190, 255, 0.25); }
+  to { box-shadow: 0 0 0 2px rgba(234, 242, 255, 0.9), 0 0 16px 6px rgba(170, 200, 255, 0.55); }
 }
 /* 夜里的书房：没点灯，只有窗外一点月光。 */
 .c1-tint-study.c1-night {

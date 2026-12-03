@@ -165,6 +165,8 @@ function buildings(map: Ch1Map, props: DrawOp[]) {
   // 猪老二的木头屋：木屋图块；猪老三的砖头屋：红瓦红墙，结实。
   for (const w of blocks(map, 'woodhouse')) props.push({ s: 'cottage', x: w.x, y: w.y + w.h - 3 });
   for (const r of blocks(map, 'brickhouse')) redHouse(map, 'brickhouse', r, props);
+  // 老三书房的窗：砖墙上嵌一扇格子窗（素材图块，作者 2026-12-02 嫌手画的窗好笑）。
+  for (const o of map.objects) if (o.kind === 'studywindow') props.push({ s: 'window_lattice', x: o.pos.x, y: o.pos.y });
   for (const r of blocks(map, 'townhouse')) beigeHouse(r, props, false);
   // 北街小楼（猪老爷子为那位小姐租的）：大一些的米色房子，门关着。
   for (const r of blocks(map, 'oldhouse')) beigeHouse(r, props, true);

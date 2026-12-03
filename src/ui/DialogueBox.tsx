@@ -11,9 +11,11 @@ interface Props {
   /** CG mode: the box overlays the bottom of the CG; portraits still show. */
   readonly overCg?: boolean;
   readonly onAdvance: () => void;
+  /** Skip the rest of the talk, up to the next picture or cutscene. */
+  readonly onSkip?: () => void;
 }
 
-export function DialogueBox({ d, overCg = false, onAdvance }: Props) {
+export function DialogueBox({ d, overCg = false, onAdvance, onSkip }: Props) {
   const plain = d.who === 'narration' || d.who === 'sfx';
   const showPortrait = HAS_PORTRAIT.has(d.who);
   const side = !showPortrait ? 'none' : d.who === PROTAGONIST ? 'left' : 'right';
@@ -33,6 +35,18 @@ export function DialogueBox({ d, overCg = false, onAdvance }: Props) {
       role="dialog"
       aria-live="polite"
     >
+      {onSkip && (
+        <button
+          className="dialogue-skip"
+          data-testid="dialogue-skip"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSkip();
+          }}
+        >
+          {t('ui.dialogue.skip')} ⏭
+        </button>
+      )}
       {showPortrait && (
         <div className="portrait" data-testid="portrait" data-expr={d.expr}>
           <Portrait character={d.who} expr={d.expr} alt={name ?? ''} />

@@ -120,12 +120,12 @@ export function GameScreen({
         )}
         {view.dialogue && !view.cg && (
           <div className="dialogue-dock">
-            <DialogueBox d={view.dialogue} onAdvance={() => ctrl.advance()} />
+            <DialogueBox d={view.dialogue} onAdvance={() => ctrl.advance()} onSkip={() => ctrl.skip()} />
           </div>
         )}
         <div className={`fade-black${view.fade ? ' on' : ''}`} />
       </div>
-      {view.cg && <CgOverlay asset={view.cg} dialogue={view.dialogue} onAdvance={() => ctrl.advance()} />}
+      {view.cg && <CgOverlay asset={view.cg} dialogue={view.dialogue} onAdvance={() => ctrl.advance()} onSkip={() => ctrl.skip()} />}
       {menuOpen && <Menu onClose={() => setMenuOpen(false)} onRestart={onRestart} />}
       {game.act === 'done' && <Ending onRestart={onRestart} onChapter1={onChapter1} />}
     </div>

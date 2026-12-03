@@ -102,6 +102,8 @@ export class Ch1Controller {
   private typer: ReturnType<typeof setInterval> | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private advanceResolver: (() => void) | null = null;
+  /** The player pressed 跳过: lines are passed over until the next choice / picture / cutscene. */
+  private skipping = false;
   private choiceResolver: ((i: number) => void) | null = null;
   private queue: Ch1EventId[] = [];
   /** State when the current stealth attempt began; 「重来」 returns here. */
@@ -394,6 +396,19 @@ export class Ch1Controller {
     r?.();
   }
 
+  /**
+   * 「跳过」: run through the rest of the talk without stopping, until the story reaches something worth
+   * watching (a choice, a picture, a cutscene, a fight) or ends.
+   */
+  skip(): void {
+    if (!this.view.busy || !this.view.dialogue) return;
+    this.skipping = true;
+    if (this.typer) clearInterval(this.typer);
+    this.typer = null;
+    this.advanceResolver?.();
+    this.advanceResolver = null;
+  }
+
   choose(i: number): void {
     const r = this.choiceResolver;
     if (!r) return;
@@ -471,6 +486,7 @@ export class Ch1Controller {
       this.set({ story: id });
       await this.run(CH1_SEQUENCES[id]);
     }
+    this.skipping = false;
     if (this.disposed) return;
     this.set({ busy: false, story: null, dialogue: null, cg: null, actors: {}, camera: this.view.game.pos });
     if (this.abortStory) {
@@ -503,6 +519,11 @@ export class Ch1Controller {
 
   private say(who: Speaker, expr: string | undefined, id: Ch1TextId): Promise<void> {
     const text = t1(id);
+    // Skipping: the line flashes by fully shown (so a choice right after it still has its question).
+    if (this.skipping) {
+      this.set({ dialogue: { who, expr, text, id, shown: text.length } });
+      return Promise.resolve();
+    }
     this.set({ dialogue: { who, expr, text, id, shown: this.reduced ? text.length : 0 } });
     if (this.typer) clearInterval(this.typer);
     if (!this.reduced) {
@@ -522,6 +543,9 @@ export class Ch1Controller {
   }
 
   private async exec(step: Step): Promise<void> {
+    // Skipping stops where there is something to see or decide.
+    if (this.skipping && (step.k === 'choice' || step.k === 'brawl' || step.k === 'actor' || step.k === 'title' || step.k === 'end' || (step.k === 'cg' && step.asset)))
+      this.skipping = false;
     switch (step.k) {
       case 'say':
         return this.say(step.who, step.expr, step.text);

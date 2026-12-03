@@ -70,7 +70,9 @@ export interface NpcPlacement {
     // 「谁的地盘」：桥洞里早就等着的两个。
     | 'weasel_bridge' | 'wolf_bridge'
     // 第 2 天夜里：在木头屋里睡死了的老二。
-    | 'pig_second_sleep';
+    | 'pig_second_sleep'
+    // 叫回家吃饭之后，田鼠大叔站在老伴身边。
+    | 'mouse_m_home';
   readonly character: CharacterId;
   readonly scene: Ch1SceneId;
   readonly pos: Pos;
@@ -330,6 +332,7 @@ export const NPCS: readonly NpcPlacement[] = [
   { id: 'wolf_bridge', character: 'wolf', scene: 'bridge', pos: { x: 6, y: 4 }, facing: 'up' },
   { id: 'mouse_f', character: 'mouse_townsfolk_f', scene: 'street', pos: { x: 6, y: 7 }, facing: 'down' },
   { id: 'mouse_m', character: 'mouse_townsfolk_m', scene: 'street', pos: { x: 24, y: 7 }, facing: 'left' },
+  { id: 'mouse_m_home', character: 'mouse_townsfolk_m', scene: 'street', pos: { x: 7, y: 7 }, facing: 'left' },
   { id: 'boar', character: 'boar_worker', scene: 'street', pos: { x: 14, y: 6 }, facing: 'down' },
   { id: 'pigeon', character: 'pigeon', scene: 'street', pos: { x: 17, y: 6 }, facing: 'down' },
 ];
