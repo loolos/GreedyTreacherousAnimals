@@ -12,6 +12,7 @@ import { canBuy, caseNotes, currentHint, isNight, SHOP_PRICES, stealthActive, ty
 import { t1, type Ch1TextId } from './text';
 import { t } from '../content/text';
 import { LangToggle } from '../ui/LangToggle';
+import { OfflineButton } from '../offline/OfflineButton';
 import { CH1_MAPS } from './world';
 import { ch1Ambient, ch1Cue } from '../audio/cues';
 import { useMusicCue } from '../audio/useMusic';
@@ -357,6 +358,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
                   {t1('ui.end.title_screen')}
                 </button>
                 <LangToggle />
+                <OfflineButton />
               </>
             ) : (
               <>
