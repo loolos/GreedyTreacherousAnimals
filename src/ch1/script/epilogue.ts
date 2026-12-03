@@ -15,7 +15,7 @@ export const EPILOGUE_SEQUENCES = {
     // 老大知道了父亲的死因（鸭子说了，或者收了钱照样说了），跟老三睡一间屋。
     { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'tell', then: [eldest('suspicious', 'epi.eldest.death')] },
     { k: 'ifFlag', flag: 'ch1.d3.death', eq: 'sold', then: [eldest('suspicious', 'epi.eldest.death')] },
-    // 老二疑心茶壶里的体己是他拿的。
+    // 老二疑心茶壶里老爷子的跑路钱是他拿的。
     { k: 'ifFlag', flag: 'ch1.loot.teapot', eq: 'taken', then: [eldest('angry', 'epi.eldest.teapot')] },
     // 兔妈妈把那只耳坠转手卖给了他。
     { k: 'ifFlag', flag: 'ch1.earring', eq: 'sold', then: [eldest('sad', 'epi.eldest.earring'), duck('thinking', 'epi.eldest.earring.2')] },
