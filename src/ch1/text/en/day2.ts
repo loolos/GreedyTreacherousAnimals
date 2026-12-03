@@ -104,6 +104,8 @@ export const EN_DAY2: Record<keyof typeof ZH_DAY2, string> = {
   'd2.night.win.14': 'A cat’s ears are sharper than you think.',
   'd2.night.win.15': 'Let’s make a deal, Mr. Detective. I have a secret about Barnaby and one about Percy.',
   'd2.night.win.16': 'A few pieces of jewelry the old man promised me are still with Barnaby. Get them back for me and I’ll tell you.',
+  'd2.night.win.16d': 'These past two days Barnaby has carted off all the old man’s things. A price tag on every piece. Now he’s going through the old man’s ledgers, one by one.',
+  'd2.night.win.16e': 'Those pieces were promised to me, by the old man’s own mouth. Promise a thing away, and somehow it’s still the family’s estate.',
   'd2.night.win.16b': 'That night, well past midnight, he stood right at this door holding his late wife’s jewelry box, blushing like a schoolboy.',
   'd2.night.win.16c': 'He said to keep it here in the house, it would be mine once things settled. Then he was gone, Barnaby came to “appraise” things, and the box went into his pocket.',
   'd2.night.win.17': 'Why should I trust you?',

@@ -29,7 +29,7 @@ export interface SongDef extends TrackDef {
  */
 export const SONGS = {
   '01': { file: 'assets/music/01.mp3', loop: true, volume: 0.8 }, // 童话绘本：标题、序章田野
-  '02': { file: 'assets/music/02.mp3', loop: false, volume: 0.9 }, // GTA 揭幕：序章片尾、第一章「未完待续」
+  '02': { file: 'assets/music/02.mp3', loop: false, volume: 0.9 }, // GTA 揭幕：序章片尾、第一章「第一章完」
   '03': { file: 'assets/music/03.mp3', loop: true, volume: 0.7 }, // 小镇白天：大地图闲逛
   '04': { file: 'assets/music/04.mp3', loop: true, volume: 0.75 }, // 黑色侦探爵士：调查、和嫌疑人对话
   '05': { file: 'assets/music/05.mp3', loop: true, volume: 0.75, plays: 2 }, // 潜行：小巷送货
@@ -97,7 +97,7 @@ const CH1_RABBIT: ReadonlySet<Ch1EventId> = new Set([
   'street_debt', 'street_offer', 'street_carrying', 'street_pay', 'street_done',
 ]);
 
-/** 第一章：家/小街 03；跟兔妈妈说话 07；茅草屋调查 04；小巷潜行 05；跟狼对峙 06；「未完待续」02。 */
+/** 第一章：家/小街 03；跟兔妈妈说话 07；茅草屋调查 04；小巷潜行 05；跟狼对峙 06；「第一章完」02。 */
 export function ch1Cue(s: { readonly scene: Ch1SceneId; readonly ended: boolean; readonly story: Ch1EventId | null }): CueId {
   if (s.ended) return '02';
   if (s.story && CH1_CONFRONT.has(s.story)) return '06';

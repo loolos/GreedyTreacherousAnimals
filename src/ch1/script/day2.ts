@@ -3,8 +3,11 @@ import type { Ch1EventId, Sequence } from './types';
 import { duck, eldest, mate, mouseF, mouseM, nar, second, third, wolf, woman } from './speakers';
 import { CARROT_WOLF, MOUSE_TIP } from './balance';
 
-/** 兜里那根货卖回给狼（第 2 天镇上、尾声）。 */
-export const WOLF_CARROT: Sequence = [
+/**
+ * 兜里那根货卖给狼（第 2 天镇上、尾声）。狼不知道这根是从他那包里抽出来的，
+ * 嫌贵犹豫了一下还是要了（作者 2026-12-03）；尾声里他拿着借据正高兴，当场就来一根。
+ */
+export const wolfCarrot = (after: Sequence = []): Sequence => [
   {
     k: 'ifFlag',
     flag: 'job.goods_01.skim',
@@ -18,13 +21,14 @@ export const WOLF_CARROT: Sequence = [
             text: 'wolf.carrot.sell',
             then: [
               duck('smug', 'wolf.carrot.1'),
-              wolf('stunned', 'wolf.carrot.2'),
+              wolf('wary', 'wolf.carrot.2'),
               duck('smug', 'wolf.carrot.3'),
               wolf('nervous', 'wolf.carrot.4'),
               { k: 'take', item: 'carrot' },
               { k: 'acorns', delta: CARROT_WOLF },
               { k: 'set', flag: 'job.goods_01.skim', value: 'sold' },
               { k: 'toast', text: 'wolf.carrot.toast' },
+              ...after,
             ],
           },
           { text: 'wolf.carrot.keep', then: [] },
@@ -33,6 +37,8 @@ export const WOLF_CARROT: Sequence = [
     ],
   },
 ];
+
+export const WOLF_CARROT: Sequence = wolfCarrot();
 
 /** Going to bed at the end of day 2: day 3 starts at home. */
 const DAY3_MORNING: Sequence = [
@@ -192,6 +198,9 @@ export const DAY2_SEQUENCES = {
     woman('d2.night.win.14'),
     woman('d2.night.win.15'),
     woman('d2.night.win.16'),
+    // 她知道老二正在搬遗物、对老爷子的旧账（呼应尾声老二对完账才知道老爷子欠了一屁股债，作者 2026-12-03）。
+    woman('d2.night.win.16d'),
+    woman('d2.night.win.16e'),
     duck('suspicious', 'd2.night.win.17'),
     woman('d2.night.win.18'),
     woman('d2.night.win.19'),

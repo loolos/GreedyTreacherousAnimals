@@ -59,7 +59,7 @@ export type FlagKey =
   /** Chapter end: the thatched cottage is blown away / the wood house smashed (the yard shows ruins). */
   | 'ch1.end.thatch_down'
   | 'ch1.end.wood_down'
-  /** 主线结束后的自由活动（作者 2026-12-03）：上床睡觉才真正「未完待续」。 */
+  /** 主线结束后的自由活动（作者 2026-12-03）：上床睡觉才真正「第一章完」。 */
   | 'ch1.epilogue'
   /** The duck has climbed into the study once: 老三 went in after him, so the yard is empty from then on. */
   | 'ch1.d2.study_entered'

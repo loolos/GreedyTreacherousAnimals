@@ -519,23 +519,24 @@ test('night of day 2 and day 3: steal the jewelry, the study, hand it over, repo
   // The main story is over, but the duck can still walk around: the wolf has his IOU and means to sue.
   await expect(page.getByTestId('ch1-end')).toBeHidden();
   await expect(page.getByTestId('hint')).toHaveText(/主线结束了/);
-  await walkTo(page, 13, 6);
-  await expectAt(page, 13, 6);
+  // The wolf waits out in town now, not in the 猪家 yard.
+  await walkTo(page, 9, 8);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
+  await walkTo(page, 4, 7);
+  await expectAt(page, 4, 7);
   await page.keyboard.press('Enter');
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'wolf', { timeout: 8000 });
   await expect(dialogue(page).getByTestId('dialogue-text')).toContainText('状子');
   await shot(page, 'ch1-05c-epilogue');
   await skip(page);
-  // Home to bed: only now 「未完待续」.
-  await walkTo(page, 9, 8);
-  await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'street', { timeout: 15000 });
+  // Home to bed: only now does the chapter end.
   await walkTo(page, 3, 3);
   await expect(page.getByTestId('map')).toHaveAttribute('data-scene', 'duck_home', { timeout: 15000 });
   await walkTo(page, 1, 1);
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
   await skip(page);
   await expect(page.getByTestId('ch1-end')).toBeVisible({ timeout: 15000 });
-  await expect(page.getByTestId('ch1-tbc')).toHaveText('未完待续');
+  await expect(page.getByTestId('ch1-tbc')).toHaveText('第一章完');
   await shot(page, 'ch1-05-end');
 });
 

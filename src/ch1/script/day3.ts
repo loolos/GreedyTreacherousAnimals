@@ -149,7 +149,7 @@ const CHAPTER_END: Sequence = [
   duck('thinking', 'end3.21b'),
   duck('thinking', 'end3.21c'),
   duck('annoyed', 'end3.22'),
-  // 主线到此结束，但鸭子还能四处走走，看看各家后来怎么样（作者 2026-12-03）。回家上床才是「未完待续」。
+  // 主线到此结束，但鸭子还能四处走走，看看各家后来怎么样（作者 2026-12-03）。回家上床才是「第一章完」。
   { k: 'set', flag: 'ch1.epilogue', value: 'yes' },
   { k: 'warp', scene: 'thatched', pos: { x: 9, y: 7 }, facing: 'up' },
   { k: 'fade', on: false },

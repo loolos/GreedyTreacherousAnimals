@@ -275,7 +275,7 @@ export const NPCS: readonly NpcPlacement[] = [
   { id: 'weasel', character: 'weasel', scene: 'thatched', pos: { x: 12, y: 5 }, facing: 'up' },
   { id: 'wolf', character: 'wolf', scene: 'alley', pos: { x: 10, y: 8 }, facing: 'up' },
   { id: 'wolf_yard', character: 'wolf', scene: 'thatched', pos: { x: 5, y: 4 }, facing: 'left' },
-  { id: 'wolf_epi', character: 'wolf', scene: 'thatched', pos: { x: 13, y: 5 }, facing: 'left' },
+  { id: 'wolf_epi', character: 'wolf', scene: 'street', pos: { x: 3, y: 7 }, facing: 'right' },
   { id: 'wolf_town', character: 'wolf', scene: 'street', pos: { x: 3, y: 7 }, facing: 'right' },
   { id: 'weasel_bridge', character: 'weasel', scene: 'bridge', pos: { x: 2, y: 3 }, facing: 'up' },
   { id: 'wolf_bridge', character: 'wolf', scene: 'bridge', pos: { x: 6, y: 4 }, facing: 'up' },
