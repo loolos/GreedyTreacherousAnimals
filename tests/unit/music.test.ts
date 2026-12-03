@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AMBIENTS, ch1Ambient, ch1Cue, POOLS, prologueCue, SONGS, STINGS } from '../../src/audio/cues';
 import { PROLOGUE_SEQUENCES } from '../../src/content/script/prologue';
-import { DUCK_MS, FADE_MS, GAP_MS, MIN_PLAY_MS, MUSIC_KEY, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
+import { DUCK_MS, FADE_MS, GAP_MS, MUSIC_KEY, SWITCH_FADE_MS, MusicPlayer, type AudioBackend, type AudioId } from '../../src/audio/music';
 import { CH1_SEQUENCES } from '../../src/ch1/script';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -97,47 +97,55 @@ describe('MusicPlayer', () => {
     expect(f.channels.get('01')?.level).toBe(1);
   });
 
-  it('only loads a track when its scene needs it, and crossfades between tracks', () => {
+  it('only loads a track when its scene needs it; a scene change fades the old one out over 5s, then starts the new one', () => {
+    expect(SWITCH_FADE_MS).toBe(5_000);
     const f = fakeBackend();
     const m = new MusicPlayer(f.backend, null);
     m.unlock();
     m.setCue('03');
-    vi.advanceTimersByTime(MIN_PLAY_MS);
+    vi.advanceTimersByTime(FADE_MS + 100);
     expect([...f.channels.keys()]).toEqual(['03']);
     m.setCue('05');
-    vi.advanceTimersByTime(FADE_MS / 2);
     const a = f.channels.get('03')!;
-    const b = f.channels.get('05')!;
-    expect(a.playing && b.playing).toBe(true);
+    vi.advanceTimersByTime(SWITCH_FADE_MS / 2);
+    expect(a.playing).toBe(true);
     expect(a.level).toBeGreaterThan(0.3);
     expect(a.level).toBeLessThan(0.7);
-    expect(b.level).toBeGreaterThan(0.3);
-    vi.advanceTimersByTime(FADE_MS);
+    expect(f.channels.has('05')).toBe(false); // the next one waits for the fade-out
+    vi.advanceTimersByTime(SWITCH_FADE_MS / 2 + 100);
     expect(a.playing).toBe(false);
     expect(a.level).toBe(0);
-    expect(b.level).toBe(1);
+    const b = f.channels.get('05')!;
+    expect(b.playing).toBe(true);
     expect(m.current).toBe('05');
+    vi.advanceTimersByTime(FADE_MS + 100);
+    expect(b.level).toBe(1);
   });
 
-  it('a track plays at least 20s before a scene change switches it; then the scene at that moment decides', () => {
+  it('coming back to the same scene during the fade-out keeps the same track going', () => {
     const f = fakeBackend();
     const m = new MusicPlayer(f.backend, null);
     m.unlock();
     m.setCue('03');
-    vi.advanceTimersByTime(5_000);
+    vi.advanceTimersByTime(FADE_MS + 100);
     m.setCue('05');
-    vi.advanceTimersByTime(FADE_MS * 2);
-    expect(m.current).toBe('03'); // only 5s in: keep playing
-    m.setCue('06');
-    vi.advanceTimersByTime(MIN_PLAY_MS - 5_000 - FADE_MS * 2);
-    expect(m.current).toBe('06'); // at 20s: whatever the scene wants now
+    vi.advanceTimersByTime(2_000);
+    m.setCue('03');
+    vi.advanceTimersByTime(SWITCH_FADE_MS + FADE_MS);
+    expect(m.current).toBe('03');
+    expect(f.channels.get('03')!.level).toBe(1);
+    expect(f.channels.get('03')!.rewinds).toBe(1);
     expect(f.channels.has('05')).toBe(false);
-    // Back to the same scene before the 20s are up: nothing changes, the track plays on.
+    // Hopping through several scenes during one fade-out lands on the last one only.
+    m.setCue('05');
+    vi.advanceTimersByTime(1_000);
     m.setCue('04');
+    vi.advanceTimersByTime(1_000);
     m.setCue('06');
-    vi.advanceTimersByTime(MIN_PLAY_MS + FADE_MS);
+    vi.advanceTimersByTime(SWITCH_FADE_MS);
     expect(m.current).toBe('06');
-    expect(f.channels.get('06')!.rewinds).toBe(1);
+    expect(f.channels.has('05')).toBe(false);
+    expect(f.channels.has('04')).toBe(false);
   });
 
   it('turning music off fades out, persists, and is remembered next time', () => {
@@ -172,8 +180,9 @@ describe('MusicPlayer', () => {
     m.setCue('02');
     vi.advanceTimersByTime(FADE_MS + 100);
     m.setCue('01');
-    vi.advanceTimersByTime(FADE_MS + 100);
+    vi.advanceTimersByTime(SWITCH_FADE_MS + FADE_MS);
     m.setCue('02');
+    vi.advanceTimersByTime(SWITCH_FADE_MS + 100);
     expect(f.channels.get('02')!.rewinds).toBe(2);
   });
 

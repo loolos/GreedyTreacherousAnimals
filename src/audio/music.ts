@@ -3,13 +3,12 @@
  * - 每个氛围（cue）有一个曲池：第一次进来先放主题曲，之后随机轮换，不连着放同一首；
  * - 一首放完先停 GAP_MS，这段空档里只留环境音（风声、流水），再接下一首；
  * - 每首曲子第一次要放时才创建 <audio> 并下载（按需懒加载）；
- * - 场景切换时交叉淡入淡出；
+ * - 换氛围时（换场景、对话进入对峙等），上一首用 SWITCH_FADE_MS（5 秒）慢慢淡出，完全停了再放下一首；
+ *   淡出途中又回到原来的氛围，就把原来那首淡回来接着放，不换曲（作者 2026-12-03）；
  * - 浏览器不允许未经交互自动播放，所以第一次点击/按键之后才真正开始；
  * - 开关存在 localStorage，下次打开仍然记得；
  * - 切到后台标签页时暂停，回来再接着放；
  * - 剧情提示音（playSting）响起时场景音乐先让开，放完再淡回来；
- * - 一首曲子至少放满 MIN_PLAY_MS 才因为换场景而切走（作者 2026-12-02：切得太快）：没满就先接着放，
- *   满了再看那时的场景该放什么；那时场景要的还是这一首，就接着放完。
  * 视图层只需要调用 music.setCue(氛围, 环境音)、music.playSting(提示音) 和 music.setEnabled(开/关)。
  */
 import { AMBIENTS, POOLS, SONGS, STINGS, type AmbientId, type CueId, type SongId, type StingId, type TrackDef } from './cues';
@@ -21,8 +20,8 @@ export const FADE_MS = 1200;
 export const DUCK_MS = 400;
 /** 两首曲子之间的安静空档。 */
 export const GAP_MS = 10_000;
-/** 换场景时，正在放的曲子至少要放满这么久才切走。 */
-export const MIN_PLAY_MS = 20_000;
+/** 换氛围时上一首淡出要多久（淡完才放下一首）。 */
+export const SWITCH_FADE_MS = 5_000;
 const FADE_STEP_MS = 50;
 const MASTER = 0.55;
 
@@ -70,10 +69,6 @@ export class MusicPlayer {
   private fresh = false;
   /** 一首放完、下一首还没开始的空档。 */
   private gapTimer: ReturnType<typeof setTimeout> | null = null;
-  /** 当前曲子开始放的时刻（Date.now），没在放时为 null。 */
-  private songStartedAt: number | null = null;
-  /** 场景换了、但当前曲子还没放满 MIN_PLAY_MS：到点再来看。 */
-  private holdTimer: ReturnType<typeof setTimeout> | null = null;
   /** 每个氛围上一次放的曲子（避免连着重复），也记录这个氛围是不是第一次来。 */
   private lastInCue = new Map<CueId, SongId>();
   private channels = new Map<AudioId, Channel>();
@@ -218,15 +213,8 @@ export class MusicPlayer {
     return next;
   }
 
-  /** 当前曲子还要放多久才满 MIN_PLAY_MS；没在放（空档里、还没开始、提示音盖着也算在放）就是 0。 */
-  private holdLeft(): number {
-    if (!this.song || !SONGS[this.song].loop || this.inGap || this.songStartedAt === null || this.fresh) return 0;
-    return MIN_PLAY_MS - (Date.now() - this.songStartedAt);
-  }
-
   private choose(cue: CueId | null): void {
     this.clearGap();
-    this.songStartedAt = null;
     this.songCue = cue;
     this.song = cue ? this.pick(cue) : null;
     this.playsLeft = this.song ? (SONGS[this.song] as { plays?: number }).plays ?? 1 : 0;
@@ -262,18 +250,18 @@ export class MusicPlayer {
     const on = this.enabled && this.unlocked;
     const cue = on ? this.cue : null;
     // 提示音只是让开，不换曲子；换了氛围或者关掉音乐才重新挑。
-    // 换氛围时，正在放的曲子没放满 MIN_PLAY_MS 就先接着放（关音乐、片尾标题曲不等）。
-    const wait = cue !== this.songCue && cue !== null && SONGS[POOLS[cue][0]!].loop ? this.holdLeft() : 0;
-    if (cue !== this.songCue && wait <= 0) this.choose(cue);
-    if (wait > 0 && !this.holdTimer) {
-      this.holdTimer = setTimeout(() => {
-        this.holdTimer = null;
-        this.sync();
-      }, wait);
-    }
-    if (cue === this.songCue && this.holdTimer) {
-      clearTimeout(this.holdTimer);
-      this.holdTimer = null;
+    if (cue !== this.songCue) {
+      // 换氛围：上一首还响着就先用 5 秒淡出，淡完（step 里）再回来挑下一首。关音乐不等。
+      const out = cue !== null && !this.sting ? this.live.find((p) => p.id === this.song && p.level > 0) : undefined;
+      if (out) {
+        if (out.target !== 0 || out.fadeMs !== SWITCH_FADE_MS) {
+          out.target = 0;
+          out.fadeMs = SWITCH_FADE_MS;
+        }
+        this.startFading();
+        return;
+      }
+      this.choose(cue);
     }
     const audible = on && !this.sting;
     const wantSong: AudioId | null = audible && !this.inGap ? this.song : null;
@@ -302,10 +290,7 @@ export class MusicPlayer {
         p.target = 1;
         p.fadeMs = FADE_MS;
       }
-      if (restart) {
-        p.ch.rewind();
-        this.songStartedAt = Date.now();
-      }
+      if (restart) p.ch.rewind();
       if (!this.hidden) p.ch.play();
     }
     this.startFading();
@@ -343,6 +328,8 @@ export class MusicPlayer {
     const gone = this.live.filter((p) => p.target === 0 && p.level === 0);
     for (const p of gone) p.ch.pause();
     this.live = this.live.filter((p) => !gone.includes(p));
+    // 换氛围时上一首淡完了：现在放下一首。
+    if (this.songCue !== (this.enabled && this.unlocked ? this.cue : null) && gone.some((p) => p.id === this.song)) this.sync();
     if (this.live.every((p) => p.level === p.target) && this.timer) {
       clearInterval(this.timer);
       this.timer = null;
