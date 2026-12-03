@@ -868,6 +868,16 @@ describe('day 3', () => {
     s = r.s;
     expect(s.flags['ch1.d3.origin_told']).toBe('yes');
     expect(s.acorns).toBe(80);
+    // 主线结束，但还能四处走走：各人讲后来的事，回家上床才「未完待续」。
+    expect(s.ended).toBe(false);
+    expect(s.flags['ch1.epilogue']).toBe('yes');
+    expect(s.scene).toBe('thatched');
+    expect(currentHint(s)).toBe('hint.epilogue');
+    expect(act({ ...s, pos: { x: 17, y: 4 } }, { type: 'interact', target: 'pig_third' }).fx).toContainEqual({ type: 'story', id: 'epi_third' });
+    expect(act({ ...s, pos: { x: 4, y: 4 } }, { type: 'interact', target: 'pig_eldest' }).fx).toContainEqual({ type: 'story', id: 'epi_eldest' });
+    expect(act({ ...s, pos: { x: 13, y: 6 } }, { type: 'interact', target: 'wolf_epi' }).fx).toContainEqual({ type: 'story', id: 'epi_wolf' });
+    const home = { ...s, scene: 'duck_home' as const, pos: { x: 2, y: 1 } };
+    s = act(home, { type: 'interact', target: 'bed_1' }).s;
     expect(s.ended).toBe(true);
   });
 
