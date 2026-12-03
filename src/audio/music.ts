@@ -4,6 +4,7 @@
  * - 一首放完先停 GAP_MS，这段空档里只留环境音（风声、流水），再接下一首；
  * - 每首曲子第一次要放时才创建 <audio> 并下载（按需懒加载）；
  * - 换氛围时（换场景、对话进入对峙等），上一首用 SWITCH_FADE_MS（5 秒）慢慢淡出，完全停了再放下一首；
+ *   片尾揭晓游戏标题（02）例外：标题一出来立刻放，上一首同时用 1.5 秒淡出；
  *   淡出途中又回到原来的氛围，就把原来那首淡回来接着放，不换曲（作者 2026-12-03）；
  * - 浏览器不允许未经交互自动播放，所以第一次点击/按键之后才真正开始；
  * - 开关存在 localStorage，下次打开仍然记得；
@@ -22,6 +23,8 @@ export const DUCK_MS = 400;
 export const GAP_MS = 10_000;
 /** 换氛围时上一首淡出要多久（淡完才放下一首）。 */
 export const SWITCH_FADE_MS = 5_000;
+/** 片尾标题曲响起时，上一首用这么久淡出（标题曲本身同时立刻开始）。 */
+export const TITLE_CUT_MS = 1_500;
 const FADE_STEP_MS = 50;
 const MASTER = 0.55;
 
@@ -67,6 +70,8 @@ export class MusicPlayer {
   private playsLeft = 0;
   /** 选中后还没从头开始放过（第一次 play 前要 rewind）。 */
   private fresh = false;
+  /** 这次 sync 里旧曲子要立刻让开（片尾标题曲）。 */
+  private cutNow = false;
   /** 一首放完、下一首还没开始的空档。 */
   private gapTimer: ReturnType<typeof setTimeout> | null = null;
   /** 每个氛围上一次放的曲子（避免连着重复），也记录这个氛围是不是第一次来。 */
@@ -252,7 +257,9 @@ export class MusicPlayer {
     // 提示音只是让开，不换曲子；换了氛围或者关掉音乐才重新挑。
     if (cue !== this.songCue) {
       // 换氛围：上一首还响着就先用 5 秒淡出，淡完（step 里）再回来挑下一首。关音乐不等。
-      const out = cue !== null && !this.sting ? this.live.find((p) => p.id === this.song && p.level > 0) : undefined;
+      // 片尾揭晓游戏标题（只放一遍的 02）不等：标题一出来立刻放（作者 2026-12-03）。
+      const instant = cue !== null && !SONGS[POOLS[cue][0]!].loop;
+      const out = cue !== null && !this.sting && !instant ? this.live.find((p) => p.id === this.song && p.level > 0) : undefined;
       if (out) {
         if (out.target !== 0 || out.fadeMs !== SWITCH_FADE_MS) {
           out.target = 0;
@@ -262,6 +269,7 @@ export class MusicPlayer {
         return;
       }
       this.choose(cue);
+      this.cutNow = instant;
     }
     const audible = on && !this.sting;
     const wantSong: AudioId | null = audible && !this.inGap ? this.song : null;
@@ -273,7 +281,7 @@ export class MusicPlayer {
     for (const p of this.live) {
       if (!want.includes(p.id) && p.target !== 0) {
         p.target = 0;
-        p.fadeMs = this.sting ? DUCK_MS : FADE_MS;
+        p.fadeMs = this.sting ? DUCK_MS : this.cutNow ? TITLE_CUT_MS : FADE_MS;
       }
     }
     for (const id of want) {
@@ -291,8 +299,14 @@ export class MusicPlayer {
         p.fadeMs = FADE_MS;
       }
       if (restart) p.ch.rewind();
+      if (this.cutNow && id === wantSong) {
+        // 标题曲不淡入，直接全音量开始。
+        p.level = 1;
+        p.ch.setLevel(1);
+      }
       if (!this.hidden) p.ch.play();
     }
+    this.cutNow = false;
     this.startFading();
   }
 
