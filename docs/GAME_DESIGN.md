@@ -191,6 +191,8 @@ tests/e2e/        Playwright（竖屏手机点触、桌面键盘两套通关流�
 ```
 所有显示文本都在 `src/content/text/zh-CN.ts`，以稳定 ID 引用；改台词改这里，改顺序、说话人、表情改 `src/content/script/prologue.ts`。
 
+第一章在 `src/ch1/`：地图与站位 `world.ts`、纯规则 `rules.ts`、剧本 `script/`（按天分文件）、台词 `text/zh/` 与 `text/en/`（同名文件一一对应）、运行时 `controller.ts`、界面 `Ch1Screen.tsx` / `Ch1Map.tsx`。加台词、事件、分支、角色、地图的步骤见 [EXTENDING.md](EXTENDING.md)。
+
 测试：首次运行 `npm run test:e2e` 前执行 `npx playwright install chromium`；无法下载浏览器时可设 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指向本机 Chrome / Chromium。
 
 部署：推送到 `main` 时，`.github/workflows/deploy.yml` 先跑单元测试，再构建并通过 GitHub Actions 发布到 GitHub Pages（<https://loolos.github.io/GreedyTreacherousAnimals/>）。仓库 **Settings → Pages → Source** 需保持为 **GitHub Actions**。

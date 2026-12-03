@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../../src/content/text/en';
 import { zhCN } from '../../src/content/text/zh-CN';
 import { t } from '../../src/content/text';
-import { ch1En } from '../../src/ch1/text.en';
-import { ch1ZhCN, t1 } from '../../src/ch1/text';
+import { ch1En, ch1ZhCN, t1 } from '../../src/ch1/text';
 import { DEFAULT_LANG, getLang, LANG_KEY, onLangChange, setLang, toggleLang } from '../../src/i18n/lang';
 
 const HAN = /[一-鿿]/;

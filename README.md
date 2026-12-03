@@ -6,7 +6,7 @@
 
 A single-player, top-down, grid-based story RPG about forest animals: a cozy watercolor fairy tale on the outside, greed, betrayal and dark comedy on the inside. In the prologue, the seemingly loving Judy (Mama Rabbit) comes home from the carrot harvest to find a wolf at her front door…
 
-**Status:** the prologue “Little Bunnies, Open the Door” and the first two days of Chapter 1, “Who’s Afraid of the Big Bad Wolf?”, are playable on phones and desktop browsers. Progress saves automatically.
+**Status:** the prologue “Little Bunnies, Open the Door” and all of Chapter 1, “Who’s Afraid of the Big Bad Wolf?”, are playable on phones and desktop browsers. Progress saves automatically.
 
 **Languages:** English (default) and Simplified Chinese. Switch with the 🌐 button on the title screen or in the in-game menu; the choice is remembered.
 
@@ -24,13 +24,14 @@ Pushing to `main` deploys to GitHub Pages automatically. For code layout, tests 
 ## Text and translations
 All on-screen text lives in text tables keyed by stable ids; nothing is hard-coded in components.
 - Prologue and shared UI: `src/content/text/zh-CN.ts` and `src/content/text/en.ts`
-- Chapter 1: `src/ch1/text.ts` (Chinese) and `src/ch1/text.en.ts` (English)
+- Chapter 1: `src/ch1/text/zh/` (Chinese) and `src/ch1/text/en/` (English), one file per part of the chapter with the same name in both folders
 - Language state: `src/i18n/lang.ts` (`t()` / `t1()` look lines up in the current language)
 
-The English tables are typed against the Chinese ones, so adding a Chinese line without its English counterpart fails the type check. Characters have English names in the English version: Judy (兔妈妈), Lupo the wolf (狼), Drake the duck detective (鸭子), Hector, Barnaby and Percy Hogg (猪老大, 猪老二, 猪老三), and so on; the full list is at the top of `src/ch1/text.en.ts`.
+The English tables are typed against the Chinese ones, so adding a Chinese line without its English counterpart fails the type check. Characters have English names in the English version: Judy (兔妈妈), Lupo the wolf (狼), Drake the duck detective (鸭子), Hector, Barnaby and Percy Hogg (猪老大, 猪老二, 猪老三), and so on; the full list is at the top of `src/ch1/text/index.ts`.
 
 ## Documents
 The design documents are written in Chinese.
+- [How to add content (EXTENDING.md)](docs/EXTENDING.md): where to put a new line, event, branch, character or map, and what the tests check
 - [Game design (GAME_DESIGN.md)](docs/GAME_DESIGN.md): scope, story of each chapter, technical design
 - [Prologue script (PROLOGUE_SCRIPT.md)](docs/PROLOGUE_SCRIPT.md): every line, controls and UI
 - [Quests and jobs (QUESTS_AND_JOBS.md)](docs/QUESTS_AND_JOBS.md)
