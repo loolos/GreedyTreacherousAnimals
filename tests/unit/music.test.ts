@@ -331,6 +331,28 @@ describe('MusicPlayer rotation', () => {
     expect(m.inGap).toBe(true);
   });
 
+  it('prologue: the title theme keeps looping from the start screen through the field, no gap, no other track', () => {
+    const f = fakeBackend();
+    const m = new MusicPlayer(f.backend, null, () => 0.5);
+    m.unlock();
+    m.setCue('01'); // 开始画面
+    m.setCue('01', 'wind'); // 进入序章田野
+    const ch = f.channels.get('01')!;
+    expect(ch.rewinds).toBe(1);
+    for (let i = 0; i < 10; i++) {
+      ch.end();
+      expect(m.inGap).toBe(false);
+      expect(m.current).toBe('01');
+      expect(ch.playing).toBe(true);
+    }
+    vi.advanceTimersByTime(GAP_MS * 3);
+    expect(m.current).toBe('01');
+    expect(f.channels.has('ambient:wind')).toBe(false);
+    m.setCue('04', 'wind'); // 回家碰见狼
+    vi.advanceTimersByTime(SWITCH_FADE_MS + FADE_MS + 200);
+    expect(m.current).toBe('04');
+  });
+
   it('the ending title plays once with no gap or follow-up', () => {
     const f = fakeBackend();
     const m = new MusicPlayer(f.backend, null);
