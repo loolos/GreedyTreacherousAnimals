@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { resolvePortrait, resolveSprite, spriteUrls, type SpriteFrame } from '../assets/resolver';
 import type { GameState } from '../domain/state';
-import type { MapObject, Pos, SceneMap } from '../domain/types';
+import type { MapObject, Pos, SceneMap, TileKind } from '../domain/types';
 import { DOOR_POS, HOUSE_RECT } from '../content/maps/world';
 import { t } from '../content/text';
 import { AssetImage } from './AssetImage';
@@ -21,6 +21,27 @@ interface Props {
   readonly onTap: (p: Pos) => void;
 }
 
+/**
+ * Forest that fills the screen around a scene smaller than the viewport (wide or tall screens), so the
+ * game reaches every edge. Paths that leave the map (the exits) carry on into it.
+ */
+function surroundings(map: SceneMap, padX: number, padY: number): SceneMap {
+  const width = map.width + padX * 2;
+  const height = map.height + padY * 2;
+  const tiles: TileKind[][] = Array.from({ length: height }, (_, y) =>
+    Array.from({ length: width }, (_, x): TileKind => {
+      const mx = x - padX;
+      const my = y - padY;
+      if (my >= 0 && my < map.height && (mx < 0 || mx >= map.width)) {
+        const edge = map.tiles[my]![mx < 0 ? 0 : map.width - 1];
+        if (edge === 'path') return 'path';
+      }
+      return 'tree';
+    }),
+  );
+  return { ...map, width, height, tiles, objects: [], exits: [] };
+}
+
 /** Camera offset (px) for one axis: centre on `focus`, clamp to the map, or centre a small map. */
 function axisOffset(focus: number, tile: number, tiles: number, viewport: number): number {
   const size = tiles * tile;
@@ -37,6 +58,18 @@ export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget
   const cameraMs = view.busy ? view.panMs : view.stepMs;
   const atlas = useAtlas();
   const scenery = useMemo(() => prologueScenery(map), [map]);
+  // Enough forest to reach every screen edge (the bottom includes the space kept for the dialogue).
+  const padX = Math.max(0, Math.ceil(Math.max(ox, stage.width - ox - map.width * T) / T) + 1);
+  const padY = Math.max(0, Math.ceil(Math.max(oy, stage.height - oy - map.height * T) / T) + 1);
+  const backdrop = useMemo(() => prologueScenery(surroundings(map, padX, padY)), [map, padX, padY]);
+  // The tint and the paper grain cover the surrounding forest too, so the scene has no visible seam.
+  const around: CSSProperties = {
+    inset: 'auto',
+    left: -padX * T,
+    top: -padY * T,
+    width: (map.width + padX * 2) * T,
+    height: (map.height + padY * 2) * T,
+  };
 
   const worldStyle: CSSProperties = {
     width: map.width * T,
@@ -58,8 +91,13 @@ export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget
   return (
     <div className="map-viewport" data-testid="map" data-scene={map.id}>
       <div className={`world${atlas ? ' has-scenery' : ''}`} style={worldStyle} onClick={handleClick}>
+        {atlas && (
+          <div className="backdrop" style={{ left: -padX * T, top: -padY * T }} aria-hidden="true">
+            <SceneryCanvas scenery={backdrop} atlas={atlas} tile={T} />
+          </div>
+        )}
         {atlas && <SceneryCanvas scenery={scenery} atlas={atlas} tile={T} />}
-        {atlas && <div className="paper-grain" />}
+        {atlas && <div className="paper-grain" style={around} />}
         {map.tiles.map((row, y) =>
           row.map((kind, x) => {
             const obj = map.objects.find((o) => o.pos.x === x && o.pos.y === y);
@@ -85,7 +123,13 @@ export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget
           <Token actor={view.wolf} character="wolf" expr="wary" T={T} ms={view.busy ? 95 : view.stepMs} label={t('speaker.wolf')} />
         )}
 
-        <div className={`tint tint-${map.id}`} style={tintStyle(map.id, T, lantern)} />
+        <div
+          className={`tint tint-${map.id}`}
+          style={{
+            ...tintStyle(map.id, T, lantern, padX, padY),
+            ...around,
+          }}
+        />
 
         {exitOpen &&
           map.exits.map((e) => (
@@ -111,10 +155,10 @@ export function MapView({ map, view, tile: T, stage, reserveBottom, carrotTarget
   );
 }
 
-function tintStyle(scene: SceneMap['id'], T: number, lantern: Pos | null): CSSProperties {
+function tintStyle(scene: SceneMap['id'], T: number, lantern: Pos | null, padX: number, padY: number): CSSProperties {
   if (scene === 'home' && lantern) {
-    const lx = (lantern.x + 0.5) * T;
-    const ly = (lantern.y + 0.3) * T;
+    const lx = (lantern.x + padX + 0.5) * T;
+    const ly = (lantern.y + padY + 0.3) * T;
     return {
       background: `radial-gradient(circle at ${lx}px ${ly}px, rgba(255,196,120,0.30) 0, rgba(60,60,120,0.18) ${1.3 * T}px, rgba(30,34,86,0.62) ${3.6 * T}px, rgba(20,22,62,0.78) ${7 * T}px)`,
     };

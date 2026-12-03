@@ -82,7 +82,7 @@ export function GameScreen({
   // on a portrait phone; below MIN_TILE the camera scrolls instead.
   const tile = Math.max(
     MIN_TILE,
-    Math.min(80, Math.floor(Math.min(stage.width / map.width, (stage.height - reserve) / map.height))),
+    Math.min(140, Math.floor(Math.min(stage.width / map.width, (stage.height - reserve) / map.height))),
   );
   const lantern = map.objects.find((o) => o.kind === 'lantern')?.pos ?? null;
   const hint = view.busy ? null : currentHint(WORLD, game);
