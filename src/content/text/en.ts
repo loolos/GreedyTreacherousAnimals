@@ -29,6 +29,7 @@ export const en: Record<TextId, string> = {
   'ui.basket.empty': 'The basket is still empty.',
   'ui.basket.close': 'Close',
   'ui.dialogue.advance': 'Tap to continue',
+  'ui.dialogue.skip': 'Skip',
   'ui.toast.renamed': 'Carrot renamed to Hallucinogenic Carrot',
   'ui.scene.field': 'The Field · Dusk',
   'ui.scene.home': 'The Rabbits’ Front Door · Night',

@@ -649,3 +649,20 @@ button { font-family: inherit; color: inherit; }
 }
 :root:lang(en) .c1-end h1 { letter-spacing: 0.04em; }
 :root:lang(en) .speaker-sfx .dialogue-text { letter-spacing: 0.08em; }
+
+/* 「跳过」：对话框右上角，跳过整段对话，直到下一个选项 / 剧情图 / 过场。 */
+.dialogue-skip {
+  position: absolute;
+  top: -14px;
+  right: 10px;
+  z-index: 2;
+  padding: 3px 10px;
+  border: 1px solid var(--wine);
+  border-radius: 999px;
+  background: var(--paper, #f6ecd9);
+  color: var(--wine);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.dialogue-skip:hover { filter: brightness(0.95); }

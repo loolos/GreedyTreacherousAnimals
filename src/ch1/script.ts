@@ -54,6 +54,8 @@ export type FlagKey =
   | 'ch1.clue.death_mistake'
   /** CH1_SIDE_02「叫老头子回家吃饭」: offered → accepted → fetched → done. */
   | 'side.dinner'
+  /** 欠兔妈妈的三十个橡果还清了（之后她才派风筝的活）。 */
+  | 'ch1.debt_paid'
   // 第 2 天夜里（可选）与第 3 天
   /** 夜里摸进砖头屋书房看过了。 */
   | 'ch1.d2.study'
@@ -154,7 +156,7 @@ export type Ch1EventId =
   | 'd2_study_enter' | 'd2_study_again'
   | 'study_draft' | 'study_photo' | 'study_basket' | 'study_draft_again' | 'study_photo_again' | 'study_basket_again' | 'study_shelf' | 'study_door'
   | 'kite_offer' | 'kite_look' | 'kite_no_ladder' | 'kite_get' | 'kite_return' | 'boar_ladder'
-  | 'rabbit_wrappers_ask' | 'rabbit_wrappers_wait' | 'rabbit_wrappers_tell'
+  | 'rabbit_debt_pay' | 'rabbit_debt_short' | 'rabbit_wrappers_ask' | 'rabbit_wrappers_wait' | 'rabbit_wrappers_tell'
   | 'd3_bed' | 'd3_roommate' | 'd3_lady_wait' | 'd3_lady_give' | 'd3_olddoor_gone'
   | 'd3_second_buy' | 'd3_second_pay' | 'd3_second_stolen' | 'd3_second_after'
   | 'd3_third' | 'd3_third_confront' | 'd3_eldest_wait' | 'd3_report';
@@ -292,6 +294,8 @@ const RUMOR: Sequence = [{ k: 'set', flag: 'ch1.d2.rumor', value: 'yes' }, { k: 
 
 /** JOB_KITE_01 的报酬（橡果）。 */
 export const KITE_REWARD = 10;
+/** 开场欠兔妈妈的橡果。 */
+export const DEBT = 30;
 /** 老二被吓唬之后的首饰价（作者 2026-12-02：先开 100，吓唬后降到 15）。 */
 export const JEWELRY_PRICE = 15;
 /** 老三的封口费（作者 2026-12-02 定 50）。 */
@@ -589,6 +593,35 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     { k: 'toast', text: 'ui.toast.paid' },
   ],
   street_done: [mom('happy', 'street.done')],
+  // 还兔妈妈的三十个橡果（作者 2026-12-02）：第几天还都行，不还她不派风筝的活。
+  rabbit_debt_pay: [
+    { k: 'ifFlag', flag: 'ch1.clue.wrappers', eq: 'yes', then: [mom('smug', 'debt.wrappers')] },
+    mom('smug', 'debt.ask'),
+    {
+      k: 'choice',
+      options: [
+        {
+          text: 'debt.choice.pay',
+          then: [
+            duck('annoyed', 'debt.pay.1'),
+            { k: 'acorns', delta: -DEBT },
+            { k: 'set', flag: 'ch1.debt_paid', value: 'yes' },
+            mom('happy', 'debt.pay.2'),
+            mom('happy', 'debt.pay.3'),
+            duck('neutral', 'debt.pay.4'),
+            { k: 'toast', text: 'debt.toast' },
+          ],
+        },
+        { text: 'debt.choice.later', then: [duck('neutral', 'debt.later.1'), mom('scolding', 'debt.later.2')] },
+      ],
+    },
+  ],
+  rabbit_debt_short: [
+    { k: 'ifFlag', flag: 'ch1.clue.wrappers', eq: 'yes', then: [mom('smug', 'debt.wrappers')] },
+    mom('suspicious', 'debt.short.1'),
+    duck('neutral', 'debt.short.2'),
+    mom('scolding', 'debt.short.3'),
+  ],
   street_alley_blocked: [duck('neutral', 'street.alley_blocked')],
 
   // —— 3. 茅草屋 ——

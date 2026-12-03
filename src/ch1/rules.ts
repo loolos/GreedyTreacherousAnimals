@@ -4,6 +4,7 @@
 import { DIR_DELTA, addPos, dirBetween, posEq } from '../domain/types';
 import type { Dir, Pos } from '../domain/types';
 import type { Ch1EventId, FlagKey, ItemId, JobState, Step } from './script';
+import { DEBT } from './script';
 import type { Ch1TextId } from './text';
 import { BRAWL_ITEMS, type BrawlId, type BrawlItem, type BrawlSetup } from './brawl';
 import {
@@ -61,7 +62,6 @@ export interface Ch1Result {
 }
 
 export const START_ACORNS = 5;
-export const DEBT = 30;
 
 export function newCh1Game(): Ch1State {
   return {
@@ -460,6 +460,8 @@ function rabbitEvent(s: Ch1State): Ch1EventId {
   if (job(s) === 'accepted') return 'street_carrying';
   if (job(s) === 'delivered') return 'street_pay';
   if (kiteJob(s) === 'delivered') return 'kite_return';
+  // 欠兔妈妈的三十个橡果（作者 2026-12-02）：货送完以后哪天还都行；不还清，她不派风筝的活，也不搭理别的事。
+  if (job(s) === 'done' && !s.flags['ch1.debt_paid']) return s.acorns >= DEBT ? 'rabbit_debt_pay' : 'rabbit_debt_short';
   // 拿书房的空油纸来问：先取风筝才说，做过的话直接说（作者 2026-12-02）。
   // 风筝差事（借梯子）只在第 3 天白天有（作者 2026-12-02）：她得先欠鸭子这个人情，才肯说老三买货的事。
   if (day(s) >= 3 && s.flags['ch1.clue.wrappers'] && !s.flags['ch1.clue.rabbit_carrots']) {
@@ -541,7 +543,7 @@ export type QuestMark = '!' | '?';
 const OFFER_EVENTS: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>([
   'street_offer', 'kite_offer', 'thatched_brief', 'east_third', 'east_third_again', 'alley_police', 'alley_police_beat', 'alley_police_offer', 'side_dinner_offer',
 ]);
-const TURN_IN_EVENTS: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['street_pay', 'kite_return', 'east_third_pay', 'alley_police_pay', 'side_dinner_done']);
+const TURN_IN_EVENTS: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['street_pay', 'rabbit_debt_pay', 'kite_return', 'east_third_pay', 'alley_police_pay', 'side_dinner_done']);
 
 export function questMark(s: Ch1State, id: string): QuestMark | null {
   let ev: Ch1EventId | null;
@@ -750,7 +752,7 @@ export function extrasLeft(s: Ch1State): boolean {
   const d2 = dinner(s) !== 'done' || !s.flags['ch1.d2.wolf_talked'];
   if (day(s) === 2) return jobs || d2;
   return (
-    jobs || d2 || kiteJob(s) !== 'done' ||
+    jobs || d2 || kiteJob(s) !== 'done' || !s.flags['ch1.debt_paid'] ||
     (!!s.flags['ch1.clue.wrappers'] && !s.flags['ch1.clue.rabbit_carrots']) ||
     (deathCluesFound(s) && !s.flags['ch1.d3.confronted'])
   );

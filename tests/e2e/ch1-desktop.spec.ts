@@ -155,7 +155,9 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await shot(page, 'ch1-00-title');
   // 1. Home: intro, roommate relays the message.
   await expect(dialogue(page).getByTestId('dialogue-text')).toHaveText('镇子北街上，一间兼作侦探事务所的出租屋。上午十点，侦探还没起床。');
-  await skip(page);
+  // 「跳过」 runs through the whole talk at once.
+  await page.getByTestId('dialogue-skip').click();
+  await expect(dialogue(page)).toBeHidden({ timeout: 8000 });
   await expect(page.getByTestId('hint')).toHaveText('出门，去茅草屋找猪老大。');
   await shot(page, 'ch1-01-home');
 
@@ -169,8 +171,10 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
   await shot(page, 'ch1-01b-quest-mark');
   await walkTo(page, 9, 2); // tap the rabbit: walk to her counter and talk
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
-  await skip(page);
+  // Skipping stops at the choice, with her question still on screen.
+  await page.getByTestId('dialogue-skip').click();
   await expect(page.getByTestId('choices')).toBeVisible();
+  await expect(dialogue(page)).toBeVisible();
   await shot(page, 'ch1-02-offer');
   await page.getByTestId('choice-0').click();
   await skip(page);

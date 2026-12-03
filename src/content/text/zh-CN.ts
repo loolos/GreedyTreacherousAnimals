@@ -26,6 +26,7 @@ export const zhCN = {
   'ui.basket.empty': '篮子还是空的。',
   'ui.basket.close': '收起',
   'ui.dialogue.advance': '点击继续',
+  'ui.dialogue.skip': '跳过',
   'ui.toast.renamed': '胡萝卜 已更名为 致幻胡萝卜',
   'ui.scene.field': '田地 · 傍晚',
   'ui.scene.home': '兔子家门前 · 夜',

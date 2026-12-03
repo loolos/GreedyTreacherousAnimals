@@ -91,6 +91,8 @@ export class GameController {
   private typer: ReturnType<typeof setInterval> | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private advanceResolver: (() => void) | null = null;
+  /** The player pressed 跳过: lines are passed over until the next picture / cutscene. */
+  private skipping = false;
   private storyQueue: StoryEventId[] = [];
   private cameraFollows = true;
 
@@ -240,6 +242,20 @@ export class GameController {
     r?.();
   }
 
+  /**
+   * 「跳过」: run through the rest of the talk without stopping, until the story reaches something worth
+   * watching (a choice, a picture, a cutscene, a fight) or ends.
+   */
+  skip(): void {
+    if (!this.view.busy || !this.view.dialogue) return;
+    this.skipping = true;
+    if (this.typer) clearInterval(this.typer);
+    this.typer = null;
+    this.set({ dialogue: null });
+    this.advanceResolver?.();
+    this.advanceResolver = null;
+  }
+
   // —— movement ticker ——
   private ensureTicker(immediate: boolean) {
     if (this.ticker) return;
@@ -307,6 +323,7 @@ export class GameController {
         await this.exec(step);
       }
     }
+    this.skipping = false;
     this.set({ busy: false, story: null, dialogue: null });
   }
 
@@ -315,6 +332,7 @@ export class GameController {
   }
 
   private say(who: SpeakerId, expr: string | undefined, textId: TextId): Promise<void> {
+    if (this.skipping) return Promise.resolve();
     const text = t(textId);
     this.set({
       dialogue: { who, expr, text, id: textId, shown: this.reduced ? text.length : 0, inside: INSIDE_SPEAKERS.has(who) },
@@ -337,6 +355,9 @@ export class GameController {
   }
 
   private async exec(step: Step): Promise<void> {
+    // Skipping stops where there is something to see.
+    if (this.skipping && (step.k === 'camera' || step.k === 'wolfRunsOff' || step.k === 'openDoor' || step.k === 'playerEntersHouse' || step.k === 'fadeToBlack' || (step.k === 'cg' && step.asset)))
+      this.skipping = false;
     switch (step.k) {
       case 'say':
         return this.say(step.who, step.expr, step.text);

@@ -264,7 +264,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
             <CgImage url={resolveAsset(view.cg)} onTap={() => ctrl.advance()} />
             {view.dialogue && (
               <div className="cg-dialogue">
-                <Dialogue d={view.dialogue} onAdvance={() => ctrl.advance()} />
+                <Dialogue d={view.dialogue} onAdvance={() => ctrl.advance()} onSkip={() => ctrl.skip()} />
               </div>
             )}
           </div>
@@ -280,7 +280,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
                 ))}
               </div>
             )}
-            <Dialogue d={view.dialogue} onAdvance={() => ctrl.advance()} />
+            <Dialogue d={view.dialogue} onAdvance={() => ctrl.advance()} onSkip={view.choice ? undefined : () => ctrl.skip()} />
           </div>
         )}
         {view.failed && (
@@ -377,7 +377,7 @@ export function Ch1Screen({ initial, storage, onRestart, onTitle }: Props) {
 }
 
 /** The duck (protagonist) speaks from the left; everyone else from the right; narration has no portrait. */
-function Dialogue({ d, onAdvance }: { d: Ch1Dialogue; onAdvance: () => void }) {
+function Dialogue({ d, onAdvance, onSkip }: { d: Ch1Dialogue; onAdvance: () => void; onSkip?: () => void }) {
   const plain = d.who === 'narration' || d.who === 'sfx';
   const side = plain ? 'none' : d.who === 'duck_detective' ? 'left' : 'right';
   const name = plain ? null : t1(`speaker.${d.who}`);
@@ -396,6 +396,18 @@ function Dialogue({ d, onAdvance }: { d: Ch1Dialogue; onAdvance: () => void }) {
       role="dialog"
       aria-live="polite"
     >
+      {onSkip && (
+        <button
+          className="dialogue-skip"
+          data-testid="dialogue-skip"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSkip();
+          }}
+        >
+          {t1('ui.dialogue.skip')} ⏭
+        </button>
+      )}
       {!plain && (
         <div className="portrait" data-testid="portrait" data-expr={d.expr}>
           <Portrait character={d.who} expr={d.expr} alt={name ?? ''} />

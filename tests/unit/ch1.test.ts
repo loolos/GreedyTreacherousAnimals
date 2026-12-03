@@ -808,8 +808,17 @@ describe('day 3', () => {
     expect(s.flags['ch1.d3.lady_gone']).toBe('yes');
     expect(act(s, { type: 'interact', target: 'olddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd3_olddoor_gone' });
     expect(currentHint(s)).toBe('hint.d3.report_more');
-    // The rabbit wants the kite down first.
+    // The rabbit won't talk about anything else until the duck pays back the thirty acorns.
     s = walk(s, { x: 9, y: 4 });
+    expect(act(s, { type: 'interact', target: 'rabbit' }).fx).toContainEqual({ type: 'story', id: 'rabbit_debt_short' });
+    s = { ...s, acorns: 30 };
+    expect(questMark(s, 'rabbit')).toBe('?');
+    // Not yet: she nags, nothing changes.
+    expect(act(s, { type: 'interact', target: 'rabbit' }, [1]).s.flags['ch1.debt_paid']).toBeUndefined();
+    s = act(s, { type: 'interact', target: 'rabbit' }, [0]).s;
+    expect(s.flags['ch1.debt_paid']).toBe('yes');
+    expect(s.acorns).toBe(0);
+    // Now the rabbit wants the kite down first.
     let r = act(s, { type: 'interact', target: 'rabbit' });
     expect(r.fx).toContainEqual({ type: 'story', id: 'rabbit_wrappers_ask' });
     s = r.s;
