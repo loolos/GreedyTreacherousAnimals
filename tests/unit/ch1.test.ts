@@ -208,7 +208,7 @@ describe('老主顾的货', () => {
       let s = walk(acceptJob(), { x: 9, y: 16 });
       s = act(s, { type: 'step', dir: 'down' }).s;
       const { prev, cmd } = solveAlley(s);
-      const r = act(prev, cmd, [choice]);
+      const r = act(prev, cmd, [0, choice]); // leave the package sealed, then collect
       expect(r.fx).toContainEqual({ type: 'story', id: 'alley_deliver' });
       const delivered = r.s;
       expect(delivered.flags['job.goods_01']).toBe('delivered');
@@ -885,6 +885,92 @@ describe('day 3', () => {
     const s = { ...day3({ 'job.errand_01': 'done' }), scene: 'thatched' as const, pos: { x: 17, y: 4 } };
     expect(applyCh1(s, { type: 'interact', target: 'pig_third' }).effects).toContainEqual({ type: 'story', id: 'd3_third' });
     expect(applyCh1({ ...s, pos: { x: 4, y: 4 } }, { type: 'interact', target: 'pig_eldest' }).effects).toContainEqual({ type: 'story', id: 'd3_eldest_wait' });
+  });
+});
+
+describe('grey branches (作者 2026-12-03)', () => {
+  const report = (flags: Ch1State['flags'], choices: number[]) =>
+    play({ ...day3({ 'ch1.clue.brothers_deal': 'yes', ...flags }), acorns: 0 }, CH1_SEQUENCES.d3_report, choices);
+
+  it('pocketing things: the teapot in the wood house, the pouch in the study; the brothers blame each other later', () => {
+    let s = sneak(nightYard(), { x: 11, y: 2 });
+    s = act(s, { type: 'interact', target: 'wooddoor_1' }).s;
+    s = walk(s, targetPos(s, 'relics_1')!, true);
+    const left = act(s, { type: 'interact', target: 'relics_1' }, [1]).s;
+    expect(left.flags['ch1.loot.teapot']).toBeUndefined();
+    const took = act(s, { type: 'interact', target: 'relics_1' }, [0]);
+    expect(took.s.flags['ch1.loot.teapot']).toBe('taken');
+    expect(took.s.acorns).toBe(s.acorns + 12);
+    expect(act(took.s, { type: 'interact', target: 'relics_1' }).fx).toContainEqual({ type: 'story', id: 'wood_relics_again' });
+
+    const purse = play({ ...s, acorns: 0 }, CH1_SEQUENCES.study_shelf, [0]);
+    expect(purse.flags['ch1.loot.purse']).toBe('taken');
+    expect(purse.acorns).toBe(20);
+    const said = (seq: Sequence): string[] =>
+      seq.flatMap((st) => (st.k === 'say' ? [st.text] : st.k === 'ifFlag' ? [...said(st.then), ...said(st.else ?? [])] : []));
+    expect(said(CH1_SEQUENCES.d3_third)).toContain('d3.third.purse.1');
+    expect(said(CH1_SEQUENCES.epi_second)).toContain('epi.second.teapot.1');
+  });
+
+  it('taking 老三\'s hush money and selling him out anyway pays for the death too', () => {
+    const kept = report({ 'ch1.d3.death': 'hush' }, [0]);
+    expect(kept.flags['ch1.d3.death']).toBe('hush');
+    expect(kept.acorns).toBe(15);
+    const sold = report({ 'ch1.d3.death': 'hush' }, [1]);
+    expect(sold.flags['ch1.d3.death']).toBe('sold');
+    expect(sold.acorns).toBe(20);
+  });
+
+  it('老二\'s consulting fee: offered once the lady has talked; keeping quiet costs the 5 for his secret', () => {
+    const s = { ...day3({ 'ch1.clue.brothers_deal': 'yes', 'ch1.d3.jewelry': 'stolen' }), scene: 'thatched' as const, pos: { x: 10, y: 4 }, acorns: 0 };
+    const r = act(s, { type: 'interact', target: 'pig_second' }, [0]);
+    expect(r.fx).toContainEqual({ type: 'story', id: 'd3_second_bribe' });
+    expect(r.s.flags['ch1.d3.second_bribe']).toBe('taken');
+    expect(r.s.acorns).toBe(20);
+    expect(act(r.s, { type: 'interact', target: 'pig_second' }).fx).toContainEqual({ type: 'story', id: 'd3_second_stolen' });
+    const kept = report({ 'ch1.d3.second_bribe': 'taken' }, [0]);
+    expect(kept.flags['ch1.d3.second_bribe']).toBe('kept');
+    expect(kept.acorns).toBe(10);
+    const sold = report({ 'ch1.d3.second_bribe': 'taken' }, [1]);
+    expect(sold.flags['ch1.d3.second_bribe']).toBe('sold');
+    expect(sold.acorns).toBe(15);
+  });
+
+  it('keeping one earring back: the lady notices; Judy buys it, no questions asked', () => {
+    let s = day3({ 'ch1.d3.jewelry': 'stolen' }, ['jewelry']);
+    s = play(s, CH1_SEQUENCES.d3_lady_give, [1]);
+    expect(s.items).toEqual(['earring']);
+    expect(s.flags['ch1.earring']).toBe('kept');
+    s = { ...s, acorns: 0, pos: { x: 9, y: 4 }, flags: { ...s.flags, 'job.goods_01': 'done', 'ch1.debt_paid': 'yes' } };
+    const r = act(s, { type: 'interact', target: 'rabbit' }, [0]);
+    expect(r.fx).toContainEqual({ type: 'story', id: 'rabbit_earring' });
+    expect(r.s.items).toEqual([]);
+    expect(r.s.acorns).toBe(10);
+    expect(r.s.flags['ch1.earring']).toBe('sold');
+  });
+
+  it('skimming the goods: the weasel can be bought off with it, or the wolf buys it back', () => {
+    const skimmed = play({ ...newCh1Game(), items: ['goods'], flags: { 'job.goods_01': 'accepted' } }, CH1_SEQUENCES.alley_deliver, [1, 0]);
+    expect(skimmed.items).toEqual(['carrot', 'payment']);
+    expect(skimmed.flags['job.goods_01.skim']).toBe('yes');
+    const weasel = play({ ...skimmed, acorns: 0 }, CH1_SEQUENCES.east_weasel_cling, [2]);
+    expect(weasel.flags['ch1.weasel_cling']).toBe('no');
+    expect(weasel.items).not.toContain('carrot');
+    expect(weasel.acorns).toBe(5);
+    const wolf = play({ ...skimmed, acorns: 0 }, CH1_SEQUENCES.d2_wolf_again, [0]);
+    expect(wolf.flags['job.goods_01.skim']).toBe('sold');
+    expect(wolf.acorns).toBe(6);
+  });
+
+  it('田鼠大叔 bets the winter savings: keep his secret for tea money, or tell 大婶 for her thank-you', () => {
+    const base = { ...newCh1Game(), acorns: 0, flags: { 'side.dinner': 'accepted' } };
+    const kept = play(base, CH1_SEQUENCES.d2_mouse_m_fetch, [0]);
+    expect(kept.flags['side.dinner.secret']).toBe('kept');
+    expect(kept.acorns).toBe(5);
+    const told = play(play(base, CH1_SEQUENCES.d2_mouse_m_fetch, [1]), CH1_SEQUENCES.side_dinner_done, []);
+    expect(told.flags['side.dinner.secret']).toBe('told');
+    expect(told.acorns).toBe(5);
+    expect(told.flags['side.dinner']).toBe('done');
   });
 });
 

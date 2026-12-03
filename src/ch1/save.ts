@@ -13,7 +13,7 @@ const VERSION = 2;
 const SCENES = Object.keys(CH1_MAPS) as Ch1SceneId[];
 const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right'];
 /** Every item that can be carried (fight items from the shop included, or a save holding one would not load). */
-const ITEMS: readonly string[] = ['goods', 'payment', 'medicine', 'jewelry', 'ladder', 'kite', ...BRAWL_ITEMS];
+const ITEMS: readonly string[] = ['goods', 'payment', 'medicine', 'jewelry', 'ladder', 'kite', 'carrot', 'earring', ...BRAWL_ITEMS];
 
 export function serializeCh1(s: Ch1State): string {
   return JSON.stringify({ schemaVersion: VERSION, savedAt: new Date().toISOString(), state: s });

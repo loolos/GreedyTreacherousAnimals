@@ -210,6 +210,10 @@ test('chapter 1 day 1: opening, the job, getting caught, retry, delivery, the br
     await page.waitForTimeout(200);
   }
   await expect(page.getByTestId('fail')).toBeHidden();
+  // First the temptation to skim one from the package: leave it sealed.
+  await expect(dialogue(page)).toHaveAttribute('data-speaker', 'duck_detective');
+  await skip(page);
+  await page.getByTestId('choice-0').click();
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'wolf');
   await skip(page);
   await page.getByTestId('choice-1').click();
@@ -470,6 +474,9 @@ test('night of day 2 and day 3: steal the jewelry, the study, hand it over, repo
   await expectAt(page, 18, 4);
   await page.keyboard.press('Enter');
   await expect(dialogue(page)).toBeVisible({ timeout: 8000 });
+  // The duck could keep one earring back: hand it all over.
+  await skip(page);
+  await page.getByTestId('choice-0').click();
   // Only a silhouette until the jewelry is in her hands; then she opens the door and shows herself.
   await expect(dialogue(page)).toHaveAttribute('data-speaker', 'woman');
   await advanceTo(page, 'cat_lady');

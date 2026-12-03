@@ -441,14 +441,14 @@ function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
     case 'draft': return s.flags['ch1.clue.will_draft'] ? 'study_draft_again' : 'study_draft';
     case 'photo': return s.flags['ch1.clue.eldest_origin'] ? 'study_photo_again' : 'study_photo';
     case 'basket': return s.flags['ch1.clue.wrappers'] ? 'study_basket_again' : 'study_basket';
-    case 'shelf': return 'study_shelf';
+    case 'shelf': return s.flags['ch1.loot.purse'] ? 'study_shelf_again' : 'study_shelf';
     case 'plant': return null;
     case 'studydoor': return 'study_door';
     // 木头屋里随便翻（老二睡死了，没人巡逻）。
     case 'secondbed': return s.flags['ch1.d2.wood_sleeptalk'] ? 'wood_bed_again' : 'wood_bed';
     case 'shoebox': return s.flags['ch1.d3.jewelry'] ? 'wood_box_again' : 'wood_box';
     case 'ledger': return s.flags['ch1.clue.blackmail'] ? 'wood_ledger_again' : 'wood_ledger';
-    case 'relics': return 'wood_relics';
+    case 'relics': return s.flags['ch1.loot.teapot'] ? 'wood_relics_again' : 'wood_relics';
     // 别人家的门：夜里鸭子不干破门而入的事（作者 2026-12-02）。
     case 'housedoor': return isNight(s) ? 'house_night' : 'house_day';
     case 'kite':
@@ -465,6 +465,8 @@ function rabbitEvent(s: Ch1State): Ch1EventId {
   if (job(s) === 'accepted') return 'street_carrying';
   if (job(s) === 'delivered') return 'street_pay';
   if (kiteJob(s) === 'delivered') return 'kite_return';
+  // 私扣的那只珍珠耳坠：她一眼就看见了，问一回（作者 2026-12-03）。
+  if (s.items.includes('earring') && s.flags['ch1.earring'] === 'kept') return 'rabbit_earring';
   // 欠兔妈妈的三十个橡果（作者 2026-12-02）：货送完以后哪天还都行；不还清，她不派风筝的活，也不搭理别的事。
   if (job(s) === 'done' && !s.flags['ch1.debt_paid']) return s.acorns >= DEBT ? 'rabbit_debt_pay' : 'rabbit_debt_short';
   // 拿书房的空油纸来问：先取风筝才说，做过的话直接说（作者 2026-12-02）。
@@ -483,7 +485,7 @@ const EPILOGUE_EVENTS: Partial<Record<NpcPlacement['id'], Ch1EventId>> = {
   roommate: 'epi_roommate', rabbit: 'epi_rabbit', pig_eldest: 'epi_eldest', pig_second: 'epi_second', pig_third: 'epi_third',
   wolf_epi: 'epi_wolf', mouse_f: 'epi_mouse_f', mouse_m: 'epi_mouse_m', mouse_m_home: 'epi_mouse_m', boar: 'epi_boar', pigeon: 'epi_pigeon',
 };
-const EPILOGUE_KEEP: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['boar_ladder', 'd2_mouse_m_fetch', 'side_dinner_waiting']);
+const EPILOGUE_KEEP: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['boar_ladder', 'd2_mouse_m_fetch', 'side_dinner_waiting', 'rabbit_earring']);
 
 function epilogue(s: Ch1State, id: NpcPlacement['id'], ev: Ch1EventId | null): Ch1EventId | null {
   if (!s.flags['ch1.epilogue']) return ev;
@@ -509,6 +511,8 @@ function baseNpcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
       if (!caseAccepted(s)) return 'east_second_before';
       if (!s.flags['ch1.met_second']) return 'east_second';
       if (day(s) === 3) {
+        // 猫小姐一走，老二就来塞「咨询费」（作者 2026-12-03）。
+        if (s.flags['ch1.clue.brothers_deal'] && !s.flags['ch1.d3.second_bribe']) return 'd3_second_bribe';
         const got = s.flags['ch1.d3.jewelry'];
         if (got === 'stolen') return 'd3_second_stolen';
         if (got === 'bought' || got === 'favor') return 'd3_second_after';
