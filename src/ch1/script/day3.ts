@@ -291,7 +291,7 @@ export const DAY3_SEQUENCES = {
   // 隐藏分支：四条线索齐了，单独找老三（作者 2026-12-02）。
   d3_third_confront: [
     duck('suspicious', 'conf.1'),
-    third('neutral', 'conf.2'),
+    third('panicked', 'conf.2'),
     duck('suspicious', 'conf.3'),
     duck('suspicious', 'conf.4'),
     third('panicked', 'conf.5'),
@@ -299,16 +299,16 @@ export const DAY3_SEQUENCES = {
     third('shocked', 'conf.7'),
     // 来龙去脉（作者 2026-12-02）：先由老三讲清楚为什么、怎么请来猫小姐、怎么拿货逼遗嘱，
     // 再放回忆插画，插画里是那晚老三和老爷子的对话；老三也是那一刻才知道大哥不是亲生的。
-    third('neutral', 'conf.7a'),
-    third('neutral', 'conf.7b'),
+    third('smug', 'conf.7a'),
+    third('smug', 'conf.7b'),
     third('angry', 'conf.7c'),
     third('angry', 'conf.7d'),
     duck('suspicious', 'conf.7e'),
-    third('neutral', 'conf.7f'),
-    third('neutral', 'conf.7g'),
+    third('smug', 'conf.7f'),
+    third('smug', 'conf.7g'),
     third('smug', 'conf.7h'),
     duck('thinking', 'conf.7i'),
-    third('neutral', 'conf.7j'),
+    third('smug', 'conf.7j'),
     { k: 'cg', asset: 'ch1.flashback_will' },
     nar('conf.fb.0'),
     third('smug', 'conf.fb.1'),
