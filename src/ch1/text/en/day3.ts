@@ -297,7 +297,7 @@ export const EN_DAY3: Record<keyof typeof ZH_DAY3, string> = {
   'rep.origin.tell': 'Tell him',
   'rep.origin.keep': 'Keep it to myself',
   'rep.origin.1': 'There’s one more thing. The family photo in the study. Your father wrote something on the back.',
-  'rep.origin.2': 'How much did Percy pay you, damn you?',
+  'rep.origin.2': 'What the hell are you saying? My ma… you’re dragging my ma through the dirt? Read it! Every damn word, read it out!',
   'rep.origin.3': 'The duck reads him the words on the back. Hector says nothing for a long while. Then he starts to laugh, and the laugh gets uglier as it goes.',
   'rep.origin.4': 'No wonder. No wonder the old man looked at me like a crack in the wall that lets the wind in.',
   'rep.origin.5': 'So it wasn’t that I wasn’t good enough. I was never his to begin with. Then all these years… none of it was on me.',
