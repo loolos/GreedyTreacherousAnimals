@@ -447,6 +447,8 @@ function objectEvent(s: Ch1State, o: Ch1Object): Ch1EventId | null {
     case 'shoebox': return s.flags['ch1.d3.jewelry'] ? 'wood_box_again' : 'wood_box';
     case 'ledger': return s.flags['ch1.clue.blackmail'] ? 'wood_ledger_again' : 'wood_ledger';
     case 'relics': return 'wood_relics';
+    // 别人家的门：夜里鸭子不干破门而入的事（作者 2026-12-02）。
+    case 'housedoor': return isNight(s) ? 'house_night' : 'house_day';
     case 'kite':
       if (kiteJob(s) !== 'accepted') return 'kite_look';
       return s.items.includes('ladder') ? 'kite_get' : 'kite_no_ladder';
@@ -503,6 +505,8 @@ function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
       if (kiteJob(s) === 'accepted' && !s.items.includes('ladder')) return 'boar_ladder';
       // 调查还没开始（第 2 天早上院里那场闹剧之前），他只顾干活，不聊猪老爷子（作者 2026-12-02）。
       if (!s.flags['ch1.d2.wolf_scene']) return 'd2_boar_idle';
+      // 小姐去北街小楼的事已经说过了：再问就不一样的话（作者 2026-12-02）。
+      if (s.flags['ch1.d2.lady_house']) return 'd2_boar_after';
       return (s.flags['ch1.d2.rumor'] || s.flags['ch1.clue.lady_detail']) && !s.flags['ch1.d2.lady_house'] ? 'd2_boar_lady' : 'd2_boar';
     case 'mouse_m': return dinner(s) === 'accepted' ? 'd2_mouse_m_fetch' : 'd2_mouse_m';
     case 'mouse_m_home': return 'd2_mouse_m_home';
@@ -584,6 +588,8 @@ function autoTrigger(s: Ch1State): { id: Ch1EventId; set?: FlagKey } | null {
   if (s.scene === 'thatched' && day(s) === 2 && !s.flags['ch1.d2.wolf_scene']) return { id: 'd2_wolf_scene' };
   if (s.scene === 'street' && nightStealth(s) && !s.flags['ch1.d2.night_seen']) return { id: 'd2_night_street', set: 'ch1.d2.night_seen' };
   if (s.scene === 'thatched' && nightFree(s) && !s.flags['ch1.d2.yard_seen']) return { id: 'd2_night_yard', set: 'ch1.d2.yard_seen' };
+  // 书房：老三推门进来那一刻，一段自言自语（作者 2026-12-02）。
+  if (s.scene === 'study' && s.tick >= (STUDY_PATROLS[0]!.enterAt ?? 0) && !s.flags['ch1.d2.study_third_in']) return { id: 'study_third_in', set: 'ch1.d2.study_third_in' };
   if (s.scene === 'alley' && carryingGoods(s)) {
     if (!s.flags['ch1.alley_seen']) return { id: 'alley_enter', set: 'ch1.alley_seen' };
     const wolf = NPCS.find((n) => n.id === 'wolf')!;

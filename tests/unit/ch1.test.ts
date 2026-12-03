@@ -377,7 +377,7 @@ describe('day 2', () => {
     s = boar.s;
     expect(s.flags['ch1.d2.lady_house']).toBe('yes');
     expect(currentHint(s)).toBe('hint.d2.oldhouse');
-    expect(act(s, { type: 'interact', target: 'boar' }).fx).toContainEqual({ type: 'story', id: 'd2_boar' });
+    expect(act(s, { type: 'interact', target: 'boar' }).fx).toContainEqual({ type: 'story', id: 'd2_boar_after' });
     s = walk(s, { x: 18, y: 4 });
     s = act(s, { type: 'interact', target: 'olddoor_1' }).s;
     expect(s.flags['ch1.d2.met_lady']).toBe('yes');
@@ -728,6 +728,9 @@ describe('night of day 2 (optional)', () => {
     expect(s.scene).toBe('thatched');
     expect(s.pos).toEqual({ x: 11, y: 3 });
     expect(act(s, { type: 'interact', target: 'wooddoor_1' }).fx).toContainEqual({ type: 'story', id: 'd2_wooddoor_done' });
+    // Anyone else's door: knocking by day, and at night the duck is no burglar.
+    expect(act({ ...s, pos: { x: 4, y: 4 } }, { type: 'interact', target: 'housedoor_1' }).fx).toContainEqual({ type: 'story', id: 'house_night' });
+    expect(act({ ...s, pos: { x: 4, y: 4 }, flags: { ...s.flags, 'ch1.day': '3' } }, { type: 'interact', target: 'housedoor_1' }).fx).toContainEqual({ type: 'story', id: 'house_day' });
     // The study is still unvisited, so the hint keeps pointing at the yard; once it is done, bed.
     expect(currentHint(s)).toBe('hint.d2.yard');
     // The mice's dinner and the wolf are still open: bed, or dig a little more.
@@ -744,6 +747,10 @@ describe('night of day 2 (optional)', () => {
     // He isn't in yet; a few turns later he comes through the door.
     expect(patrolsOf(s)).toHaveLength(0);
     expect(patrolsOf({ ...s, tick: 3 })[0]).toMatchObject({ character: 'pig_third', pos: { x: 7, y: 6 } });
+    // The moment he comes in, he talks to himself in the dark (once).
+    const inside = act(act(act(s, { type: 'wait' }).s, { type: 'wait' }).s, { type: 'wait' });
+    expect(inside.fx).toContainEqual({ type: 'story', id: 'study_third_in' });
+    expect(act(inside.s, { type: 'wait' }).fx).not.toContainEqual({ type: 'story', id: 'study_third_in' });
     const finds = [['draft_1', 'ch1.clue.will_draft'], ['photo_1', 'ch1.clue.eldest_origin'], ['basket_1', 'ch1.clue.wrappers']] as const;
     for (const [target, flag] of finds) {
       expect(s.flags['ch1.d2.study']).toBeUndefined();

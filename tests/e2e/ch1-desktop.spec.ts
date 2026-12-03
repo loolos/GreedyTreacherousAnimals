@@ -375,7 +375,7 @@ test('night of day 2 and day 3: steal the jewelry, the study, hand it over, repo
       'job.goods_01': 'done', 'job.goods_01.collect': 'threat',
       'ch1.d2.wolf_scene': 'yes', 'ch1.d2.met_lady': 'yes', 'ch1.d2.third_confronted': 'yes', 'ch1.clue.will_forced': 'yes',
       'ch1.clue.death_mistake': 'yes', 'ch1.d2.night': 'yes', 'ch1.d2.night_seen': 'yes', 'ch1.d2.overheard': 'yes',
-      'ch1.d2.lady_deal': 'offered', 'ch1.d2.yard_seen': 'yes',
+      'ch1.d2.lady_deal': 'offered', 'ch1.d2.yard_seen': 'yes', 'ch1.d2.study_third_in': 'yes',
     },
   };
   await page.evaluate((s) => {
@@ -496,6 +496,15 @@ test('night of day 2 and day 3: steal the jewelry, the study, hand it over, repo
   await page.getByTestId('choice-0').click();
   await advanceTo(page, 'wolf');
   await shot(page, 'ch1-16-wolf');
+  // After the screen goes black, the duck's closing narration is still readable over it.
+  for (let i = 0; i < 80 && !((await dialogue(page).getByTestId('dialogue-text').textContent().catch(() => '')) ?? '').includes('房租'); i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+  }
+  await expect(dialogue(page)).toBeVisible();
+  await expect(dialogue(page).getByTestId('dialogue-text')).toContainText('房租');
+  await page.waitForTimeout(1500);
+  await shot(page, 'ch1-05b-closing');
   await skip(page);
   await expect(page.getByTestId('ch1-end')).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId('ch1-tbc')).toHaveText('未完待续');
