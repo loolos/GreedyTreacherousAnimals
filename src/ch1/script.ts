@@ -848,7 +848,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
       ],
     },
   ],
-  d2_roommate: [mate('confused', 'd2.roommate.1'), duck('smug', 'd2.roommate.2')],
+  d2_roommate: [mate('confused', 'd2.roommate.1'), duck('smug', 'd2.roommate.2'), mate('confused', 'd2.roommate.3'), duck('neutral', 'd2.roommate.4'), mate('happy', 'd2.roommate.5'), duck('annoyed', 'd2.roommate.6')],
   d2_wolf_scene: [
     nar('d2.wolf.1'),
     wolf('menacing', 'd2.wolf.2'),
@@ -889,13 +889,15 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     wolf('menacing', 'd2.wolftalk.story.5'),
     duck('neutral', 'd2.wolftalk.2'),
     wolf('nervous', 'd2.wolftalk.3'),
+    wolf('menacing', 'd2.wolftalk.3b'),
+    wolf('nervous', 'd2.wolftalk.3c'),
     duck('thinking', 'd2.wolftalk.4'),
     { k: 'set', flag: 'ch1.d2.wolf_talked', value: 'yes' },
   ],
   d2_wolf_again: [wolf('wary', 'd2.wolftalk.again')],
   d2_eldest: [eldest('angry', 'd2.eldest'), eldest('suspicious', 'd2.eldest.2')],
   d2_second: [second('sly', 'd2.second'), second('sly', 'd2.second.2')],
-  d2_third_early: [third('neutral', 'd2.third.early')],
+  d2_third_early: [third('neutral', 'd2.third.early'), third('neutral', 'd2.third.early.2')],
   d2_third: [
     duck('suspicious', 'd2.third.1'),
     third('neutral', 'd2.third.2'),
@@ -906,6 +908,8 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
     third('shocked', 'd2.third.7'),
     duck('suspicious', 'd2.third.8'),
     third('angry', 'd2.third.9'),
+    duck('suspicious', 'd2.third.9b'),
+    third('panicked', 'd2.third.9c'),
     third('panicked', 'd2.third.10'),
     duck('thinking', 'd2.third.11'),
     { k: 'set', flag: 'ch1.d2.third_confronted', value: 'yes' },
@@ -1193,7 +1197,7 @@ export const CH1_SEQUENCES: Readonly<Record<Ch1EventId, Sequence>> = {
   rabbit_wrappers_tell: [duck('neutral', 'rw.1'), mom('happy', 'rw.done'), ...RABBIT_TELL],
   // —— 9. 第 3 天 ——
   d3_bed: [duck('annoyed', 'd3.bed')],
-  d3_roommate: [mate('confused', 'd3.roommate.1'), duck('neutral', 'd3.roommate.2')],
+  d3_roommate: [mate('confused', 'd3.roommate.1'), duck('neutral', 'd3.roommate.2'), mate('happy', 'd3.roommate.3'), duck('neutral', 'd3.roommate.4')],
   d3_lady_wait: [woman('d3.lady.wait')],
   d3_olddoor_gone: [duck('thinking', 'd3.olddoor.gone')],
   // 交首饰：猫小姐说出老二、老三各一个秘密，然后离开（作者 2026-12-02）。
