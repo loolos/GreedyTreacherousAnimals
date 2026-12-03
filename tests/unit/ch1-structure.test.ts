@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CH1_SEQUENCE_PARTS, CH1_SEQUENCES } from '../../src/ch1/script';
 import { CH1_TEXT_PARTS_ZH, ch1ZhCN } from '../../src/ch1/text';
+import { CHARACTER_IDS, CHARACTERS } from '../../src/characters';
 
 /** Every .ts/.tsx under src/, except the folders given (path fragments). */
 function sources(skip: readonly string[]): string {
@@ -46,5 +47,14 @@ describe('chapter 1 files fit together', () => {
     const dynamic = /^(ui\.scene|speaker|item)\./;
     const unused = Object.keys(ch1ZhCN).filter((id) => !dynamic.test(id) && !code.includes(`'${id}'`));
     expect(unused).toEqual([]);
+  });
+
+  it('every registered character has a name in the text table and its default expression has a file', () => {
+    const noName = CHARACTER_IDS.filter((c) => !(`speaker.${c}` in ch1ZhCN));
+    expect(noName).toEqual([]);
+    for (const c of CHARACTER_IDS) {
+      const def: { expressions: readonly string[]; defaultExpression?: string } = CHARACTERS[c];
+      expect(def.expressions, c).toContain(def.defaultExpression ?? 'neutral');
+    }
   });
 });

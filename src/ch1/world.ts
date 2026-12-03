@@ -57,12 +57,9 @@ export interface Ch1Map {
   readonly exits: readonly Ch1Exit[];
 }
 
-export type CharacterId =
-  | 'duck_detective' | 'duck_roommate' | 'rabbit_mother' | 'pig_eldest' | 'pig_second' | 'pig_third'
-  | 'wolf' | 'weasel' | 'badger_police'
-  | 'mouse_townsfolk_m' | 'mouse_townsfolk_f' | 'boar_worker' | 'pigeon' | 'cat_lady'
-  /** 猪老爷子（已故）：只在回忆对白里说话。 */
-  | 'pig_father';
+/** Every character with art; registered once in src/characters.ts. */
+export type { CharacterId } from '../characters';
+import type { CharacterId } from '../characters';
 
 export interface NpcPlacement {
   readonly id:

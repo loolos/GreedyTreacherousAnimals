@@ -48,14 +48,12 @@ src/ch1/
 
 **加一个 NPC（已有角色站到新地方）**：`world.ts` 的 `NpcPlacement['id']` 和 `NPCS` 各加一项；`rules.ts` 的 `npcVisible` 决定他哪天出现，`baseNpcEvent` 决定跟他说话触发什么。
 
-**加一个新角色**（目前要动的地方比较多）：
-1. `world.ts` 的 `CharacterId`
-2. `src/assets/resolver.ts`：表情列表、`ASSET_FILES`，有行走图就加进 `SPRITE_CHARACTERS`
-3. `Ch1Map.tsx` 的 `GLYPH`（没美术时显示的 emoji）
-4. 台词表 `speaker.<id>`（中英文）、`script/speakers.ts` 加一个简写
-5. 头像原图放 `art_source/portraits/<id>/`，用 `tools/art/normalize_portraits.py` 处理（配置在 `tools/art/portrait_config.json`）
+**加一个新角色**：
+1. 在 `src/characters.ts` 登记一次：占位 emoji、有哪些头像表情、默认表情、有没有地图行走图。资源路径、地图占位、对话头像都从这里读。
+2. 把图放进 `public/assets/characters/<id>/portraits/<表情>.webp`（行走图在 `sprites/` 下，命名见 `src/characters.ts` 顶部）。头像原图放 `art_source/portraits/<id>/`，用 `tools/art/normalize_portraits.py` 处理（配置在 `tools/art/portrait_config.json`）。
+3. 台词表加 `speaker.<id>`（中英文），`script/speakers.ts` 加一个台词简写。
 
-单元测试会检查每句台词用到的表情都有图。
+单元测试会检查：登记的每个文件都真的存在、每个角色都有名字、每句台词用到的表情都有图。
 
 **加一张地图 / 场景**：
 1. `world.ts`：`Ch1SceneId` 加 id，写字符画（字符含义见 `LEGEND`），在 `CH1_MAPS` 里登记出口；新的地块或物件加进 `Ch1Tile` / `Ch1ObjectKind` 和 `LEGEND`。

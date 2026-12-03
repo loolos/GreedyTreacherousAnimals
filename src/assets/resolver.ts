@@ -4,97 +4,22 @@
  * Anything not listed here is treated as Missing and rendered as a placeholder — never a broken image.
  */
 
-const RABBIT_EXPRESSIONS = [
-  'neutral', 'happy', 'smug', 'suspicious', 'surprised', 'thinking', 'worried',
-  'dismissive', 'snarl', 'furious', 'intimidating', 'scolding', 'sinister',
-] as const;
-const WOLF_EXPRESSIONS = ['menacing', 'fearful', 'wary', 'gleeful', 'stunned', 'nervous', 'furious'] as const;
-const DUCK_EXPRESSIONS = [
-  'neutral', 'smug', 'thinking', 'suspicious', 'surprised', 'annoyed', 'worried', 'happy',
-] as const;
-const PIG_ELDEST_EXPRESSIONS = ['neutral', 'angry', 'sad', 'suspicious', 'shocked'] as const;
-const PIG_SECOND_EXPRESSIONS = ['neutral', 'sly', 'nervous', 'shocked', 'suspicious'] as const;
-const PIG_THIRD_EXPRESSIONS = ['neutral', 'smug', 'angry', 'panicked', 'shocked'] as const;
-/** 猪老爷子（已故）：只在回忆对白里出现。 */
-const PIG_FATHER_EXPRESSIONS = ['neutral', 'smitten', 'uneasy'] as const;
-const BADGER_POLICE_EXPRESSIONS = ['neutral', 'suspicious', 'alert'] as const;
-const WEASEL_EXPRESSIONS = ['neutral', 'angry', 'fearful'] as const;
-const MOUSE_TOWNSFOLK_M_EXPRESSIONS = ['neutral', 'happy', 'surprised', 'nervous', 'suspicious', 'scared'] as const;
-const MOUSE_TOWNSFOLK_F_EXPRESSIONS = ['neutral', 'laughing', 'surprised', 'nervous', 'angry', 'scared'] as const;
-const BOAR_WORKER_EXPRESSIONS = ['neutral', 'laughing', 'surprised', 'nervous', 'angry', 'thinking'] as const;
-const PIGEON_EXPRESSIONS = ['neutral', 'laughing', 'surprised', 'nervous', 'angry', 'thinking'] as const;
-const DUCK_ROOMMATE_EXPRESSIONS = [
-  'neutral', 'happy', 'confused', 'surprised', 'suspicious', 'crying', 'nervous', 'laughing',
-] as const;
-/** 猫小姐：第 3 天交出首饰、开门露面后才显示头像（作者 2026-12-02）；之前对话里只显示剪影 `woman`。 */
-const CAT_LADY_EXPRESSIONS = ['neutral', 'sad', 'smug', 'wary', 'cold'] as const;
+import { CHARACTER_IDS, CHARACTERS, characterDef } from '../characters';
+
 const SPRITE_DIRECTIONS = ['north', 'south', 'west', 'east'] as const;
 export const SPRITE_FRAMES = ['idle', 'step_left', 'step_right'] as const;
 export type SpriteFrame = (typeof SPRITE_FRAMES)[number];
-/** Characters with 4-direction map sprites (docs/CHARACTER_ASSET_SPEC.md). Others fall back to a portrait token. */
-const SPRITE_CHARACTERS = [
-  'rabbit_mother', 'wolf', 'duck_detective', 'duck_roommate', 'pig_eldest', 'pig_second', 'pig_third', 'badger_police', 'weasel',
-  'mouse_townsfolk_m', 'mouse_townsfolk_f', 'boar_worker', 'pigeon',
-] as const;
 
 /** Files that exist under public/ (status Draft in docs/ASSET_INDEX.md). Paths are relative to BASE_URL. */
 export const ASSET_FILES: Readonly<Record<string, string>> = {
+  // Every character's portraits and map sprites, from the registry (src/characters.ts).
   ...Object.fromEntries(
-    RABBIT_EXPRESSIONS.map((e) => [`rabbit_mother.portraits.${e}`, `assets/characters/rabbit_mother/portraits/${e}.webp`]),
+    CHARACTER_IDS.flatMap((c) =>
+      CHARACTERS[c].expressions.map((e) => [`${c}.portraits.${e}`, `assets/characters/${c}/portraits/${e}.webp`]),
+    ),
   ),
   ...Object.fromEntries(
-    WOLF_EXPRESSIONS.map((e) => [`wolf.portraits.${e}`, `assets/characters/wolf/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    DUCK_EXPRESSIONS.map((e) => [
-      `duck_detective.portraits.${e}`,
-      `assets/characters/duck_detective/portraits/${e}.webp`,
-    ]),
-  ),
-  ...Object.fromEntries(
-    BADGER_POLICE_EXPRESSIONS.map((e) => [
-      `badger_police.portraits.${e}`,
-      `assets/characters/badger_police/portraits/${e}.webp`,
-    ]),
-  ),
-  ...Object.fromEntries(
-    MOUSE_TOWNSFOLK_M_EXPRESSIONS.map((e) => [`mouse_townsfolk_m.portraits.${e}`, `assets/characters/mouse_townsfolk_m/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    MOUSE_TOWNSFOLK_F_EXPRESSIONS.map((e) => [`mouse_townsfolk_f.portraits.${e}`, `assets/characters/mouse_townsfolk_f/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    BOAR_WORKER_EXPRESSIONS.map((e) => [`boar_worker.portraits.${e}`, `assets/characters/boar_worker/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    PIGEON_EXPRESSIONS.map((e) => [`pigeon.portraits.${e}`, `assets/characters/pigeon/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    CAT_LADY_EXPRESSIONS.map((e) => [`cat_lady.portraits.${e}`, `assets/characters/cat_lady/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    WEASEL_EXPRESSIONS.map((e) => [`weasel.portraits.${e}`, `assets/characters/weasel/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    PIG_THIRD_EXPRESSIONS.map((e) => [`pig_third.portraits.${e}`, `assets/characters/pig_third/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    PIG_SECOND_EXPRESSIONS.map((e) => [`pig_second.portraits.${e}`, `assets/characters/pig_second/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    PIG_FATHER_EXPRESSIONS.map((e) => [`pig_father.portraits.${e}`, `assets/characters/pig_father/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    PIG_ELDEST_EXPRESSIONS.map((e) => [`pig_eldest.portraits.${e}`, `assets/characters/pig_eldest/portraits/${e}.webp`]),
-  ),
-  ...Object.fromEntries(
-    DUCK_ROOMMATE_EXPRESSIONS.map((e) => [
-      `duck_roommate.portraits.${e}`,
-      `assets/characters/duck_roommate/portraits/${e}.webp`,
-    ]),
-  ),
-  ...Object.fromEntries(
-    SPRITE_CHARACTERS.flatMap((c) =>
+    CHARACTER_IDS.filter((c) => characterDef(c)?.sprites).flatMap((c) =>
       SPRITE_DIRECTIONS.flatMap((d) =>
         SPRITE_FRAMES.map((f) => [`${c}.sprites.${d}_${f}`, `assets/characters/${c}/sprites/${d}_${f}.png`]),
       ),
@@ -122,17 +47,13 @@ export const ASSET_FILES: Readonly<Record<string, string>> = {
 };
 
 /** Default expression used when a requested one is missing. */
-export const DEFAULT_EXPRESSION: Readonly<Record<string, string>> = {
-  rabbit_mother: 'neutral',
-  wolf: 'wary',
-  duck_detective: 'neutral',
-};
+export const DEFAULT_EXPRESSION: Readonly<Record<string, string>> = Object.fromEntries(
+  CHARACTER_IDS.map((c) => [c, characterDef(c)?.defaultExpression ?? 'neutral']),
+);
 
 /** Placeholder glyphs for characters / items without art. */
 export const PLACEHOLDER_GLYPH: Readonly<Record<string, string>> = {
-  rabbit_mother: '🐰',
-  wolf: '🐺',
-  duck_detective: '🦆',
+  ...Object.fromEntries(CHARACTER_IDS.map((c) => [c, CHARACTERS[c].glyph])),
   /** 第一章的神秘小姐：本章不做头像，对话里只显示剪影。 */
   woman: '👤',
   'item.carrot': '🥕',

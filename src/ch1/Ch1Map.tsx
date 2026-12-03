@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { CHARACTERS } from '../characters';
 import { resolvePortrait, resolveSprite, spriteUrls, type SpriteFrame } from '../assets/resolver';
 import type { Dir, Pos } from '../domain/types';
 import { AssetImage } from '../ui/AssetImage';
@@ -69,23 +70,6 @@ const OBJECT_GLYPH: Record<Ch1ObjectKind, string> = {
   housedoor: '🚪',
 };
 
-const GLYPH: Record<CharacterId, string> = {
-  duck_detective: '🦆',
-  duck_roommate: '🦆',
-  rabbit_mother: '🐰',
-  pig_eldest: '🐷',
-  pig_second: '🐷',
-  pig_third: '🐷',
-  wolf: '🐺',
-  weasel: '🦦',
-  badger_police: '🦡',
-  mouse_townsfolk_m: '🐭',
-  mouse_townsfolk_f: '🐭',
-  boar_worker: '🐗',
-  pigeon: '🐦',
-  cat_lady: '🐈‍⬛',
-  pig_father: '🐷',
-};
 
 export function Ch1MapView({ game, tile: T, stage, reserveBottom, camera, stepMs, tapMarker, tapFlash, onTap, brawl, brawlBeat = 0, brawlEvents = [], actors = {}, actorMs = 0 }: Props) {
   // Alternate between two identical animations so every new hit restarts it.
@@ -296,7 +280,7 @@ function Token({
   useEffect(() => {
     for (const url of spriteUrls(character)) new Image().src = url;
   }, [character]);
-  const label = character === 'badger_police' ? t1('speaker.badger_police') : t1(`speaker.${character}`);
+  const label = t1(`speaker.${character}`);
   const style: CSSProperties = {
     width: T,
     height: T,
@@ -325,7 +309,7 @@ function Token({
       <div className="token-shadow" />
       <div className="token-dir" />
       <div className="token-face">
-        <AssetImage urls={p.urls} alt={label} fallback={<span className="glyph-fallback">{GLYPH[character]}</span>} />
+        <AssetImage urls={p.urls} alt={label} fallback={<span className="glyph-fallback">{CHARACTERS[character].glyph}</span>} />
       </div>
       {badge}
     </div>
