@@ -34,7 +34,7 @@ export const EN_DAY1: Record<keyof typeof ZH_DAY1, string> = {
   'street.debt.6': '(Her stare is scarier than a wolf’s.)',
   'street.offer.1': 'Oh, wait a moment. Money’s a little tight right now, isn’t it, dear?',
   'street.offer.2': '…What do you want?',
-  'street.offer.3': 'Would you run a little errand for Auntie? A regular of mine ordered some goods. Just drop them at “the usual spot” — end of the south alley, behind the old mill.',
+  'street.offer.3': 'Would you run a little errand for Auntie? A regular of mine ordered some of Auntie’s carrots. One bite, dear, and all your troubles float away and the world goes all pretty colors. Just drop them at “the usual spot” — end of the south alley, behind the old mill.',
   'street.offer.4': 'Just three little rules, sweetie: don’t open it, don’t let the patrol see you, and bring back every last acorn. Break one, and Auntie will have to sew that pretty beak shut herself. All right, dear?',
   'street.offer.5': 'Do that, and Auntie will give you twenty acorns. How’s that?',
   'street.offer.accept': 'Take it',
