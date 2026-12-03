@@ -3,6 +3,7 @@
  * 鸭子做一件事，对手们再各做一件事。没有随机数：同样的走法每次结果相同。
  */
 import { DIR_DELTA, addPos, dirBetween, posEq, type Dir, type Pos } from '../domain/types';
+import { gridWalkable } from '../engine/grid';
 import { CH1_MAPS, CH1_WALKABLE, type Ch1SceneId } from './world';
 
 export type FoeKind = 'wolf' | 'weasel';
@@ -121,8 +122,7 @@ const inArena = (a: Arena, p: Pos) => p.x >= a.x0 && p.x <= a.x1 && p.y >= a.y0 
 export function floor(a: Arena, p: Pos): boolean {
   if (!inArena(a, p)) return false;
   const map = CH1_MAPS[a.scene];
-  const t = map.tiles[p.y]?.[p.x];
-  return t !== undefined && CH1_WALKABLE[t] && !map.objects.some((o) => posEq(o.pos, p)) && !map.exits.some((e) => posEq(e.pos, p));
+  return gridWalkable(map, CH1_WALKABLE, p) && !map.exits.some((e) => posEq(e.pos, p));
 }
 
 const foeAt = (b: BrawlState, p: Pos) => activeFoes(b).find((f) => posEq(f.pos, p));

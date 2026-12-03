@@ -3,6 +3,8 @@
  * 地图字符见 LEGEND；每个字符一格。剧本见 docs/CH1_OPENING_SCRIPT.md。
  */
 import type { Dir, Pos } from '../domain/types';
+import { parseGridMap, type GridExit, type GridMap, type GridObject, type LegendEntry } from '../engine/grid';
+import type { PatrolDef as EnginePatrolDef } from '../engine/patrols';
 
 /** `street` is the whole town (the hub); `thatched` is the 猪家宅地 with all three brothers' houses. */
 /** `study`: 老三砖头屋的书房（第 2 天夜里潜入，老三会进来）。 */
@@ -34,28 +36,11 @@ export type Ch1ObjectKind =
   /** 剧情里没安排进去的人家的门（镇东头的小楼、猪老大的茅草屋）：白天不请不进，夜里「我可不是小偷」。 */
   | 'housedoor';
 
-export interface Ch1Object {
-  readonly id: string;
-  readonly kind: Ch1ObjectKind;
-  readonly pos: Pos;
-}
+export type Ch1Object = GridObject<Ch1ObjectKind>;
 
-export interface Ch1Exit {
-  readonly id: string;
-  readonly pos: Pos;
-  readonly to: Ch1SceneId | null;
-  readonly arrive: Pos;
-  readonly arriveFacing: Dir;
-}
+export type Ch1Exit = GridExit<Ch1SceneId>;
 
-export interface Ch1Map {
-  readonly id: Ch1SceneId;
-  readonly width: number;
-  readonly height: number;
-  readonly tiles: readonly (readonly Ch1Tile[])[];
-  readonly objects: readonly Ch1Object[];
-  readonly exits: readonly Ch1Exit[];
-}
+export type Ch1Map = GridMap<Ch1Tile, Ch1ObjectKind, Ch1SceneId>;
 
 /** Every character with art; registered once in src/characters.ts. */
 export type { CharacterId } from '../characters';
@@ -80,25 +65,10 @@ export interface NpcPlacement {
   readonly facing: Dir;
 }
 
-export interface PatrolDef {
-  readonly id: string;
-  /** Ping-pong route between consecutive waypoints (straight lines). */
-  readonly waypoints: readonly Pos[];
-  /** Who walks it (default: a badger policeman). */
-  readonly character?: CharacterId;
-  /** Walked once, start to end; at the end the walker goes indoors and is gone. */
-  readonly once?: true;
-  /**
-   * Nervous walker (老三 on the night of day 2): every attempt draws a new seed, which picks how far west
-   * the detour goes and where he stops, hesitates and glances back or to the side (rules.jitteryRoute).
-   * The first two waypoints are fixed; the third's x is the farthest point west of the detour.
-   */
-  readonly jittery?: true;
-  /** Turns before the walker shows up (老三 coming into the study after the duck); then the route as usual. */
-  readonly enterAt?: number;
-}
+/** A patrol route (see src/engine/patrols.ts); walked by a badger policeman unless `character` says otherwise. */
+export type PatrolDef = EnginePatrolDef<CharacterId>;
 
-const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: true }> = {
+const LEGEND: Record<string, LegendEntry<Ch1Tile, Ch1ObjectKind>> = {
   '.': { tile: 'grass' },
   '*': { tile: 'flowers' },
   '=': { tile: 'path' },
@@ -144,32 +114,7 @@ const LEGEND: Record<string, { tile: Ch1Tile; object?: Ch1ObjectKind; exit?: tru
   D: { tile: 'floor', exit: true },
 };
 
-function parse(id: Ch1SceneId, rows: readonly string[], exits: readonly Ch1Exit[]): Ch1Map {
-  const width = rows[0]!.length;
-  const tiles: Ch1Tile[][] = [];
-  const objects: Ch1Object[] = [];
-  const counters: Partial<Record<Ch1ObjectKind, number>> = {};
-  rows.forEach((row, y) => {
-    if (row.length !== width) throw new Error(`map ${id}: row ${y} has width ${row.length}, expected ${width}`);
-    tiles.push(
-      [...row].map((ch, x) => {
-        const def = LEGEND[ch];
-        if (!def) throw new Error(`map ${id}: unknown tile '${ch}' at ${x},${y}`);
-        if (def.object) {
-          const n = (counters[def.object] ?? 0) + 1;
-          counters[def.object] = n;
-          objects.push({ id: `${def.object}_${n}`, kind: def.object, pos: { x, y } });
-        }
-        return def.tile;
-      }),
-    );
-  });
-  for (const e of exits) {
-    const ch = rows[e.pos.y]?.[e.pos.x];
-    if (ch !== 'E' && ch !== 'D') throw new Error(`map ${id}: exit ${e.id} is not on an exit tile`);
-  }
-  return { id, width, height: rows.length, tiles, objects, exits };
-}
+const parse = (id: Ch1SceneId, rows: readonly string[], exits: readonly Ch1Exit[]): Ch1Map => parseGridMap(id, rows, exits, LEGEND);
 
 /*
  * 鸭子家（兼事务所）。B 床，K 书桌（账单），R 冰箱，L 墙上的执照，D 门。

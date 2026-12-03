@@ -1,25 +1,24 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import { WORLD } from '../content/maps/world';
 import { newGame, type GameState } from '../domain/state';
 import { browserStorage, clearSave, loadGame } from '../persistence/save';
-import { Ch1Screen } from '../ch1/Ch1Screen';
-import { newCh1Game, type Ch1State } from '../ch1/rules';
-import { clearCh1, loadCh1, markPrologueDone, prologueDone } from '../ch1/save';
+import { CHAPTERS, chapterByNumber, type Chapter, type ChapterScreenProps, type ChapterStartMode } from '../chapters';
 import { GameScreen } from './GameScreen';
-import { StartScreen } from './StartScreen';
+import { StartScreen, type ChapterButton } from './StartScreen';
 import { useLang } from '../i18n/lang';
 
 type Screen =
   | { kind: 'start' }
   | { kind: 'game'; state: GameState; run: number }
-  | { kind: 'ch1'; state: Ch1State; run: number };
+  | { kind: 'chapter'; render: (p: ChapterScreenProps) => ReactElement; chapter: Chapter; run: number };
 
-/** `?chapter=1` jumps straight into chapter 1 (for development and tests). */
-const wantsChapter1 = (): boolean => {
+/** `?chapter=N` jumps straight into chapter N (for development and tests). */
+const devChapter = (): Chapter | undefined => {
   try {
-    return new URLSearchParams(globalThis.location?.search ?? '').get('chapter') === '1';
+    const n = Number(new URLSearchParams(globalThis.location?.search ?? '').get('chapter'));
+    return Number.isInteger(n) && n > 0 ? chapterByNumber(n) : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 };
 
@@ -33,16 +32,15 @@ export function App() {
     return r;
   });
   const [run, setRun] = useState(0);
-  const [screen, setScreen] = useState<Screen>(() =>
-    wantsChapter1() ? { kind: 'ch1', state: loadCh1(storage) ?? newCh1Game(), run: 0 } : { kind: 'start' },
-  );
+  const [screen, setScreen] = useState<Screen>(() => {
+    const dev = devChapter();
+    return dev ? { kind: 'chapter', chapter: dev, render: dev.start(storage, 'dev'), run: 0 } : { kind: 'start' };
+  });
 
   // A save that already reached the ending has nothing left to continue:
   // the start screen then offers only 「开始」.
   const canContinue = boot.status === 'ok' && boot.state.act !== 'done';
-  const ch1Unlocked = prologueDone(storage) || (boot.status === 'ok' && boot.state.act === 'done') || loadCh1(storage) !== null;
-  const ch1Saved = loadCh1(storage);
-  const ch1InProgress = !!ch1Saved && !ch1Saved.ended;
+  const prologueEnded = boot.status === 'ok' && boot.state.act === 'done';
 
   const startNew = () => {
     clearSave(storage);
@@ -50,47 +48,46 @@ export function App() {
     setScreen({ kind: 'game', state: newGame(WORLD), run: run + 1 });
   };
 
-  /** Continue chapter 1 if there is an unfinished save, otherwise start it fresh. */
-  const enterChapter1 = (fresh = false) => {
-    markPrologueDone(storage);
-    const saved = fresh ? null : loadCh1(storage);
-    const state = saved && !saved.ended ? saved : newCh1Game();
-    if (!saved || saved.ended || fresh) clearCh1(storage);
+  /** Continue a chapter if there is an unfinished save, otherwise start it fresh (or start over). */
+  const enterChapter = (chapter: Chapter, mode: ChapterStartMode = 'continue') => {
+    const render = chapter.start(storage, mode);
     setRun((n) => n + 1);
-    setScreen({ kind: 'ch1', state, run: run + 1 });
+    setScreen({ kind: 'chapter', chapter, render, run: run + 1 });
   };
 
   if (screen.kind === 'start') {
+    const chapters: ChapterButton[] = CHAPTERS.filter((c) => c.unlocked(storage, { prologueEnded })).map((c) => {
+      const inProgress = c.inProgress(storage);
+      return {
+        number: c.number,
+        label: inProgress ? c.labels.continue : c.labels.enter,
+        onEnter: () => enterChapter(c),
+        fresh: inProgress ? { label: c.labels.fresh, onFresh: () => enterChapter(c, 'fresh') } : undefined,
+      };
+    });
     return (
       <StartScreen
         canContinue={canContinue}
         notice={boot.status === 'corrupt'}
         onNew={startNew}
         onContinue={() => canContinue && boot.status === 'ok' && setScreen({ kind: 'game', state: boot.state, run })}
-        onChapter1={ch1Unlocked ? () => enterChapter1() : undefined}
-        ch1InProgress={ch1InProgress}
-        onChapter1Fresh={ch1Unlocked && ch1InProgress ? () => enterChapter1(true) : undefined}
+        chapters={chapters}
       />
     );
   }
-  if (screen.kind === 'ch1') {
-    return (
-      <Ch1Screen
-        key={screen.run}
-        initial={screen.state}
-        storage={storage}
-        onRestart={() => enterChapter1(true)}
-        onTitle={() => setScreen({ kind: 'start' })}
-      />
-    );
+  if (screen.kind === 'chapter') {
+    const Render = screen.render;
+    const chapter = screen.chapter;
+    return <Render key={screen.run} onRestart={() => enterChapter(chapter, 'fresh')} onTitle={() => setScreen({ kind: 'start' })} />;
   }
+  const first = CHAPTERS[0];
   return (
     <GameScreen
       key={screen.run}
       initial={screen.state}
       storage={storage}
       onRestart={startNew}
-      onChapter1={() => enterChapter1()}
+      onChapter1={first ? () => enterChapter(first) : undefined}
     />
   );
 }

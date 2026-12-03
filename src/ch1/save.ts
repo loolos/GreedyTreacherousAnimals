@@ -1,12 +1,11 @@
 import type { KeyValueStorage } from '../persistence/save';
+import { readKey, removeKey, writeKey } from '../engine/storage';
 import { CH1_MAPS, type Ch1SceneId } from './world';
 import { tileWalkable, type Ch1State } from './rules';
 import type { Dir } from '../domain/types';
 import { BRAWL_ITEMS } from './brawl';
 
 export const CH1_SAVE_KEY = 'gta.ch1.save';
-/** Set once the prologue ending has been reached; unlocks 「第一章」 on the start screen. */
-export const PROLOGUE_DONE_KEY = 'gta.progress.prologue_done';
 /** 2: the town became one big map (2026-12-02); saves from the old small maps start over at home. */
 const VERSION = 2;
 
@@ -51,41 +50,13 @@ export function deserializeCh1(raw: string | null): Ch1State | null {
 }
 
 export function loadCh1(storage: KeyValueStorage): Ch1State | null {
-  try {
-    return deserializeCh1(storage.getItem(CH1_SAVE_KEY));
-  } catch {
-    return null;
-  }
+  return deserializeCh1(readKey(storage, CH1_SAVE_KEY));
 }
 
 export function saveCh1(storage: KeyValueStorage, s: Ch1State): void {
-  try {
-    storage.setItem(CH1_SAVE_KEY, serializeCh1(s));
-  } catch {
-    /* storage unavailable */
-  }
+  writeKey(storage, CH1_SAVE_KEY, serializeCh1(s));
 }
 
 export function clearCh1(storage: KeyValueStorage): void {
-  try {
-    storage.removeItem(CH1_SAVE_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
-export function prologueDone(storage: KeyValueStorage): boolean {
-  try {
-    return storage.getItem(PROLOGUE_DONE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-export function markPrologueDone(storage: KeyValueStorage): void {
-  try {
-    storage.setItem(PROLOGUE_DONE_KEY, '1');
-  } catch {
-    /* ignore */
-  }
+  removeKey(storage, CH1_SAVE_KEY);
 }

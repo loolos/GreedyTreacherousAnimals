@@ -1,9 +1,9 @@
 import { resolveAsset } from '../assets/resolver';
-import { t } from '../content/text';
+import { t, type TextId } from '../content/text';
 import { useMusicCue } from '../audio/useMusic';
 import { MusicToggle } from './MusicToggle';
 import { LangToggle } from './LangToggle';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ImageViewer } from './ImageViewer';
 
 interface Props {
@@ -11,18 +11,24 @@ interface Props {
   readonly notice: boolean;
   readonly onNew: () => void;
   readonly onContinue: () => void;
-  /** Shown once the prologue has been finished (or a chapter-1 save exists). */
-  readonly onChapter1?: (() => void) | undefined;
-  /** A chapter-1 save is mid-way: the button continues it, and a second one starts over. */
-  readonly ch1InProgress?: boolean;
-  readonly onChapter1Fresh?: (() => void) | undefined;
+  /** Unlocked chapters, in order (see src/chapters.ts). */
+  readonly chapters?: readonly ChapterButton[];
+}
+
+export interface ChapterButton {
+  readonly number: number;
+  /** 「第一章 · …」, or 「继续第一章」 when a save is mid-way. */
+  readonly label: TextId;
+  readonly onEnter: () => void;
+  /** A save is mid-way: a second button starts the chapter over. */
+  readonly fresh?: { readonly label: TextId; readonly onFresh: () => void } | undefined;
 }
 
 /**
  * Only 「小兔子乖乖」 and the buttons — the real title is revealed at the end of the prologue.
  * Storybook cover full-bleed behind; title sits in the empty sky (desktop) or above the cottage (portrait).
  */
-export function StartScreen({ canContinue, notice, onNew, onContinue, onChapter1, ch1InProgress, onChapter1Fresh }: Props) {
+export function StartScreen({ canContinue, notice, onNew, onContinue, chapters = [] }: Props) {
   const cover = resolveAsset('cover.fairytale');
   useMusicCue('01');
   const [viewing, setViewing] = useState(false);
@@ -49,16 +55,18 @@ export function StartScreen({ canContinue, notice, onNew, onContinue, onChapter1
           <button className={`btn${canContinue ? ' btn-ghost' : ''}`} data-testid="btn-new" onClick={onNew}>
             {t('ui.start.new')}
           </button>
-          {onChapter1 && (
-            <button className="btn btn-ghost" data-testid="btn-chapter1" onClick={onChapter1}>
-              {t(ch1InProgress ? 'ui.start.chapter1_continue' : 'ui.start.chapter1')}
-            </button>
-          )}
-          {onChapter1Fresh && (
-            <button className="btn btn-ghost" data-testid="btn-chapter1-fresh" onClick={onChapter1Fresh}>
-              {t('ui.start.chapter1_new')}
-            </button>
-          )}
+          {chapters.map((c) => (
+            <Fragment key={c.number}>
+              <button className="btn btn-ghost" data-testid={`btn-chapter${c.number}`} onClick={c.onEnter}>
+                {t(c.label)}
+              </button>
+              {c.fresh && (
+                <button className="btn btn-ghost" data-testid={`btn-chapter${c.number}-fresh`} onClick={c.fresh.onFresh}>
+                  {t(c.fresh.label)}
+                </button>
+              )}
+            </Fragment>
+          ))}
         </div>
         {notice && (
           <p className="start-notice" role="status" data-testid="corrupt-notice">

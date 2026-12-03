@@ -2,6 +2,8 @@
  * 第一章试玩段的纯规则（无 React / DOM）：移动、出口、交互、自动触发、剧情效果和回合制潜行。
  */
 import { DIR_DELTA, addPos, dirBetween, posEq } from '../domain/types';
+import { findGridPath, gridWalkable, isAdjacent } from '../engine/grid';
+import { patrolPositions, visionTiles as engineVision, type PatrolView } from '../engine/patrols';
 import type { Dir, Pos } from '../domain/types';
 import type { Ch1EventId, FlagKey, ItemId, JobState, Step } from './script';
 import { DEBT } from './script';
@@ -22,7 +24,6 @@ import {
   type Ch1SceneId,
   type CharacterId,
   type NpcPlacement,
-  type PatrolDef,
 } from './world';
 
 export interface Ch1State {
@@ -204,135 +205,23 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
 export const npcsIn = (s: Ch1State): NpcPlacement[] =>
   NPCS.filter((n) => n.scene === s.scene && npcVisible(n, s));
 
-/** Expanded ping-pong route: w0 → … → w1 → … back (endpoints not repeated). */
-export function patrolRoute(def: PatrolDef): Pos[] {
-  const out: Pos[] = [];
-  const pts = def.waypoints;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i]!;
-    const b = pts[i + 1]!;
-    const n = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
-    const sx = Math.sign(b.x - a.x);
-    const sy = Math.sign(b.y - a.y);
-    for (let k = 0; k < n; k++) out.push({ x: a.x + sx * k, y: a.y + sy * k });
-  }
-  out.push(pts[pts.length - 1]!);
-  if (def.once) return out;
-  const back = out.slice(1, -1).reverse();
-  return [...out, ...back];
-}
+export { patrolRoute, jitteryRoute, type PatrolView } from '../engine/patrols';
 
 /** The seed of the current night tail (redrawn on every attempt by the controller; 0 when unset). */
 export const tailSeed = (s: Ch1State): number => Number(s.flags['ch1.d2.tail_seed'] ?? '0') || 0;
-
-/** Small deterministic PRNG (mulberry32), so a seed always replays the same walk. */
-function prng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const TURN_LEFT: Readonly<Record<Dir, Dir>> = { up: 'left', left: 'down', down: 'right', right: 'up' };
-const REVERSE: Readonly<Record<Dir, Dir>> = { up: 'down', down: 'up', left: 'right', right: 'left' };
-
-interface PatrolStep {
-  readonly pos: Pos;
-  readonly facing: Dir;
-}
-
-/**
- * 老三 sneaking to the rental (作者 2026-12-02: 步伐更随机、不好预测). From the seed: how far west the detour
- * goes (±1 around the drawn waypoint), and at each tile a chance to dawdle, or to stop and then glance back
- * or to one side for 1–2 turns. A glance always follows a one-turn stop, so a watchful player gets a tell.
- * No glances on the first two tiles, where the duck comes through the gate right behind him.
- * One entry per turn; after the last he is indoors.
- */
-export function jitteryRoute(def: PatrolDef, seed: number): PatrolStep[] {
-  const rnd = prng(seed * 2654435761 + 1);
-  const [w0, w1, w2, ...rest] = def.waypoints;
-  const shift = Math.floor(rnd() * 4) - 2; // -2..1
-  const turnX = w2!.x + shift;
-  const waypoints = [w0!, w1!, { x: turnX, y: w2!.y }, ...rest.map((w, i) => (i === 0 ? { x: turnX, y: w.y } : w))];
-  const path = patrolRoute({ id: def.id, waypoints, once: true });
-  const out: PatrolStep[] = [];
-  for (let i = 0; i < path.length - 1; i++) {
-    const pos = path[i]!;
-    const fwd = dirBetween(pos, path[i + 1]!);
-    out.push({ pos, facing: fwd });
-    if (i < 2) continue;
-    const r = rnd();
-    const n = 1 + Math.floor(rnd() * 2);
-    if (r < 0.2) {
-      for (let k = 0; k < n; k++) out.push({ pos, facing: fwd });
-    } else if (r < 0.45) {
-      out.push({ pos, facing: fwd });
-      const side = rnd();
-      const look = side < 0.5 ? REVERSE[fwd] : side < 0.75 ? TURN_LEFT[fwd] : REVERSE[TURN_LEFT[fwd]];
-      for (let k = 0; k < n; k++) out.push({ pos, facing: look });
-    }
-  }
-  return out;
-}
-
-const jitteryCache = new Map<string, PatrolStep[]>();
-function jitteryAt(def: PatrolDef, seed: number): PatrolStep[] {
-  const key = `${def.id}:${seed}`;
-  let r = jitteryCache.get(key);
-  if (!r) {
-    r = jitteryRoute(def, seed);
-    if (jitteryCache.size > 64) jitteryCache.clear();
-    jitteryCache.set(key, r);
-  }
-  return r;
-}
-
-const ROUTES = new Map([...ALLEY_PATROLS, ...NIGHT_PATROLS, ...YARD_PATROLS, ...STUDY_PATROLS].map((p) => [p.id, patrolRoute(p)]));
-
-export interface PatrolView {
-  readonly id: string;
-  readonly pos: Pos;
-  readonly facing: Dir;
-  readonly character: CharacterId;
-}
 
 /**
  * Patrols in a scene at a turn. The street (老三 tailed to the rental) and the pigs' yard (老三 pacing,
  * after the eavesdrop) only have them on the night of day 2 (`night`).
  */
-export function patrolsAt(scene: Ch1SceneId, tick: number, night = false, seed = 0): PatrolView[] {
+export function patrolsAt(scene: Ch1SceneId, tick: number, night = false, seed = 0): PatrolView<CharacterId>[] {
   const defs =
     scene === 'alley' ? ALLEY_PATROLS : !night ? [] : scene === 'street' ? NIGHT_PATROLS : scene === 'thatched' ? YARD_PATROLS : scene === 'study' ? STUDY_PATROLS : [];
-  return defs.flatMap((def) => {
-    const route = ROUTES.get(def.id)!;
-    const character = def.character ?? 'badger_police';
-    if (def.jittery) {
-      const step = jitteryAt(def, seed)[tick];
-      return step ? [{ id: def.id, pos: step.pos, facing: step.facing, character }] : [];
-    }
-    if (def.enterAt) {
-      if (tick < def.enterAt) return [];
-      tick -= def.enterAt;
-    }
-    if (def.once) {
-      // Gone indoors once the end of the route is reached.
-      if (tick >= route.length - 1) return [];
-      const pos = route[tick]!;
-      return [{ id: def.id, pos, facing: dirBetween(pos, route[tick + 1]!), character }];
-    }
-    const i = ((tick % route.length) + route.length) % route.length;
-    const pos = route[i]!;
-    const next = route[(i + 1) % route.length]!;
-    return [{ id: def.id, pos, facing: dirBetween(pos, next), character }];
-  });
+  return patrolPositions(defs, tick, 'badger_police', seed);
 }
 
 /** The patrols around the player right now. */
-export const patrolsOf = (s: Ch1State): PatrolView[] =>
+export const patrolsOf = (s: Ch1State): PatrolView<CharacterId>[] =>
   patrolsAt(
     s.scene,
     s.tick,
@@ -347,16 +236,7 @@ export const reseedTail = (s: Ch1State, rand: () => number = Math.random): Ch1St
     : s;
 
 /** Tiles a patrol can see: straight ahead, up to VISION_RANGE, stopped by anything not walkable. */
-export function visionTiles(map: Ch1Map, p: PatrolView): Pos[] {
-  const out: Pos[] = [];
-  let cur = p.pos;
-  for (let i = 0; i < VISION_RANGE; i++) {
-    cur = addPos(cur, DIR_DELTA[p.facing]);
-    if (!tileWalkable(map, cur)) break;
-    out.push(cur);
-  }
-  return out;
-}
+export const visionTiles = (map: Ch1Map, p: PatrolView): Pos[] => engineVision(p, VISION_RANGE, (q) => tileWalkable(map, q));
 
 export const stealthActive = (s: Ch1State): boolean =>
   (s.scene === 'alley' && carryingGoods(s)) || (s.scene === 'street' && nightStealth(s)) ||
@@ -372,10 +252,7 @@ export function isCaught(s: Ch1State): boolean {
 
 // —— grid ——
 
-export const tileWalkable = (map: Ch1Map, p: Pos): boolean => {
-  const t = map.tiles[p.y]?.[p.x];
-  return t !== undefined && CH1_WALKABLE[t] && !map.objects.some((o) => posEq(o.pos, p));
-};
+export const tileWalkable = (map: Ch1Map, p: Pos): boolean => gridWalkable(map, CH1_WALKABLE, p);
 
 /** Positions occupied by NPCs and patrols in the current scene. */
 export function blockers(s: Ch1State): Pos[] {
@@ -386,8 +263,6 @@ export function walkable(s: Ch1State, p: Pos): boolean {
   const map = CH1_MAPS[s.scene];
   return tileWalkable(map, p) && !blockers(s).some((b) => posEq(b, p));
 }
-
-const isAdjacent = (a: Pos, b: Pos) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1;
 
 /** Where an interaction target stands (NPC id or object id). */
 export function targetPos(s: Ch1State, target: string): Pos | null {
@@ -831,35 +706,7 @@ export function currentHint(s: Ch1State): Ch1HintId | null {
 /** BFS path (excluding start, including goal) over walkable tiles; null if unreachable. */
 export function findCh1Path(s: Ch1State, goal: Pos, toAdjacent = false): Pos[] | null {
   const map = CH1_MAPS[s.scene];
-  const isGoal = (p: Pos) => (toAdjacent ? isAdjacent(p, goal) : posEq(p, goal));
-  if (isGoal(s.pos)) return [];
-  const exitAt = (p: Pos) => map.exits.some((e) => posEq(e.pos, p));
-  const open = (p: Pos) => walkable(s, p) || exitAt(p);
-  if (!toAdjacent && !open(goal)) return null;
-  const key = (p: Pos) => `${p.x},${p.y}`;
-  const prev = new Map<string, Pos | null>([[key(s.pos), null]]);
-  const queue: Pos[] = [s.pos];
-  while (queue.length) {
-    const cur = queue.shift()!;
-    for (const d of Object.values(DIR_DELTA)) {
-      const n = addPos(cur, d);
-      if (prev.has(key(n)) || !open(n)) continue;
-      // Only the goal may be an exit tile (never path through one).
-      if (exitAt(n) && !(isGoal(n) && !toAdjacent)) continue;
-      prev.set(key(n), cur);
-      if (isGoal(n)) {
-        const path: Pos[] = [];
-        let p: Pos | null = n;
-        while (p && !posEq(p, s.pos)) {
-          path.unshift(p);
-          p = prev.get(key(p)) ?? null;
-        }
-        return path;
-      }
-      queue.push(n);
-    }
-  }
-  return null;
+  return findGridPath(s.pos, goal, (p) => walkable(s, p), (p) => map.exits.some((e) => posEq(e.pos, p)), toAdjacent);
 }
 
 /** 侦探笔记：按拿到线索的先后顺序，把已收集的线索汇总起来。 */
