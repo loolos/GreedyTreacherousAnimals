@@ -12,7 +12,7 @@ export const EN_GREY: Record<keyof typeof ZH_GREY, string> = {
   'loot.teapot.3': '(Barnaby priced this teapot at one acorn. He has no idea what’s in it.)',
   'loot.teapot.take': 'Pocket them',
   'loot.teapot.leave': 'Put them back',
-  'loot.teapot.take.1': '(The heirlooms are Barnaby’s business. The acorns are my expenses. This entry isn’t in his ledger.)',
+  'loot.teapot.take.1': '(The old man’s heirlooms, and this potful of acorns is one of them. Barnaby priced it at one acorn. I’ll take it at his price… no, at a detective’s price. That entry isn’t in his ledger.)',
   'loot.teapot.leave.1': '(A detective is here for clues, not for a family’s rainy-day money. …Probably.)',
   'loot.teapot.toast': 'Pocketed the acorns in the teapot (+12 acorns)',
   'loot.teapot.again': '(The teapot is lighter now. Wonder when Barnaby will notice.)',

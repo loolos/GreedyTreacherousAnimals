@@ -91,6 +91,10 @@ export const NIGHT_SEQUENCES = {
   wood_relics: [
     nar('wood.relics.1'),
     duck('neutral', 'wood.relics.2'),
+    // 老二还没对完的旧账：满页「押」字，给尾声老二对完账埋伏笔（作者 2026-12-03）。
+    nar('wood.relics.3'),
+    nar('wood.relics.4'),
+    duck('thinking', 'wood.relics.5'),
     nar('loot.teapot.1'),
     nar('loot.teapot.2'),
     duck('thinking', 'loot.teapot.3'),

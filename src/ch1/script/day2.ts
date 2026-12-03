@@ -198,6 +198,9 @@ export const DAY2_SEQUENCES = {
     woman('d2.night.win.14'),
     woman('d2.night.win.15'),
     woman('d2.night.win.16'),
+    // 她知道老二正在搬遗物、对老爷子的旧账（呼应尾声老二对完账才知道老爷子欠了一屁股债，作者 2026-12-03）。
+    woman('d2.night.win.16d'),
+    woman('d2.night.win.16e'),
     duck('suspicious', 'd2.night.win.17'),
     woman('d2.night.win.18'),
     woman('d2.night.win.19'),

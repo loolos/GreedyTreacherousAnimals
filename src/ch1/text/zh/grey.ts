@@ -10,7 +10,7 @@ export const ZH_GREY = {
   'loot.teapot.3': '（老二给这茶壶标了一个橡果。他压根不知道里头有什么。）',
   'loot.teapot.take': '揣进兜里',
   'loot.teapot.leave': '放回去',
-  'loot.teapot.take.1': '（遗物是老二的买卖，橡果算我的办案经费。这一笔，他的账本上可没有。）',
+  'loot.teapot.take.1': '（老爷子的遗物，这一壶橡果也算一件。老二标价一个橡果，我就按他的价……不，按侦探的价，收下了。他的账本上可没有这一笔。）',
   'loot.teapot.leave.1': '（侦探是来找线索的，不是来掏人家压箱底的。……大概吧。）',
   'loot.teapot.toast': '顺走了茶壶里的橡果（+12 橡果）',
   'loot.teapot.again': '（茶壶轻了。老二哪天才会发现呢。）',
