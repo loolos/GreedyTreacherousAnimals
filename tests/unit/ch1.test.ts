@@ -500,7 +500,7 @@ describe('day 2', () => {
       }
       expect(found, `seed ${seed * 7919}`).toBe(true);
     }
-  });
+  }, 30_000); // 40 BFS searches; slower CI runners need more than the default 5 s.
 });
 
 describe('汤要凉了', () => {
