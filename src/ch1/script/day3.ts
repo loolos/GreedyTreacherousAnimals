@@ -315,6 +315,8 @@ export const DAY3_SEQUENCES = {
     father('uneasy', 'conf.fb.2'),
     third('neutral', 'conf.fb.3'),
     father('neutral', 'conf.fb.4'),
+    // 动物农场彩蛋（作者 2026-12-04）：老爷子当年是被赶出动物农场的管事猪。
+    father('neutral', 'conf.fb.4b'),
     father('uneasy', 'conf.fb.5'),
     third('shocked', 'conf.fb.6'),
     nar('conf.fb.7'),
