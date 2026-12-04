@@ -173,6 +173,7 @@ export const EN_DAY2: Record<keyof typeof ZH_DAY2, string> = {
   'side.dinner.done.1': 'There he is, there he is, the old fool. Thank you, dear.',
   'side.dinner.done.2': 'You’re looking into the Hogg business, aren’t you? Let me tell you: that house on North Street, old Mr. Hogg rented it last year. Picked the priciest one on the street.',
   'side.dinner.done.3': 'Sometimes he’d go over at night and not be back till nearly dawn. What does an old fellow want with a house that big?',
+  'side.dinner.done.3b': 'Mind you, when he first turned up in town, all he had was one suitcase. Said he’d run off some farm, trouser legs torn to ribbons by dogs. Ever since, if a dog so much as barked in a yard, he’d go the long way round.',
   'side.dinner.done.4': 'Now that Percy is a devoted boy. Brought his father medicine every evening.',
   'side.dinner.again': 'The old man’s finally eating on time. And that business about the North Street house, don’t go telling people you heard it from me.',
   'side.dinner.house.toast': 'Clue: old Mr. Hogg rented the house on North Street and sometimes went there at night',

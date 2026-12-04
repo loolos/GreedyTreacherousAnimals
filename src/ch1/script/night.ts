@@ -168,6 +168,9 @@ export const NIGHT_SEQUENCES = {
   house_night: [duck('annoyed', 'house.night')],
   // 顺手牵羊（作者 2026-12-03）：书柜后头老三攒的一袋橡果，缝着「给妈妈修坟」。
   study_shelf: [
+    // 动物农场彩蛋（作者 2026-12-04）：风车图纸。
+    nar('study.shelf.mill'),
+    duck('thinking', 'study.shelf.mill.2'),
     nar('loot.purse.1'),
     duck('thinking', 'loot.purse.2'),
     {

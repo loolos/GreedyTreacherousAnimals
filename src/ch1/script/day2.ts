@@ -331,6 +331,8 @@ export const DAY2_SEQUENCES = {
     },
     mouseF('neutral', 'side.dinner.done.2'),
     mouseF('nervous', 'side.dinner.done.3'),
+    // 动物农场彩蛋（作者 2026-12-04）：老爷子当年是被狗撵出农场的。
+    mouseF('neutral', 'side.dinner.done.3b'),
     mouseF('neutral', 'side.dinner.done.4'),
     { k: 'set', flag: 'side.dinner', value: 'done' },
     { k: 'set', flag: 'ch1.clue.lady_detail', value: 'yes' },
