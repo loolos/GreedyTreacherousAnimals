@@ -27,3 +27,7 @@ export const SECOND_BRIBE = 20;
 export const EARRING_PRICE = 10;
 /** 田鼠大叔的「茶钱」，大婶的谢礼也是这个数。 */
 export const MOUSE_TIP = 5;
+/** 尾声里借给田鼠大叔堵窟窿的橡果（作者 2026-12-16）。 */
+export const MOUSE_LOAN = 5;
+/** 室友学坏的门槛：这一章干了几件灰事（作者 2026-12-16）。 */
+export const GREY_ROOMMATE = 3;

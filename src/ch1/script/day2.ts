@@ -272,6 +272,8 @@ export const DAY2_SEQUENCES = {
     nar('mouse.secret.1'),
     duck('suspicious', 'mouse.secret.2'),
     mouseM('scared', 'mouse.secret.3'),
+    // 那一大把押的是猪家保住房子（作者 2026-12-16），尾声见分晓。
+    mouseM('nervous', 'mouse.secret.3b'),
     mouseM('nervous', 'mouse.secret.4'),
     mouseM('nervous', 'mouse.secret.5'),
     {

@@ -22,6 +22,10 @@ export type FlagKey =
   /** The weasel has hold of the duck on the errand ('yes' until fought off or slipped). */
   | 'ch1.weasel_cling'
   | 'ch1.weasel_beaten'
+  /** 送汤路上拿那根抽出来的货打发了黄鼠狼（作者 2026-12-16）：他从此上了瘾，第 3 天在兔妈妈店门口讨货。 */
+  | 'ch1.weasel_carrot'
+  /** 鸭子揍过黄鼠狼（送汤路上或桥洞）：他记仇，章末跑去给狼报信（作者 2026-12-16）。 */
+  | 'ch1.weasel_grudge'
   /** The first-fight how-to popup has been shown in this save. */
   | 'ch1.brawl_tutorial'
   | 'job.errand_01'
@@ -97,6 +101,8 @@ export type FlagKey =
   | 'job.goods_01.skim'
   /** 田鼠大叔背着老伴押橡果，被鸭子撞见（作者 2026-12-03）：'kept'（收钱替他瞒着）| 'told'（告诉大婶）。 */
   | 'side.dinner.secret'
+  /** 尾声里田鼠大叔押猪家保住房子赔光了，找鸭子借钱（作者 2026-12-16）：'lent' | 'refused'。 */
+  | 'side.dinner.loan'
   /** 老二塞钱请鸭子汇报时别提木头屋那笔（作者 2026-12-03）：'taken' → 汇报时 'kept' | 'sold'；或 'refused'。 */
   | 'ch1.d3.second_bribe'
   /** 交首饰前扣下一只珍珠耳坠（作者 2026-12-03）：'kept'（揣着）| 'offered'（兔妈妈问过，没卖）| 'sold'（卖给兔妈妈）。 */
@@ -175,4 +181,6 @@ export type Ch1EventId =
   | 'd3_third' | 'd3_third_confront' | 'd3_eldest_wait' | 'd3_report'
   | 'd3_second_bribe' | 'rabbit_earring'
   | 'epi_eldest' | 'epi_second' | 'epi_third' | 'epi_wolf' | 'epi_rabbit' | 'epi_mouse_f' | 'epi_mouse_m'
-  | 'epi_boar' | 'epi_pigeon' | 'epi_roommate' | 'epi_bed';
+  | 'epi_boar' | 'epi_pigeon' | 'epi_roommate' | 'epi_bed'
+  // 前面的选择改变后面的人（作者 2026-12-16）：黄鼠狼、室友。
+  | 'd3_weasel_hooked' | 'epi_weasel_hooked' | 'epi_weasel_grudge' | 'epi_roommate_grey' | 'epi_roommate_clean';

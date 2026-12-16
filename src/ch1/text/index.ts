@@ -4,11 +4,13 @@ import { ZH_DAY1 } from './zh/day1';
 import { ZH_DAY2 } from './zh/day2';
 import { ZH_DAY3 } from './zh/day3';
 import { ZH_GREY } from './zh/grey';
+import { ZH_LATER } from './zh/later';
 import { EN_UI } from './en/ui';
 import { EN_DAY1 } from './en/day1';
 import { EN_DAY2 } from './en/day2';
 import { EN_DAY3 } from './en/day3';
 import { EN_GREY } from './en/grey';
+import { EN_LATER } from './en/later';
 import { ch1ZhTW } from './zh-TW';
 
 /**
@@ -21,13 +23,13 @@ import { ch1ZhTW } from './zh-TW';
  * 獾警察 = Officer Brock, 室友 = Ollie, 田鼠 = Walter & Martha Vole, 野猪 = Bruno, 鸽子 = Pidge, the 猪 family = the Hoggs:
  * 猪老大 = Hector, 猪老二 = Barnaby, 猪老三 = Percy, 猪老爷子 = old Mr. Hogg.
  */
-export const CH1_TEXT_PARTS_ZH = [ZH_UI, ZH_DAY1, ZH_DAY2, ZH_DAY3, ZH_GREY] as const;
+export const CH1_TEXT_PARTS_ZH = [ZH_UI, ZH_DAY1, ZH_DAY2, ZH_DAY3, ZH_GREY, ZH_LATER] as const;
 
-export const ch1ZhCN = { ...ZH_UI, ...ZH_DAY1, ...ZH_DAY2, ...ZH_DAY3, ...ZH_GREY } as const;
+export const ch1ZhCN = { ...ZH_UI, ...ZH_DAY1, ...ZH_DAY2, ...ZH_DAY3, ...ZH_GREY, ...ZH_LATER } as const;
 
 export type Ch1TextId = keyof typeof ch1ZhCN;
 
-export const ch1En: Record<Ch1TextId, string> = { ...EN_UI, ...EN_DAY1, ...EN_DAY2, ...EN_DAY3, ...EN_GREY };
+export const ch1En: Record<Ch1TextId, string> = { ...EN_UI, ...EN_DAY1, ...EN_DAY2, ...EN_DAY3, ...EN_GREY, ...EN_LATER };
 
 /** Looks a chapter-1 line up in the current language (see src/i18n/lang.ts). */
 export function t1(id: Ch1TextId): string {

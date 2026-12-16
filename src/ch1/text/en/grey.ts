@@ -96,7 +96,6 @@ export const EN_GREY: Record<keyof typeof ZH_GREY, string> = {
   'mouse.told.toast': 'A thank-you from Martha (+5 acorns)',
   'mouse.kept.1': '(He was watching chess. Yep. Watching.)',
   'epi.mouse_f.told': 'I’ve confiscated every last acorn the old fool had squirreled away. Detective, I owe you one.',
-  'epi.mouse_m.kept': 'Detective! Thanks for keeping mum about that business. …Next time, I’ll give you a tip on who to back.',
   'epi.mouse_m.told': 'Blabbermouth duck… now I have to account to the missus for every scallion I buy.',
   'bribe2.1': 'A moment, Mr. Detective. I hear the lady on North Street left this morning with her suitcase. Had quite a chat with you before she went, I imagine?',
   'bribe2.2': 'We talked a little business.',

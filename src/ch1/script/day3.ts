@@ -1,6 +1,6 @@
 /** 第 3 天：交首饰、对质老三、汇报、章末。 */
 import type { Ch1EventId, Sequence } from './types';
-import { cat, duck, eldest, father, mate, nar, second, third, wolf, woman } from './speakers';
+import { cat, duck, eldest, father, mate, nar, second, third, weasel, wolf, woman } from './speakers';
 import { HUSH_MONEY, JEWELRY_PRICE, SECOND_BRIBE } from './balance';
 
 /** 付钱拿首饰；橡果不够就先去挣。 */
@@ -84,11 +84,38 @@ const CHAPTER_END: Sequence = [
   { k: 'fade', on: true },
   { k: 'warp', scene: 'thatched', pos: { x: 8, y: 7 }, facing: 'right' },
   { k: 'fade', on: false },
-  nar('end3.0b'),
-  { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 9, y: 8 }, { x: 9, y: 7 }], facing: 'left' },
-  wolf('menacing', 'end3.0c'),
+  // 狼记不记得鸭子（作者 2026-12-16）：被揍过的自己让开，被吓唬过的故意撞他一下。
+  {
+    k: 'ifFlag',
+    flag: 'job.goods_01.collect',
+    eq: 'beat',
+    then: [
+      nar('end3.0b.beat'),
+      { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 9, y: 8 }, { x: 9, y: 7 }], facing: 'left' },
+      wolf('nervous', 'end3.0c.beat'),
+    ],
+    else: [
+      {
+        k: 'ifFlag',
+        flag: 'job.goods_01.collect',
+        eq: 'threat',
+        then: [
+          nar('end3.0b.threat'),
+          { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 9, y: 8 }, { x: 9, y: 7 }], facing: 'left' },
+          wolf('menacing', 'end3.0c.threat'),
+        ],
+        else: [
+          nar('end3.0b'),
+          { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 9, y: 8 }, { x: 9, y: 7 }], facing: 'left' },
+          wolf('menacing', 'end3.0c'),
+        ],
+      },
+    ],
+  },
   { k: 'actor', id: 'wolf', character: 'wolf', path: [{ x: 9, y: 7 }, { x: 9, y: 6 }, { x: 9, y: 5 }, { x: 9, y: 4 }, { x: 8, y: 4 }, { x: 7, y: 4 }, { x: 6, y: 4 }, { x: 5, y: 4 }, { x: 4, y: 4 }], facing: 'down' },
   nar('end3.1'),
+  // 揍过黄鼠狼的话，是他跑去叫的狼（作者 2026-12-16）。
+  { k: 'ifFlag', flag: 'ch1.weasel_grudge', eq: 'yes', then: [nar('end3.weasel')] },
   wolf('menacing', 'end3.2'),
   eldest('angry', 'end3.3'),
   wolf('furious', 'end3.4'),
@@ -161,6 +188,8 @@ const CHAPTER_END: Sequence = [
 export const DAY3_SEQUENCES = {
   // —— 9. 第 3 天 ——
   d3_bed: [duck('annoyed', 'd3.bed')],
+  // 吃过那根货的黄鼠狼上了瘾，蹲在兔妈妈店门口（作者 2026-12-16）。
+  d3_weasel_hooked: [weasel('neutral', 'd3.weasel.hooked.1'), duck('neutral', 'd3.weasel.hooked.2'), weasel('angry', 'd3.weasel.hooked.3'), duck('thinking', 'd3.weasel.hooked.4')],
   d3_roommate: [mate('confused', 'd3.roommate.1'), duck('neutral', 'd3.roommate.2'), mate('happy', 'd3.roommate.3'), duck('neutral', 'd3.roommate.4')],
   d3_lady_wait: [woman('d3.lady.wait')],
   d3_olddoor_gone: [duck('thinking', 'd3.olddoor.gone')],
