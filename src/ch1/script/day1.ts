@@ -16,6 +16,7 @@ const WEASEL_CARROT: ChoiceOption = {
     { k: 'take', item: 'carrot' },
     { k: 'acorns', delta: CARROT_WEASEL },
     { k: 'set', flag: 'job.goods_01.skim', value: 'sold' },
+    { k: 'set', flag: 'ch1.weasel_carrot', value: 'yes' },
     { k: 'set', flag: 'ch1.weasel_cling', value: 'no' },
     weasel('neutral', 'east.weasel.carrot.3'),
     { k: 'toast', text: 'east.weasel.carrot.toast' },
@@ -35,6 +36,7 @@ const WEASEL_OPTIONS: readonly ChoiceOption[] = [
           nar('east.weasel.fight.3'),
           { k: 'set', flag: 'ch1.weasel_cling', value: 'no' },
           { k: 'set', flag: 'ch1.weasel_beaten', value: 'yes' },
+          { k: 'set', flag: 'ch1.weasel_grudge', value: 'yes' },
         ],
       },
       {
@@ -503,6 +505,7 @@ export const DAY1_SEQUENCES = {
     { k: 'brawl', id: 'bridge' },
     { k: 'cg', asset: 'ch1.bridge_beatdown' },
     weasel('fearful', 'bridge.weasel.flee'),
+    { k: 'set', flag: 'ch1.weasel_grudge', value: 'yes' },
     {
       k: 'ifFlag',
       flag: 'job.goods_01.collect',

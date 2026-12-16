@@ -6,7 +6,7 @@ import { findGridPath, gridWalkable, isAdjacent } from '../engine/grid';
 import { patrolPositions, visionTiles as engineVision, type PatrolView } from '../engine/patrols';
 import type { Dir, Pos } from '../domain/types';
 import type { Ch1EventId, FlagKey, ItemId, JobState, Step } from './script';
-import { DEBT } from './script';
+import { DEBT, GREY_ROOMMATE } from './script';
 import type { Ch1TextId } from './text';
 import { BRAWL_ITEMS, type BrawlId, type BrawlItem, type BrawlSetup } from './brawl';
 import {
@@ -195,6 +195,10 @@ export function npcVisible(npc: NpcPlacement, s: Ch1State): boolean {
   }
   // 桥洞里的两个一直等在那儿，直到被打跑。
   if (npc.id === 'weasel_bridge' || npc.id === 'wolf_bridge') return clearJob(s) === 'accepted';
+  // 前面的选择改变黄鼠狼（作者 2026-12-16）：吃过那根货的，第 3 天起蹲在兔妈妈店门口；
+  // 只挨过揍的，尾声里跟着狼站在镇子西头。
+  if (npc.id === 'weasel_shop') return day(s) >= 3 && s.flags['ch1.weasel_carrot'] === 'yes';
+  if (npc.id === 'weasel_epi') return !!s.flags['ch1.epilogue'] && s.flags['ch1.weasel_grudge'] === 'yes' && s.flags['ch1.weasel_carrot'] !== 'yes';
   // 镇上的路人第 2 天才出来；田鼠大叔被叫回家吃饭之后就不在了。
   if (npc.id === 'mouse_m') return day(s) >= 2 && dinner(s) !== 'fetched' && dinner(s) !== 'done';
   if (npc.id === 'mouse_m_home') return day(s) >= 2 && (dinner(s) === 'fetched' || dinner(s) === 'done');
@@ -358,7 +362,7 @@ function rabbitEvent(s: Ch1State): Ch1EventId {
 /** 尾声里各人说后来的事；还没交的活（交任务、正在跑的腿）照旧（作者 2026-12-03）。 */
 const EPILOGUE_EVENTS: Partial<Record<NpcPlacement['id'], Ch1EventId>> = {
   roommate: 'epi_roommate', rabbit: 'epi_rabbit', pig_eldest: 'epi_eldest', pig_second: 'epi_second', pig_third: 'epi_third',
-  wolf_epi: 'epi_wolf', mouse_f: 'epi_mouse_f', mouse_m: 'epi_mouse_m', mouse_m_home: 'epi_mouse_m', boar: 'epi_boar', pigeon: 'epi_pigeon',
+  wolf_epi: 'epi_wolf', weasel_shop: 'epi_weasel_hooked', weasel_epi: 'epi_weasel_grudge', mouse_f: 'epi_mouse_f', mouse_m: 'epi_mouse_m', mouse_m_home: 'epi_mouse_m', boar: 'epi_boar', pigeon: 'epi_pigeon',
 };
 const EPILOGUE_KEEP: ReadonlySet<Ch1EventId> = new Set<Ch1EventId>(['boar_ladder', 'd2_mouse_m_fetch', 'side_dinner_waiting', 'rabbit_earring']);
 
@@ -368,13 +372,38 @@ function epilogue(s: Ch1State, id: NpcPlacement['id'], ev: Ch1EventId | null): C
   return EPILOGUE_EVENTS[id] ?? ev;
 }
 
+/**
+ * 这一章干了几件灰事（作者 2026-12-16）：顺手牵羊、收封口费、收老二的咨询费、扣耳坠、克扣货、替田鼠大叔瞒着收茶钱。
+ * 室友在尾声里跟着学（见 epi_roommate_grey / epi_roommate_clean）。
+ */
+export function greyDeeds(s: Ch1State): number {
+  const f = s.flags;
+  return [
+    f['ch1.loot.teapot'] === 'taken',
+    f['ch1.loot.purse'] === 'taken',
+    f['ch1.d3.death'] === 'hush' || f['ch1.d3.death'] === 'sold',
+    f['ch1.d3.second_bribe'] === 'kept' || f['ch1.d3.second_bribe'] === 'sold' || f['ch1.d3.second_bribe'] === 'taken',
+    !!f['ch1.earring'],
+    !!f['job.goods_01.skim'],
+    f['side.dinner.secret'] === 'kept',
+  ].filter(Boolean).length;
+}
+
 function npcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
-  return epilogue(s, id, baseNpcEvent(s, id));
+  const ev = epilogue(s, id, baseNpcEvent(s, id));
+  if (ev === 'epi_roommate') {
+    const n = greyDeeds(s);
+    if (n >= GREY_ROOMMATE) return 'epi_roommate_grey';
+    if (n === 0) return 'epi_roommate_clean';
+  }
+  return ev;
 }
 
 function baseNpcEvent(s: Ch1State, id: NpcPlacement['id']): Ch1EventId | null {
   switch (id) {
     case 'roommate': return day(s) === 3 ? 'd3_roommate' : day(s) === 2 ? 'd2_roommate' : 'home_roommate';
+    case 'weasel_shop': return 'd3_weasel_hooked';
+    case 'weasel_epi': return 'epi_weasel_grudge';
     case 'rabbit': return rabbitEvent(s);
     case 'pig_eldest':
       // 委托要跟猪老大说话才开始，进院子不会自动开聊。

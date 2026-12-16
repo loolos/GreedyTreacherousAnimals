@@ -53,6 +53,8 @@ export interface NpcPlacement {
     | 'wolf_yard' | 'wolf_town' | 'mouse_m' | 'mouse_f' | 'boar' | 'pigeon'
     // 「谁的地盘」：桥洞里早就等着的两个。
     | 'weasel_bridge' | 'wolf_bridge'
+    /** 作者 2026-12-16：上了瘾的黄鼠狼蹲在兔妈妈店门口（第 3 天起）；记仇的黄鼠狼尾声里跟着狼。 */
+    | 'weasel_shop' | 'weasel_epi'
     // 第 2 天夜里：在木头屋里睡死了的老二。
     | 'pig_second_sleep'
     // 尾声：拿着借据、打算去告状的狼。
@@ -278,6 +280,8 @@ export const NPCS: readonly NpcPlacement[] = [
   { id: 'wolf_epi', character: 'wolf', scene: 'street', pos: { x: 3, y: 7 }, facing: 'right' },
   { id: 'wolf_town', character: 'wolf', scene: 'street', pos: { x: 3, y: 7 }, facing: 'right' },
   { id: 'weasel_bridge', character: 'weasel', scene: 'bridge', pos: { x: 2, y: 3 }, facing: 'up' },
+  { id: 'weasel_shop', character: 'weasel', scene: 'street', pos: { x: 12, y: 3 }, facing: 'left' },
+  { id: 'weasel_epi', character: 'weasel', scene: 'street', pos: { x: 3, y: 6 }, facing: 'down' },
   { id: 'wolf_bridge', character: 'wolf', scene: 'bridge', pos: { x: 6, y: 4 }, facing: 'up' },
   { id: 'mouse_f', character: 'mouse_townsfolk_f', scene: 'street', pos: { x: 6, y: 7 }, facing: 'down' },
   { id: 'mouse_m', character: 'mouse_townsfolk_m', scene: 'street', pos: { x: 24, y: 7 }, facing: 'left' },

@@ -15,6 +15,7 @@ import {
   reseedTail,
   medicineCold,
   npcsIn,
+  greyDeeds,
   questMark,
   ERRAND_SLACK,
   stealthActive,
@@ -972,6 +973,67 @@ describe('grey branches (作者 2026-12-03)', () => {
     expect(told.flags['side.dinner.secret']).toBe('told');
     expect(told.acorns).toBe(5);
     expect(told.flags['side.dinner']).toBe('done');
+  });
+});
+
+describe('earlier choices change people later (作者 2026-12-16)', () => {
+  const said = (seq: Sequence): string[] =>
+    seq.flatMap((st) =>
+      st.k === 'say' ? [st.text]
+      : st.k === 'ifFlag' || st.k === 'ifAcorns' ? [...said(st.then), ...said(st.else ?? [])]
+      : st.k === 'choice' ? st.options.flatMap((o) => said(o.then))
+      : []);
+  const epi = (flags: Ch1State['flags'] = {}) => day3({ 'ch1.epilogue': 'yes', ...flags });
+  const talk = (s: Ch1State, scene: Ch1State['scene'], pos: Pos, target: string) =>
+    act({ ...s, scene, pos }, { type: 'interact', target });
+
+  it('the weasel: fed the goods he gets hooked and hangs about Judy’s shop; beaten, he fetches the wolf', () => {
+    const skimmed = { ...newCh1Game(), items: ['carrot' as const], flags: { 'job.goods_01.skim': 'yes', 'ch1.weasel_cling': 'yes' } };
+    const fed = play(skimmed, CH1_SEQUENCES.east_weasel_cling, [2]);
+    expect(fed.flags['ch1.weasel_carrot']).toBe('yes');
+    const beaten = play({ ...newCh1Game(), flags: { 'ch1.weasel_cling': 'yes' } }, CH1_SEQUENCES.bridge_fight, []);
+    expect(beaten.flags['ch1.weasel_grudge']).toBe('yes');
+
+    // Day 3: the hooked weasel begs outside the shop; nobody is there otherwise.
+    expect(talk(day3({ 'ch1.weasel_carrot': 'yes' }), 'street', { x: 13, y: 3 }, 'weasel_shop').fx).toContainEqual({ type: 'story', id: 'd3_weasel_hooked' });
+    expect(npcsIn(day3()).map((n) => n.id)).not.toContain('weasel_shop');
+    // Epilogue: hooked → he runs Judy’s errands on credit; only beaten → he stands by the wolf and gloats.
+    expect(talk(epi({ 'ch1.weasel_carrot': 'yes' }), 'street', { x: 13, y: 3 }, 'weasel_shop').fx).toContainEqual({ type: 'story', id: 'epi_weasel_hooked' });
+    expect(talk(epi({ 'ch1.weasel_grudge': 'yes' }), 'street', { x: 3, y: 5 }, 'weasel_epi').fx).toContainEqual({ type: 'story', id: 'epi_weasel_grudge' });
+    expect(npcsIn({ ...epi({ 'ch1.weasel_grudge': 'yes', 'ch1.weasel_carrot': 'yes' }), scene: 'street' }).map((n) => n.id)).not.toContain('weasel_epi');
+    expect(said(CH1_SEQUENCES.d3_report)).toContain('end3.weasel');
+    expect(said(CH1_SEQUENCES.epi_wolf)).toContain('epi.wolf.weasel');
+    expect(said(CH1_SEQUENCES.epi_rabbit)).toContain('epi.rabbit.weasel');
+  });
+
+  it('the wolf remembers the duck at the gate and in the epilogue', () => {
+    const lines = said(CH1_SEQUENCES.d3_report);
+    expect(lines).toEqual(expect.arrayContaining(['end3.0c', 'end3.0c.beat', 'end3.0c.threat']));
+    expect(said(CH1_SEQUENCES.epi_wolf)).toEqual(expect.arrayContaining(['epi.wolf.beat.1', 'epi.wolf.threat']));
+  });
+
+  it('Ollie picks up what Drake did: three grey deeds and he keeps the change; none and he wants to be a detective', () => {
+    const at = (flags: Ch1State['flags']) => talk(epi(flags), 'duck_home', { x: 5, y: 4 }, 'roommate').fx;
+    expect(at({})).toContainEqual({ type: 'story', id: 'epi_roommate_clean' });
+    expect(at({ 'ch1.loot.teapot': 'taken' })).toContainEqual({ type: 'story', id: 'epi_roommate' });
+    const grey = { 'ch1.loot.teapot': 'taken', 'job.goods_01.skim': 'sold', 'side.dinner.secret': 'kept' };
+    expect(greyDeeds(epi(grey))).toBe(3);
+    expect(at(grey)).toContainEqual({ type: 'story', id: 'epi_roommate_grey' });
+  });
+
+  it('田鼠大叔 bet on the Hoggs keeping their houses: kept quiet, he lost it all and asks for a loan', () => {
+    const kept = { ...epi({ 'side.dinner.secret': 'kept' }), acorns: 10 };
+    const lent = play(kept, CH1_SEQUENCES.epi_mouse_m, [0]);
+    expect(lent.flags['side.dinner.loan']).toBe('lent');
+    expect(lent.acorns).toBe(5);
+    expect(play(lent, CH1_SEQUENCES.epi_mouse_m, [0]).acorns).toBe(5);
+    const refused = play(kept, CH1_SEQUENCES.epi_mouse_m, [1]);
+    expect(refused.flags['side.dinner.loan']).toBe('refused');
+    expect(refused.acorns).toBe(10);
+    const broke = play({ ...kept, acorns: 2 }, CH1_SEQUENCES.epi_mouse_m, [0]);
+    expect(broke.flags['side.dinner.loan']).toBeUndefined();
+    expect(broke.acorns).toBe(2);
+    expect(said(CH1_SEQUENCES.d2_mouse_m_fetch)).toContain('mouse.secret.3b');
   });
 });
 
